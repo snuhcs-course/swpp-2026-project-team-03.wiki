@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1120" viewBox="0 0 1680 1120" role="img" aria-labelledby="title desc">
+  <title id="title">ROCKY 상위 수준 아키텍처</title>
+  <desc id="desc">Android 프런트엔드, 계획 중인 백엔드와 음원 처리 파이프라인. 현재 데모와 향후 실서비스 흐름을 구분합니다.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <style>
+      text{font-family:Arial,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;fill:#172033}
+      .title{font-size:34px;font-weight:700}.subtitle{font-size:17px;fill:#526178}
+      .panel-title{font-size:20px;font-weight:700}.small{font-size:14px;fill:#526178}
+      .box-title{font-size:17px;font-weight:700}.body{font-size:15px}.tiny{font-size:13px}
+      .panel{fill:#fff;stroke:#cbd5e1;stroke-width:2}.client{fill:#eff6ff;stroke:#60a5fa}.server{fill:#ecfeff;stroke:#22a6b8}.ml{fill:#f5f3ff;stroke:#8b7cf6}
+      .demo{fill:#f0fdf4;stroke:#22a06b}.future{fill:#fff;stroke:#64748b;stroke-width:1.7;stroke-dasharray:8 6}
+      .line{fill:none;stroke:#475569;stroke-width:2.5;marker-end:url(#arrow)}
+      .planned{fill:none;stroke:#2563eb;stroke-width:2.5;stroke-dasharray:8 6;marker-end:url(#arrowBlue)}
+      .pill{font-size:12px;font-weight:700;letter-spacing:.3px}
+    </style>
+  </defs>
+  <rect width="1680" height="1120" fill="#f8fafc"/>
+  <text x="48" y="54" class="title">ROCKY | 상위 수준 아키텍처</text>
+  <text x="49" y="83" class="subtitle">프런트엔드 + 백엔드 프레임워크 · Iteration 1 데모와 향후 실서비스 흐름</text>
+
+  <rect x="48" y="105" width="1584" height="86" rx="16" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+  <text x="72" y="137" class="pill" fill="#4338ca">향후 전체 처리 흐름</text>
+  <text x="72" y="166" class="body" font-weight="700">음원 + 악기 선택</text>
+  <path d="M250 155 H430" class="planned"/>
+  <text x="340" y="140" class="tiny" text-anchor="middle">업로드</text>
+  <text x="450" y="166" class="body" font-weight="700">Android 앱</text>
+  <path d="M560 155 H730" class="planned"/>
+  <text x="645" y="140" class="tiny" text-anchor="middle">작업 요청</text>
+  <text x="750" y="166" class="body" font-weight="700">백엔드</text>
+  <path d="M845 155 H1000" class="planned"/>
+  <text x="922" y="140" class="tiny" text-anchor="middle">작업 전달</text>
+  <text x="1020" y="166" class="body" font-weight="700">음원·악보 파이프라인</text>
+  <path d="M1255 155 H1380" class="planned"/>
+  <text x="1317" y="140" class="tiny" text-anchor="middle">결과 반환</text>
+  <text x="1400" y="166" class="body" font-weight="700">악보 + 오디오</text>
+
+  <!-- 프런트엔드 -->
+  <rect x="32" y="218" width="500" height="858" rx="18" class="panel"/>
+  <rect x="32" y="218" width="500" height="68" rx="18" fill="#dbeafe"/>
+  <path d="M32 268 H532" stroke="#dbeafe" stroke-width="36"/>
+  <text x="56" y="254" class="panel-title">1. Android 프런트엔드</text>
+  <text x="56" y="309" class="small">Kotlin · Jetpack Compose · 화면과 로컬 상태</text>
+  <rect x="62" y="338" width="440" height="54" rx="12" fill="#eaf7ef" stroke="#8bc5a1"/>
+  <text x="282" y="371" text-anchor="middle" class="pill" fill="#18794e">구현됨 · ITERATION 1 데모</text>
+
+  <rect x="82" y="417" width="400" height="80" rx="14" class="client"/>
+  <text x="282" y="448" text-anchor="middle" class="box-title">음원 파일 선택 + 악기 선택</text>
+  <text x="282" y="474" text-anchor="middle" class="small">피아노 / 기타 / 베이스 / 드럼</text>
+  <path d="M282 497 V521" class="line"/>
+  <rect x="82" y="525" width="400" height="70" rx="14" class="client"/>
+  <text x="282" y="554" text-anchor="middle" class="box-title">처리 화면 시뮬레이션</text>
+  <text x="282" y="578" text-anchor="middle" class="small">채보 → 박자 정렬 → 편곡</text>
+  <path d="M282 595 V619" class="line"/>
+  <rect x="82" y="623" width="400" height="76" rx="14" class="demo"/>
+  <text x="282" y="653" text-anchor="middle" class="box-title">앱 내 데모 파일</text>
+  <text x="282" y="679" text-anchor="middle" class="small">assets/demo/의 악보 이미지와 오디오</text>
+  <path d="M282 699 V723" class="line"/>
+  <rect x="82" y="727" width="400" height="90" rx="14" class="demo"/>
+  <text x="282" y="760" text-anchor="middle" class="box-title">결과 화면</text>
+  <text x="282" y="787" text-anchor="middle" class="small">전체 / 파트 악보 · 재생 · 저장 · 내보내기</text>
+
+  <rect x="62" y="843" width="440" height="198" rx="14" class="future"/>
+  <text x="282" y="875" text-anchor="middle" class="pill" fill="#334155">향후 클라이언트-서버 연결</text>
+  <text x="88" y="911" class="body">• 음원과 선택 악기 업로드</text>
+  <text x="88" y="940" class="body">• 작업 상태 표시 및 오류 처리</text>
+  <text x="88" y="969" class="body">• 반환된 악보·MIDI·오디오 표시</text>
+  <text x="88" y="1010" class="tiny">현재 데모는 선택 음원을 업로드하거나 처리하지 않습니다.</text>
+
+  <!-- 백엔드 -->
+  <rect x="552" y="218" width="370" height="858" rx="18" class="panel"/>
+  <rect x="552" y="218" width="370" height="68" rx="18" fill="#cffafe"/>
+  <path d="M552 268 H922" stroke="#cffafe" stroke-width="36"/>
+  <text x="576" y="254" class="panel-title">2. 백엔드</text>
+  <text x="576" y="309" class="small">계획된 서비스 경계 · API 상세 미정</text>
+  <rect x="585" y="390" width="304" height="112" rx="14" class="server"/>
+  <text x="737" y="426" text-anchor="middle" class="box-title">API 경계</text>
+  <text x="737" y="455" text-anchor="middle" class="small">요청 검증 · 인증</text>
+  <text x="737" y="480" text-anchor="middle" class="small">업로드 / 작업 / 결과 계약 미정</text>
+  <path d="M737 502 V552" class="planned"/>
+  <rect x="585" y="556" width="304" height="112" rx="14" class="server"/>
+  <text x="737" y="592" text-anchor="middle" class="box-title">작업 오케스트레이터</text>
+  <text x="737" y="621" text-anchor="middle" class="small">ML 작업 전달 · 상태 추적</text>
+  <text x="737" y="646" text-anchor="middle" class="small">진행률 / 결과 참조 반환</text>
+  <path d="M737 668 V718" class="planned"/>
+  <rect x="585" y="722" width="304" height="112" rx="14" class="server"/>
+  <text x="737" y="758" text-anchor="middle" class="box-title">영속화와 파일 저장</text>
+  <text x="737" y="787" text-anchor="middle" class="small">작업 정보와 생성 결과</text>
+  <text x="737" y="812" text-anchor="middle" class="small">저장소 구현 미정</text>
+  <rect x="585" y="877" width="304" height="122" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="6 5"/>
+  <text x="737" y="912" text-anchor="middle" class="box-title">정해야 할 인터페이스</text>
+  <text x="610" y="944" class="tiny">• 인증과 업로드 규약</text>
+  <text x="610" y="969" class="tiny">• 작업 ID·상태·오류·보존 기간</text>
+
+  <!-- ML 파이프라인 -->
+  <rect x="942" y="218" width="706" height="858" rx="18" class="panel"/>
+  <rect x="942" y="218" width="706" height="68" rx="18" fill="#ede9fe"/>
+  <path d="M942 268 H1648" stroke="#ede9fe" stroke-width="36"/>
+  <text x="966" y="254" class="panel-title">3. ML / 백엔드 음원 처리 프레임워크</text>
+  <text x="966" y="309" class="small">계획 중인 오픈소스 구성 요소 · 앱 데모에는 미연결</text>
+
+  <rect x="1110" y="340" width="370" height="62" rx="12" class="ml"/>
+  <text x="1295" y="378" text-anchor="middle" class="box-title">입력 음원</text>
+  <path d="M1200 402 V433 H1110 V450" class="line"/>
+  <path d="M1390 402 V433 H1510 V450" class="line"/>
+  <rect x="974" y="454" width="300" height="94" rx="14" class="ml"/>
+  <text x="1124" y="488" text-anchor="middle" class="box-title">MuScriptor</text>
+  <text x="1124" y="517" text-anchor="middle" class="small">초 단위의 대략적인 음 이벤트</text>
+  <rect x="1316" y="454" width="300" height="94" rx="14" class="ml"/>
+  <text x="1466" y="488" text-anchor="middle" class="box-title">beat_this</text>
+  <text x="1466" y="517" text-anchor="middle" class="small">박과 마디 위치</text>
+  <path d="M1316 500 H1274" class="planned"/>
+  <text x="1295" y="486" class="tiny" text-anchor="middle">박·마디 정보가 채보를 보조</text>
+  <path d="M1124 548 V610" class="line"/>
+  <rect x="1084" y="614" width="422" height="82" rx="14" class="ml"/>
+  <text x="1295" y="648" text-anchor="middle" class="box-title">채보 MIDI</text>
+  <text x="1295" y="675" text-anchor="middle" class="small">박·마디 위치를 반영한 MuScriptor 결과</text>
+  <path d="M1295 696 V719" class="line"/>
+  <rect x="1084" y="723" width="422" height="76" rx="14" class="ml"/>
+  <text x="1295" y="755" text-anchor="middle" class="box-title">선택적 보컬 분리 / 제거</text>
+  <text x="1295" y="781" text-anchor="middle" class="small">조사 중 · 방법과 위치 미정</text>
+  <path d="M1295 799 V820" class="line"/>
+  <rect x="1084" y="824" width="422" height="76" rx="14" class="ml"/>
+  <text x="1295" y="856" text-anchor="middle" class="box-title">REMI-z 기반 밴드 편곡</text>
+  <text x="1295" y="882" text-anchor="middle" class="small">채보 MIDI → 밴드 악기 파트</text>
+  <path d="M1295 900 V920" class="line"/>
+  <rect x="1084" y="924" width="422" height="100" rx="14" class="ml"/>
+  <text x="1295" y="957" text-anchor="middle" class="box-title">밴드 편곡 결과</text>
+  <text x="1295" y="984" text-anchor="middle" class="small">4파트 MIDI · 악보 · 오디오</text>
+  <text x="1295" y="1009" text-anchor="middle" class="tiny">모델 미선정 · 후보 모델은 별도 검토</text>
+
+  <rect x="48" y="1084" width="14" height="14" rx="3" fill="#dcfce7" stroke="#22a06b"/>
+  <text x="70" y="1097" class="tiny">실선 / 초록 상자: 구현된 데모</text>
+  <line x1="340" y1="1091" x2="392" y2="1091" class="planned"/>
+  <text x="405" y="1097" class="tiny">점선: 향후 서비스 연동</text>
+</svg>
