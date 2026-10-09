@@ -137,7 +137,7 @@ Requirements below are testable where possible. Performance thresholds requiring
 
 The Android UI must make the path from upload to generated scores clear. Screens and transitions must specify both valid user actions and recoverable failures. The wireframe below is a low-fidelity functional specification and may be refined after app-based testing.
 
-![ROCKY UI Wireframe](images/ROCKY-wireframe.png)
+![ROCKY UI Wireframe](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-03/images/ROCKY-wireframe.png)
 
 ### 7.1 Screen Specifications
 
