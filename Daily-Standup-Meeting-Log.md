@@ -1,0 +1,268 @@
+# Daily Standup Meeting Log
+
+Members: Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong
+Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
+
+## Log Format
+- Each meeting is recorded in this order:
+  1. Meeting info
+  2. Progress (what was done since the last meeting)
+  3. Discussion
+  4. Decisions
+  5. Action items (owner / due date)
+
+---
+
+## Iteration 1 (2026-09-26 ~ 2026-10-09)
+
+| Date | Time | Type | Main topics |
+|---|---|---|---|
+| 10/03 (Sat) | 09:00–11:10 | Online (Zoom) | Transcription & generation model results, interview design and song selection, instrument grouping issue |
+| 10/05 (Mon) | 15:30–16:45 | In person | Transcription model decided (MuScriptor), REMI-z arrangement structure, beat/tempo issue |
+| 10/07 (Wed) | 13:20–14:10 | In person | Demucs & beat_this results, pipeline decided, Iteration 1 deliverable assignments |
+
+---
+
+### 2026-09-26 (Sat) – Kick-off
+
+| Item | Details |
+|---|---|
+| Time | 16:00–18:00 (120 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- Project proposal completed. First meeting of Iteration 1.
+
+**Discussion**
+- MVP scope
+  - Keep only the core features: transcribing instruments that exist in the original song, and generating instruments that are missing.
+  - Non-essential features (login, difficulty adjustment) are left out of Iteration 1.
+  - Use AI models instead of rule-based methods wherever possible.
+- Module pipeline and I/O formats
+  - Audio → transcription MIDI (multi-track) → generated MIDI → MusicXML (→ PDF score)
+- Candidate models (2 transcription, 2 generation)
+  - Transcription: MuScriptor, YourMT3+
+  - Generation: MIDI-GPT, Pop-DiffuSeq
+
+**Decisions**
+- MVP scope fixed as above.
+- Iteration 1 tasks, owners, deadlines and estimated hours fixed (schedule sheet).
+- I/O format between modules agreed: Audio → transcription MIDI → generated MIDI → MusicXML.
+- Each member tests one model.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Chaeyeon | Test MIDI-GPT: read the paper, download data and code, run it (check the paper's performance + run on our dataset) | 09/30 |
+| Jaewook | Test Pop-DiffuSeq (same steps) | 09/30 |
+| Soonhyung | Test MuScriptor (same steps) | 09/30 |
+| Subin | Test YourMT3+ (same steps) | 09/30 |
+
+---
+
+### 2026-09-30 (Wed)
+
+| Item | Details |
+|---|---|
+| Time | 13:30–15:30 (120 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- Each member shared test results of their model on test data.
+- Generation candidates are now MIDI-GPT and MIDI-RWKV (MIDI-RWKV replaced Pop-DiffuSeq).
+
+**Discussion**
+- MIDI vs. sheet music
+  - MIDI only stores performance events (pitch, start, duration, velocity, instrument).
+  - A readable score needs notation processing: quantization, measures, rests, ties, beams, left/right hand for piano, string/fret for guitar, drum notation.
+  - Flow: MIDI → notation processing → MusicXML → PDF (e.g., MuseScore CLI).
+- Pipeline per model
+  - YourMT3+: audio → multi-track MIDI → extract needed instruments → notation processing → MusicXML → PDF
+  - MuScriptor: has its own utility for MIDI → MusicXML → PDF, which can also be reused for generated MIDI.
+  - Generation: transcribed multi-track MIDI → MIDI-GPT / MIDI-RWKV → new instrument MIDI → MusicXML → PDF
+- Dataset for model selection: BabySlakh
+  - First 20 tracks of Slakh2100, with aligned MIDI and audio.
+  - Every song has piano, bass, guitar and drums (50+ notes each), and it is meant for prototyping.
+  - Other datasets reviewed (MAPS, 2025 AMT Challenge test set, MedleyDB, MUSDB18, GuitarSet / ENST-Drums / SMT-Bass). Each has limits: piano only, no note-level labels, or already used in YourMT3+ training.
+- Transcription metrics
+  - Use mir_eval-based scores (Onset / Offset / Frame / Drums Onset / Multi F1), with Multi F1 as the main ranking.
+  - Also record reference note count, TP/FP/FN and per-instrument F1. Exclude songs with too few reference notes.
+  - A high F1 does not guarantee the best score, so check the actual scores before the final choice.
+- Generation metrics
+  - Options: MIDI-RWKV metrics (F1, CP, GS, PCHE), Pop-DiffuSeq statistics (pitch-class histogram, transition matrix, note duration, onset interval), StyleRank.
+  - Both models must get the same input and conditions and be evaluated with the same procedure.
+  - Main evaluation: fit with the original's harmony + rhythm/structure + listening test by musicians.
+
+**Decisions**
+- Model selection uses BabySlakh (20 songs). Each member runs their model on all 20 songs.
+- User interview plan
+  - Pick 2 songs where both transcription models score high on F1.
+  - Transcription: original audio + transcribed scores from both models → interviewees rank them.
+  - Generation: original audio with the target instrument removed + generated audio and scores from both models.
+    - Audio: does it fit the original?
+    - Score: which is more playable?
+  - Audio ranked 1–3 and scores ranked 1–4, for each of the 4 instruments (drums, bass, guitar, piano).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Run your model on the 20 BabySlakh songs and bring 20 F1 scores | 10/03 09:00 |
+
+---
+
+### 2026-10-03 (Sat)
+
+| Item | Details |
+|---|---|
+| Time | 09:00–11:10 (about 130 min) |
+| Type | Online (Zoom) |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- Soonhyung: Transcribed 20 BabySlakh songs with MuScriptor. The small model was too inaccurate, so the medium model was used.
+- Subin: Transcribed 20 BabySlakh songs with YourMT3+.
+- Chaeyeon: Generated 20 songs × 4 instruments with MIDI-GPT and computed metrics.
+  - 2 failures: Track 8 drums were not generated because of the note-limit constraint, and Track 17 has no bass in the original.
+- Jaewook: Generated 20 songs × 4 instruments with MIDI-RWKV.
+  - Track 17 failed completely; Tracks 10, 11, 16 and 18 each failed for one instrument.
+
+**Discussion**
+- Listening to transcription results
+  - Most outputs kept the original melody, but they tended to add instruments that are not in the original, making the sound fuller.
+  - MuScriptor Track 16 scored Multi F1 0.0037 and was effectively broken.
+  - F1 scores often did not match what we heard. For example, a result shifted up an octave scored low on F1 but sounded similar.
+- Instrument class unification
+  - Transcription results list piano and electric piano as separate instruments.
+  - MuScriptor can specify output instruments. YourMT3+ cannot, so its output needs post-processing to merge into 4 instruments.
+- Comparing generation results
+  - MIDI-GPT keeps the pitches but is sparser than the original, so the parts become easier.
+  - MIDI-RWKV produced piano scores in some songs too complex for a person to play.
+  - In MIDI-RWKV, note lengths differ between the generated-only MIDI and the combined MIDI, so evaluation will use the combined MIDI.
+- Instrument grouping issue
+  - If synth and organ are left in when generating piano, the part a keyboard player should cover is already filled.
+  - Likewise, leaving percussion in prevents drum generation from being evaluated properly.
+  - We need a 4-category instrument rule that all four members use.
+- Question about the test setup
+  - Our current test is "remove an instrument from a finished song and fill it in."
+  - The real feature is "add an instrument to a finished song," which may be a different kind of generation.
+
+**Decisions**
+- Interview design changed.
+  - For each instrument, separate transcription evaluators and generation evaluators (8 people in total).
+  - Each evaluator compares two models' scores (2 scores per song) for 4 songs.
+- Interview songs selected.
+  - Transcription: Tracks 13, 19 (top), 14 (low), 20 (similar scores for both models)
+  - Generation: Tracks 20, 13, 6 and one more (final list in the meeting sheet, 10/03 page)
+  - Track 18 was excluded because MIDI-RWKV generation failed.
+- Only the 4 selected songs will be regenerated and re-transcribed with the unified instrument grouping to make interview materials.
+- Guitar and bass will be delivered as TAB scores (MuseScore).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Define the 4-instrument grouping rule; regenerate and re-transcribe the 4 selected songs | 10/05 |
+| Subin, Soonhyung | Unify instrument classes in transcription output; make guitar/bass TAB scores | 10/05 |
+| Subin | Recruit keyboard interviewees (2 each for guitar, bass, drums already recruited) | 10/05 |
+| All | Review results at the 10/05 meeting; if new issues come up, postpone interviews to Iteration 2 | 10/05 |
+
+---
+
+### 2026-10-05 (Mon)
+
+| Item | Details |
+|---|---|
+| Time | 15:30–16:45 (about 75 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- Jaewook: Researched and tried REMI-z (band arrangement model).
+- Soonhyung, Subin: Compared MuScriptor and YourMT3+ transcriptions on the same song (Owl City).
+- Chaeyeon: Tested MIDI-GPT on Oasis "Champagne Supernova".
+
+**Discussion**
+- REMI-z structure
+  - All transcribed tracks are merged without instrument labels. Given a set of output instruments, REMI-z arranges the song for those instruments.
+  - The instrument combination the user selects can be used directly as REMI-z input.
+  - If REMI-z is not good enough, a fallback is to generate the keyboard (or other parts) with MIDI-GPT.
+- Transcription model comparison
+  - By listening, MuScriptor was much closer to the original than YourMT3+, even though F1 scores said the opposite.
+  - We judged listening evaluation to be more reliable than the numbers.
+- Beat/tempo issue
+  - The timing of transcription output is messy because it is saved at a default 120 BPM.
+  - Songs with tempo changes (Champagne Supernova) are not handled.
+  - REMI-z is sensitive to timing, so a beat-alignment step is needed between transcription and arrangement.
+- Vocals
+  - The vocal melody is transcribed as another instrument (daegeum/flute). We need to decide how to handle vocals.
+- Reference services
+  - Mirelo is a MuScriptor-based web service; Klang.io also handles beat alignment and vocals.
+  - Used only as a reference for completeness.
+- Alternative
+  - If 4-instrument arrangement does not work, consider changing the app to produce a score for one instrument the user selects.
+
+**Decisions**
+- Transcription model: MuScriptor. YourMT3+ is dropped.
+- Generation: REMI-z first; MIDI-GPT if REMI-z does not work.
+- The app will be an Android app (a Galaxy test device has been received).
+- User interviews will continue, to document the reasons for model selection.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Soonhyung | Research vocal removal (Demucs) | 10/07 |
+| Subin | Align transcription timing with beat tracking (beat_this) | 10/07 |
+| Jaewook | Try band arrangement of transcription output with REMI-z | 10/07 |
+| Chaeyeon | Build the MVP demo app | 10/07 |
+
+---
+
+### 2026-10-07 (Wed)
+
+| Item | Details |
+|---|---|
+| Time | 13:20–14:10 (about 50 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- Soonhyung: Tested vocal separation with Demucs.
+  - Vocals separate well.
+  - Feeding the vocal-removed audio to MuScriptor produced a piano-only transcription.
+  - The 6-stem model splits instruments too finely, so Demucs will be used only for vocal removal.
+- Subin: Applied beat_this to MuScriptor output.
+  - The result was beat-aligned and looked playable.
+  - The BabySlakh reference MIDI has its BPM wrongly recorded as 60 (the original is 90), so applying beat_this to it doubled the speed. Fixed by correcting the tempo value.
+- Jaewook: Fed beat-aligned MuScriptor output into REMI-z.
+  - Processing is fast.
+  - It sounded good apart from one stray note.
+- Chaeyeon: Built the MVP demo app.
+
+**Discussion**
+- Arranging without vocals may lose the melody line and the feel of the song. MIDI-GPT also generated poorly when the main instrument was removed.
+- Because the dataset's reference BPM is wrong, F1 cannot be used for a numeric comparison. Beat-aligned results will be evaluated by listening.
+- One idea: split the audio into per-instrument stems with Demucs and transcribe each stem separately. Put on hold because it adds more steps.
+- Another idea: run both variants and let the backend pick the better result by a metric.
+
+**Decisions**
+- Pipeline: Demucs (vocal removal) → MuScriptor (transcription) → beat_this (beat alignment) → REMI-z (band arrangement)
+- Vocal handling: compare two approaches in Iteration 2.
+  - Plan A: remove vocals before arrangement.
+  - Plan B: include vocals in arrangement and separate the vocal part in REMI-z.
+- Iteration 2 goal: implement the backend (connect the pipeline).
+- User research in two stages.
+  - Iteration 2: requirements survey via Google Forms
+  - After results are ready: interviews
+- Replace the demo app's result files with the beat-aligned version.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Subin | Write the Requirements & Specifications wiki page | 10/08 |
+| Jaewook | Write the Design Documentation wiki page | 10/08 |
+| Chaeyeon | Update MVP demo results; `iteration-1-demo` branch & README; organize meeting log | 10/08 |
+| Soonhyung | Compile the AI Collaboration Report (everyone sends their AI usage) | 10/09 |
+| Soonhyung | TA meeting slides (schedule review, implementation demo, repository management) | 10/08, before TA meeting |
+| All | Update schedule sheet A2–A5 descriptions (Demucs, beat_this, REMI-z) and log work hours | 10/08 |
+| Chaeyeon | Final eTL submission | 10/09 |
