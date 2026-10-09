@@ -20,7 +20,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | 09/26 (Sat) | 16:00–18:00 | Online (Zoom) | Kick-off: MVP scope, tasks/owners/deadlines/estimates, module I/O formats |
 | 09/30 (Wed) | 13:30–15:30 | In person | Test results shared, model selection method, user interview plan |
 | 10/03 (Sat) | 09:00–11:10 | Online (Zoom) | Transcription & generation model results, interview design and song selection, instrument grouping issue |
-| 10/05 (Mon) | 15:30–16:45 | In person | Transcription model decided (MuScriptor), REMI-z arrangement structure, beat/tempo issue |
+| 10/05 (Mon) | 15:00–18:00 | In person | Transcription model decided (MuScriptor), REMI-z arrangement structure, beat/tempo issue |
 | 10/07 (Wed) | 13:20–14:10 | In person | Demucs & beat_this results, pipeline decided, Iteration 1 deliverable assignments |
 ---
 
@@ -174,7 +174,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 
 | Item | Details |
 |---|---|
-| Time | 15:30–16:45 (about 75 min) |
+| Time | 15:00–18:00 (about 3 hours) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
 
