@@ -4,62 +4,81 @@
 
 | Version | Date | Changes |
 | --- | --- | --- |
-| 0.1 | 2026-10-08 | Initial design document. Records the repository's intended client/server/ML boundaries and distinguishes those plans from the implemented Iteration 1 Android demo. |
-| 0.2 | 2026-10-08 | Adds the frontend-to-backend architecture graphic and the audio-processing flow from the team's framework sketch. |
+| 0.1 | 2026-10-08 | Initial client/server/ML boundaries and Iteration 1 Android demo. |
+| 0.2 | 2026-10-08 | Added the initial architecture graphic and proposed MuScriptor/Beat This/REMI-z flow. |
+| 0.3 | 2026-10-22 | Updated Android authentication and demo design; replaced the proposed REMI-z/M2M arrangement flow with vocal removal, transcription, beat alignment, and missing-part generation using MIDI-GPT. Clarified branch status and integration gaps. |
 
 ## 1. System Design
 
-ROCKY is a music transcription and arrangement project. Its intended architecture separates the Android client, backend orchestration, and machine-learning pipeline so model execution and data processing can evolve independently of the user interface. The repository's `main` branch README describes these as component responsibilities; it does not yet specify a concrete network API or persistence schema. The Android demo implementation is available on `iteration-1-demo`.
+ROCKY aims to transcribe an existing song and create band parts **only for instruments absent from that song**. Existing instrument parts are retained as transcription-derived material rather than rearranged by M2M. This document distinguishes the **implemented Iteration 2 Android demo**, **standalone ML modules**, and **planned integration**. The lower row of the diagram is a target composition of modules, not a claim that the Android app runs an end-to-end inference service.
 
 ### 1.1 System Architecture
 
-![ROCKY high-level architecture: Android frontend, backend responsibilities, and the audio-processing pipeline](images/rocky-high-level-architecture.svg)
+![Iteration 2 architecture: a local Android demo above standalone audio-to-MIDI, beat-alignment, and MIDI-GPT modules](images/rocky-iteration-2-architecture.svg)
 
-The solid path is the current demo behavior. The dotted client/server/ML and persistence paths are the intended project boundary described in the repository READMEs; they are not implemented by the Iteration 1 app. In the demo, upload selection only supplies a displayed filename, a timed progress screen simulates processing, and the result screen reads pre-generated assets. No live API call or on-device model inference occurs.
+The solid Android paths are implemented on [`iteration-2-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-2-demo): authentication and saved-work metadata are local to the device, and the result screen reads bundled Immigrant Song files. The audio picker reads a filename; the processing screen displays timed stages. **Neither an upload service nor live ML inference is connected to the app.** The proposed backend boundary remains in `server/README.md`; no stable request/response API, job store, or result-storage contract is implemented.
 
-The backend framework shown in the graphic uses three open-source components. The audio is sent to both MuScriptor and `beat_this`: `beat_this` estimates beat and bar positions, and that timing information helps MuScriptor transcribe the audio into MIDI. The transcribed MIDI is then passed to the REMI-z-based arrangement stage, which arranges it into band-instrument parts. REMI-z is the structured MIDI representation/tokenization used in this stage; the arrangement model performs the generation. Vocal separation or removal is shown as an optional research step because its exact method and placement have not been decided. The Android demo does not yet call these models.
+The ML data flow has two inputs derived from the same original audio:
 
-### 1.2 Components and Interfaces
+1. **Transcription branch:** Demucs `htdemucs` separates vocals, drums, bass, and other. The non-vocal stems are summed into `no_vocals.wav`; MuScriptor transcribes that instrumental mix to MIDI.
+2. **Timing branch:** Beat This estimates beats and downbeats from the **original, pre-Demucs audio**. The beat-alignment module combines those times with MuScriptor's MIDI, producing beat-aligned MIDI with one tempo and 4/4 meter.
+3. **Part-completion branch:** MIDI-GPT receives the aligned transcription as context and generates requested **missing** instrument parts. The intended band result retains transcription-derived parts and adds generated parts. REMI-z/M2M Arranger was an earlier experiment, **not the selected Iteration 2 completion stage**.
 
-| Component | Responsibility | Current interface/status |
+These are currently separate branch-level tools. `ml/pipeline/audio_to_midi.sh` automates Demucs and MuScriptor, but its own README says later stages have not been integrated into that script. `ml/beat_align/align.py` and `midigpt/generate_missing.py` are independent entry points. Their outputs are not yet automatically handed to the Android app.
+
+### 1.2 Components, Interfaces, and Branches
+
+| Component / branch | Input and output | Implemented status |
 | --- | --- | --- |
-| Android client (`app/`) | Instrument selection, audio file selection, progress/result screens, score preview, playback, save, and export UI. | Implemented as a Kotlin Android application using Jetpack Compose. Iteration 1 data is local and demo-backed. |
-| Backend (`server/`) | Request validation, authentication, job orchestration, persistence, and storage integration. | Planned component boundary in `server/README.md`; API schema and endpoints remain to be defined. |
-| ML (`ml/`) | Audio preprocessing, transcription, score generation, evaluation, and model experiments. | Planned component boundary in `ml/README.md`; model candidates have been explored separately, but none is invoked by the app. |
-| Result assets | Pre-rendered score images, audio, MIDI, and PDF files used by the demo. | Bundled under `app/src/main/assets/demo/`; addressed by base names such as `band`, `piano`, `drums`, `bass`, and `guitar`. |
-
-The planned ML pipeline uses the open-source [MuScriptor](https://github.com/muscriptor/muscriptor) transcription project, [Beat This](https://github.com/CPJKU/beat_this) for beat tracking, and the [REMI-z](https://github.com/Sonata165/REMI-z) representation/toolkit with an arrangement model. REMI-z should not be confused with the learned arrangement model itself. These are backend pipeline components, not Android client dependencies, and are not invoked by the current demo.
+| Android app, [`iteration-2-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-2-demo) (based on `feature/auth`) | User actions, local account, and bundled `app/src/main/assets/demo/` files; displays score images and plays/shares media. | Implemented working demo; no backend connection. This is the latest frontend version identified for Iteration 2. |
+| Backend, `server/` | Intended upload, job status, result references, and persistence interfaces. | Planned boundary only; no implemented API contract. |
+| Vocal removal + transcription, [`ml/pipeline`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/pipeline) | Audio -> `stems/no_vocals.wav` -> `transcription.mid`. | Implemented in `ml/pipeline/audio_to_midi.sh` and `separate_stems.py`; independent of the app. |
+| Beat alignment, [`ml/beat-alignment`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/beat-alignment) | Original audio or saved beat JSON + transcription MIDI -> aligned MIDI; optional beat JSON. | Implemented as standalone `ml/beat_align/align.py`. |
+| Missing-part generation, [`feature/midigpt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/feature/midigpt) | Aligned MIDI + requested `piano`, `guitar`, `bass`, or `drums` -> per-instrument `_band.mid` and `_only.mid`. | Implemented as standalone `midigpt/generate_missing.py`; not integrated with `ml/pipeline` or Android. |
+| Earlier arrangement experiment, [`ml/m2m-gpu-arranger`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/m2m-gpu-arranger) | MIDI -> M2M band/drum arrangements. | Preserved research branch, not the selected missing-part workflow. |
 
 ### 1.3 External Libraries and Platforms
 
-The Iteration 1 Android client uses Kotlin 2.2.10, Android Gradle Plugin 9.3.3, Jetpack Compose (BOM 2026.02.01), Material 3, AndroidX Activity Compose 1.13.0, Core KTX 1.19.1, and Lifecycle Runtime KTX 2.6.1. These versions are declared in `gradle/libs.versions.toml`; app dependencies are wired in `app/build.gradle.kts`. Android platform APIs handle audio playback (`MediaPlayer`), file selection (`ActivityResultContracts.GetContent`), local preferences, and file sharing (`FileProvider`). Server and ML runtime libraries are not specified by the current `main`-branch component READMEs.
+The Android app uses Kotlin 2.2.10, Android Gradle Plugin 9.3.3, Jetpack Compose (BOM 2026.02.01), Material 3, AndroidX Activity Compose, and Android platform APIs for `SQLiteOpenHelper`, `SharedPreferences`, `MediaPlayer`, content selection, and `FileProvider`. Versions are declared in `gradle/libs.versions.toml` and dependencies in `app/build.gradle.kts` on `iteration-2-demo`.
 
-### 1.4 Architectural Decisions
+The transcription script pins Demucs 4.1.0 and MuScriptor 0.4.0 and uses `uvx`; Demucs combines non-vocal stems before MuScriptor. The alignment branch depends on Beat This, PrettyMIDI, and NumPy. The MIDI-GPT branch pins `midigpt[inference]==0.3.2` and uses Mido, PrettyMIDI, and PyYAML. Model weights and GPU execution are outside the Android build. See each branch's requirements and README for environment-specific setup; these dependencies do not imply that the chain is installed or deployed as one service.
 
-1. **Separate client, server, and ML responsibilities.** The repository is organized as a monorepo with `app/`, `server/`, `ml/`, and `docs/`. The client owns user interaction; the server is intended to validate requests and orchestrate jobs; the ML component owns preprocessing and model execution. This keeps model frameworks and long-running inference out of the Android UI layer.
-2. **Use bundled results for the Iteration 1 demo.** The current interface can be demonstrated without a running server or GPU. This also makes explicit that the demo is not evidence of an end-to-end live AI pipeline. Replace the asset-backed path with documented service contracts when backend integration begins.
-3. **Keep score outputs in separate named assets.** The UI selects predictable per-instrument filenames and can render/play a part independently. This supports interaction prototyping while the generation service contract is undecided.
+### 1.4 Architectural Decisions and Rationale
+
+1. **Keep UI, orchestration, and ML separate.** The repository's `app/`, `server/`, and ML branches isolate Android interaction from GPU-heavy inference. The backend remains a planned boundary, so the demo must not be described as live audio processing.
+2. **Remove vocals before instrument transcription.** ROCKY treats the vocal as the main melody and asks the band to support it. Demucs' instrumental mix is the input to MuScriptor so the transcription path focuses on instruments. The original audio still feeds Beat This because beat estimation is a separate timing task.
+3. **Preserve existing instrumental material and generate only missing roles.** MIDI-GPT is selected for part completion, not wholesale rearrangement. Instrument presence is inferred from General MIDI program families and the drum channel; this is an imperfect proxy for musical roles. The current generator does **not** automatically reject a requested instrument that is already present: its caller must choose only absent targets. It retains existing tracks and adds a new one even when the requested class exists. Automatic missing-role selection is an integration task, not a completed guarantee.
+4. **Normalize timing before generation.** MuScriptor's pipeline disables tempo detection and emits MIDI without useful bar structure. Beat alignment maps notes to Beat This's beat grid, quantizes to sixteenth notes, and writes one tempo with 4/4 meter. This fits the current MIDI-GPT preparation assumptions but cannot represent tempo changes or non-4/4 sections faithfully.
+5. **Use bundled media for the working demo.** The Android app demonstrates navigation, local accounts, scores, playback, and export without a server. Its bundled MIDI and rendered media are precomputed examples, not evidence that the app executes the ML chain.
 
 ## 2. Design Details
 
-### 2.1 Client Navigation and State
+### 2.1 Audio-to-MIDI and Beat Alignment
 
-`app/src/main/java/com/team3/rocky/RockyApp.kt` defines a sealed `Screen` hierarchy for Home, Storage, Instruments, Upload, Processing, Result, and Export. `RockyApp()` keeps a screen stack and routes callbacks between composables; Android back navigation removes the current screen. Instrument choices and the displayed song title are held as Compose state for the active flow.
+`ml/pipeline/audio_to_midi.sh` accepts an audio path, output directory, MuScriptor model, and device. It writes Demucs stems, `stems/no_vocals.wav`, `transcription.mid`, and stage logs beneath one song directory. `separate_stems.py` sums all stems except vocals; MuScriptor transcribes that mix with `--detect-tempo false`. The resulting MIDI carries instrument programs and note times but does not supply a useful musical tempo or bar grid.
 
-On the result screen, `selectedPart` is either an instrument key or `null`. `null` means band-wide score/audio; a selected key means that part's score and playback. Score pages are discovered by filename, sorted by page suffix, decoded to bitmaps, and shown in a scrollable column. `MediaPlayer` plays the audio file selected by the same base name and is released when the result screen leaves composition.
+The independent `ml/beat_align/align.py` accepts the MuScriptor MIDI plus either the **original audio** or previously saved Beat This beat/downbeat timestamps. It estimates a single BPM from beat intervals, anchors the first downbeat, maps note boundaries to beat positions, quantizes to a sixteenth-note grid, and emits aligned MIDI. The common data contract is a MIDI whose note times still correspond to the original audio timeline. An orchestration script connecting these entry points is not yet in `ml/pipeline`.
 
-### 2.2 Data Model and Local Persistence
+### 2.2 Missing-Instrument Generation
 
-The demo's result metadata is represented by `Work(id: Long, title: String, instruments: List<String>, date: String)` in `DemoData.kt`. It describes a saved job, not the score contents. `WorkStore` serializes records into Android `SharedPreferences` as newline-separated, tab-delimited fields and prepends a new save while replacing an existing record with the same ID. This simple format is suitable for a prototype; a versioned database or backend persistence model should be chosen when search, migration, or synchronization requirements are defined.
+`midigpt/prep_song.py` groups MIDI tracks using General MIDI programs: piano 0-7, guitar 24-31, bass 32-39, drums on MIDI channel 10 (zero-based 9), and all other programs as `other`. It prepares part files and chooses a single dominant tempo for MIDI-GPT. `midigpt/generate_missing.py` accepts one aligned MIDI and one or more **explicitly named** target instruments, calls `generate_part.py`, and writes a full-band MIDI plus a generated-part-only MIDI for each target. Multiple targets currently produce separate result pairs, not one automatically consolidated all-target band file.
 
-`Demo` holds the asset directory, band base name, demo title, supported instrument keys, and display labels. `Assets` lists files in the asset directory, finds media by base name and extension, and copies a file into the app cache when playback or sharing needs a filesystem URI. The manifest configures a `FileProvider` so exported files can be shared with a temporary read grant.
+The original parts are kept as generation context and retained in each band result; a requested instrument's existing track is renamed to an `other_existing_*` context file rather than deleted. However, preparation can normalize tempo and re-encode MIDI, so “preserved” means existing musical parts are kept, **not** that output files are byte-identical to the input. The generator has no built-in missing-instrument guard. The future orchestrator must detect intended missing roles, pass only those roles, and define how several generated parts are combined without duplication.
 
-### 2.3 Input, Processing, and Result Flow
+### 2.3 Android State, Authentication, and Local Data
 
-The upload screen uses Android's system content picker for `audio/*`. The current demo reads the selected URI's display name but does not upload or decode the audio. The processing screen displays three timed stages—transcription, beat alignment, and arrangement—then navigates to a result built from `Demo` and the bundled assets. The result screen supports part selection, playback, saving metadata, and sharing selected output files. It does not edit notes or create scores at runtime.
+`RockyApp.kt` owns a sealed `Screen` state and navigation stack for authentication, home, storage, instrument selection, upload, processing, result, and export. Authentication is handled by `auth/AuthRepository.kt`: signup validates inputs, stores a salted PBKDF2-HMAC-SHA256 password hash, and starts a session; login verifies the hash; logout removes the session. The active `user_id` is stored in `SharedPreferences`, so it survives app restart. The current provider is email; Google/Apple provider fields are schema placeholders, not working social login.
 
-For the planned end-to-end flow, the team still needs to define the request/response contract, upload and result storage strategy, job identifiers/statuses, failure representation, and the boundary between server orchestration and ML inference. The candidate models discussed by the team (Pop-DiffuSeq, MIDI-RWKV, and M2M Arranger) are research alternatives, not interchangeable production modules; model choice and supported input/output conventions must be finalized before those interfaces are fixed.
+`auth/UserDatabase.kt` uses device-local SQLite (`rocky_users.db`). Its `users` table has `id` (primary key), unique `email`, `password_hash`, unique `nickname`, comma-joined `instruments`, `auth_provider`, optional `provider_user_id`, `terms_agreed_at`, `created_at`, and optional `last_login_at`. There is no remote identity service or cross-device synchronization. `DemoData.kt` defines `Work(id, title, instruments, date)` for saved demo metadata; `WorkStore` serializes records in `SharedPreferences` under a key based on the active user ID. This is a separate per-user local store, not a relational works table or generated-score database.
 
-### 2.4 Design Patterns
+### 2.4 Demo Input and Result Assets
 
-The guideline marks the Design Patterns section for Iteration 5. It is not included in this Iteration 1 document; the current code is intentionally described through its component structure and state/data flow.
+The upload screen uses Android's content picker for audio and reads its display name; it does not upload or transcribe the selected file. The processing screen simulates transcription, beat alignment, and arrangement. The result screen chooses a band or individual part through `selectedPart`, lists numbered score-page images, and plays matching local audio with `MediaPlayer`. `DemoData.kt` names the Immigrant Song example and marks piano as AI-generated for the badge. `app/src/main/assets/demo/` contains pre-rendered `band` and instrument files, including MIDI, score images, audio, and PDF; `Assets` copies shareable files to cache and `FileProvider` supplies temporary URIs. Selecting a different audio file still displays these same bundled results.
+
+### 2.5 Integration Work Still Required
+
+Before claiming an end-to-end product flow, the team needs a backend upload/job/result contract, a deterministic interface joining Demucs/MuScriptor to Beat This and MIDI-GPT, missing-role detection and multi-part merge rules, persistent output storage, and explicit failure/status handling. The separate branches establish useful module boundaries but are not yet merged into a single deployed service. Testing plans and results belong in the separate Testing Documentation, not this design document.
+
+### 2.6 Design Patterns
+
+The course guideline requires detailed design-pattern documentation in Iteration 5. This Iteration 2 update focuses on architecture, data models, and implementation decisions; it does not claim that the later pattern requirement is complete.

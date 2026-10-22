@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="690" viewBox="0 0 1500 690" role="img" aria-labelledby="title desc">
+  <title id="title">ROCKY Iteration 2 architecture</title>
+  <desc id="desc">The Android demo uses local account storage and bundled assets. A separate target ML flow removes vocals with Demucs, transcribes instruments with MuScriptor, uses Beat This on original audio for beat alignment, and adds missing instrument parts with MIDI-GPT. The app and ML flow are not connected.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+    <style>
+      .bg{fill:#f8fafc}.heading{font:700 25px Arial,sans-serif;fill:#0f172a}.sub{font:600 17px Arial,sans-serif;fill:#334155}.box{fill:#fff;stroke:#64748b;stroke-width:2;rx:12}.client{fill:#dbeafe;stroke:#2563eb}.ml{fill:#ecfdf5;stroke:#059669}.label{font:600 18px Arial,sans-serif;fill:#0f172a;text-anchor:middle}.small{font:15px Arial,sans-serif;fill:#475569;text-anchor:middle}.edge{fill:none;stroke:#64748b;stroke-width:2.5;marker-end:url(#arrow)}.dash{stroke-dasharray:8 7}.note{font:italic 15px Arial,sans-serif;fill:#9a3412;text-anchor:middle}
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="1500" height="690"/>
+  <text class="heading" x="42" y="47">ROCKY - Iteration 2 design</text>
+  <text class="sub" x="42" y="87">Implemented Android demo (iteration-2-demo)</text>
+  <rect class="box client" x="45" y="115" width="180" height="105"/><text class="label" x="135" y="156">User</text><text class="small" x="135" y="184">signup / select / view</text>
+  <rect class="box client" x="290" y="115" width="310" height="105"/><text class="label" x="445" y="153">Android client</text><text class="small" x="445" y="181">Compose UI + local demo flow</text>
+  <rect class="box client" x="675" y="115" width="315" height="105"/><text class="label" x="832" y="153">Device-local state</text><text class="small" x="832" y="181">SQLite users + preferences</text>
+  <rect class="box client" x="1065" y="115" width="380" height="105"/><text class="label" x="1255" y="153">Bundled result assets</text><text class="small" x="1255" y="181">MIDI / score pages / audio / PDF</text>
+  <path class="edge" d="M225 167 H289"/><path class="edge" d="M600 167 H674"/><path class="edge" d="M600 205 V239 H1255 V221"/>
+  <path class="edge dash" d="M445 222 V261 H760 V289"/><text class="note" x="764" y="252">No runtime app-to-ML connection yet</text>
+  <text class="sub" x="42" y="306">Standalone ML modules and target data flow (not one integrated service)</text>
+  <rect class="box ml" x="45" y="345" width="160" height="100"/><text class="label" x="125" y="385">Original audio</text><text class="small" x="125" y="412">song waveform</text>
+  <rect class="box ml" x="250" y="345" width="175" height="100"/><text class="label" x="337" y="385">Demucs</text><text class="small" x="337" y="412">remove vocals</text>
+  <rect class="box ml" x="470" y="345" width="180" height="100"/><text class="label" x="560" y="385">MuScriptor</text><text class="small" x="560" y="412">instrument MIDI</text>
+  <rect class="box ml" x="750" y="345" width="185" height="100"/><text class="label" x="842" y="385">Beat alignment</text><text class="small" x="842" y="412">grid + 4/4 tempo</text>
+  <rect class="box ml" x="985" y="345" width="185" height="100"/><text class="label" x="1077" y="385">MIDI-GPT</text><text class="small" x="1077" y="412">missing parts only</text>
+  <rect class="box ml" x="1220" y="345" width="225" height="100"/><text class="label" x="1332" y="385">Band MIDI</text><text class="small" x="1332" y="412">original + generated</text>
+  <path class="edge" d="M205 395 H249"/><path class="edge" d="M425 395 H469"/><path class="edge" d="M650 395 H749"/><path class="edge" d="M935 395 H984"/><path class="edge" d="M1170 395 H1219"/>
+  <text class="small" x="448" y="332">no-vocals mix</text><text class="small" x="700" y="335">transcription.mid</text><text class="small" x="960" y="335">aligned MIDI</text>
+  <rect class="box ml" x="465" y="540" width="235" height="95"/><text class="label" x="582" y="580">Beat This</text><text class="small" x="582" y="607">beats + downbeats</text>
+  <path class="edge" d="M125 445 V587 H464"/><path class="edge" d="M700 587 H842 V446"/><text class="small" x="305" y="565">original audio</text>
+  <text class="note" x="1055" y="575">Backend orchestration and app integration: planned</text>
+  <text class="small" x="750" y="665">Demucs + MuScriptor: ml/pipeline | Beat alignment: ml/beat-alignment | MIDI-GPT: feature/midigpt</text>
+</svg>
