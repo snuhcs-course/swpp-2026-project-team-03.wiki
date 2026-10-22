@@ -276,6 +276,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|---|---|
 | 10/12 (Mon) | 13:40–16:20 | In person | Iteration 2 scope, pipeline testing, survey/interviews, authentication, midterm preparation |
 | 10/19 (Mon) | 13:30–15:20 | In person | Midterm presentation and demo review, core scope, MIDI-GPT pipeline, evaluation, TA meeting preparation |
+| 10/21 (Wed) | 13:40–15:00 | In person | Documentation, testing plan, Git management, pipeline integration, Iteration 3 preparation |
 
 ### 2026-10-12 (Mon)
 
@@ -392,3 +393,46 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Evaluate MuScriptor vs. MuScriptor + beat_this using the MuScriptor paper's metrics | Iteration 3 |
 | All | Prepare TA meeting materials based on the midterm presentation | 10/21 |
 | All | Meet at 21:00 after the TA meeting to review TA feedback | 10/21 21:00 |
+
+### 2026-10-21 (Wed)
+
+| Item | Details |
+|---|---|
+| Time | 13:40–15:00 (80 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- The team reviewed the Iteration 2 and midterm/TA presentation materials.
+- The current scope, MIDI-GPT-based pipeline, testing plan, and Git branch management strategy were discussed.
+- The team discussed organizing the Iteration 2 working demo and integrating the relevant branches.
+
+**Discussion**
+- The requirements and design documentation need to be updated to reflect the refined scope and the MIDI-GPT-based pipeline.
+- The project focuses on bands that need to transcribe recorded music and add missing instruments. Songs containing instruments unavailable to the band remain outside the current scope.
+- Iteration 2 will focus on MVP functionality, unit testing, integration testing, and a working demo. The full quantitative evaluation will be conducted in Iteration 3 using the metrics from the MuScriptor paper.
+- Unit tests will evaluate individual model components, while integration tests will verify that the complete pipeline works correctly.
+- The team discussed merging the front-end, feature, and working-demo branches into a shared pipeline.
+- Large model files and parameters cannot be reliably stored in Git because of their size. The team discussed using the GPU server, Drive, or another external storage solution while keeping the code and pipeline configuration in Git.
+- The guitar/guitar and guitar/piano issues remain important problems, including duplicate instruments, overlapping parts, and degraded sound after instrument separation. Candidate solutions will be investigated in Iteration 3.
+- The Iteration 2 working-demo link and filename were reviewed, and a possible mismatch was identified.
+
+**Decisions**
+- Update the requirements and design documentation to reflect the refined scope and MIDI-GPT pipeline.
+- Focus Iteration 2 on MVP testing, unit tests, integration tests, and a working demo.
+- Move the full quantitative evaluation to Iteration 3.
+- Compare MuScriptor with MuScriptor + beat_this using the MuScriptor paper's metrics.
+- Merge the branches needed for the shared front-end and working demo.
+- Keep large model files outside Git and use an external storage solution.
+- Investigate duplicate-instrument and overlapping-part issues in Iteration 3.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Subin, Jaewook | Update the requirements and design documentation to reflect the refined scope and MIDI-GPT pipeline | 10/23 |
+| Soonhyung | Merge the designated front-end, feature, and working-demo branches into the shared pipeline | By the end of Iteration 2 |
+| Chaeyoen | Prepare MVP unit and integration tests and document the testing plan | By the end of Iteration 2 |
+| Jaewook | Check and correct the Iteration 2 working-demo video filename and link | Before the presentation |
+| All | Decide how to store and access large model files and parameters outside Git | By the end of Iteration 2 |
+| All | Investigate duplicate instruments and overlapping guitar/piano parts | Iteration 3 |
+| All | Evaluate MuScriptor vs. MuScriptor + beat_this using the MuScriptor paper's metrics | Iteration 3 |
