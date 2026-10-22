@@ -277,6 +277,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | 10/12 (Mon) | 13:40–16:20 | In person | Iteration 2 scope, pipeline testing, survey/interviews, authentication, midterm preparation |
 | 10/19 (Mon) | 13:30–15:20 | In person | Midterm presentation and demo review, core scope, MIDI-GPT pipeline, evaluation, TA meeting preparation |
 | 10/21 (Wed) | 13:40–15:00 | In person | Documentation, testing plan, Git management, pipeline integration, Iteration 3 preparation |
+| 10/21 (Wed) | 21:00–23:00 | In person | TA feedback, dataset exploration, guitar-guitar separation, guitar-piano issue, live/concert audio |
 
 ### 2026-10-12 (Mon)
 
@@ -436,3 +437,56 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Decide how to store and access large model files and parameters outside Git | By the end of Iteration 2 |
 | All | Investigate duplicate instruments and overlapping guitar/piano parts | Iteration 3 |
 | All | Evaluate MuScriptor vs. MuScriptor + beat_this using the MuScriptor paper's metrics | Iteration 3 |
+
+### 2026-10-21 (Wed) – Follow-up Meeting
+
+| Item | Details |
+|---|---|
+| Time | 21:00–23:00 (120 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- The team reviewed feedback from the TA meeting, focusing on the dataset and current system limitations.
+- The latter part of the meeting examined the previously identified guitar-guitar separation, guitar-piano issue, live/concert audio, and degraded sound caused by audio separation.
+- A prototype of the guitar-guitar separation module was created based on relevant research and methods.
+
+**Discussion**
+- TA feedback and dataset
+  - The team discussed the need for a dataset suitable for developing and evaluating the system.
+  - One possible approach is to use music-generation AI to create additional dataset samples.
+  - To avoid genre bias, the team should explore datasets from multiple genres containing piano, guitar, bass, and drum.
+  - The dataset should be evaluated for whether it provides sufficient diversity and realistic instrument combinations.
+- Guitar-guitar issue
+  - The team explored relevant methods and algorithms for distinguishing riff guitar from chord/rhythm guitar.
+  - These methods were used as a basis for building a prototype of the guitar-guitar separation module.
+  - The current system still has difficulty separating two guitars when their parts overlap or switch between riff, chord, and solo sections.
+  - The team will continue investigating whether additional rule-based or model-based processing can improve the separation.
+- Guitar-piano issue and instrument mapping
+  - Stem-based transcription improved some guitar and piano errors, but incorrect `Other` classifications and duplicated parts remained.
+  - Instruments classified as `Other` should be mapped to piano, guitar, bass, or drum when the mapping is reliable.
+  - Incorrect mapping may introduce extra notes or produce misleading independent parts.
+- Playability and degraded sound
+  - Some generated guitar parts require excessive hand movement or are difficult for amateur players.
+  - Possible solutions include selecting playable string/fret positions and applying rule-based post-processing.
+  - Audio separation may also degrade the sound quality, so the quality of separated stems must be checked before transcription.
+- Live/concert audio
+  - Live recordings may be considered as an extended use case if vocal, crowd, and background noise can be removed reliably.
+  - Multiple-guitar separation and degraded audio quality remain major challenges for live recordings.
+
+**Decisions**
+- Explore multi-genre datasets containing piano, guitar, bass, and drum to reduce genre bias.
+- Investigate the use of music-generation AI for creating additional dataset samples.
+- Continue developing the guitar-guitar separation prototype based on relevant methods.
+- Treat reliable separation of multiple guitars as a limitation or future-work item rather than a guaranteed core feature.
+- Continue investigating the guitar-piano issue, degraded sound, and live/concert audio processing.
+- Use rule-based post-processing to improve guitar playability where appropriate.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Further investigate and improve the guitar-guitar separation issue using relevant methods, algorithms, and the current prototype | 10/23 |
+| Soonhyung | Further investigate and improve the guitar-piano issue, live/concert audio processing, and degraded sound after separation | 10/23 |
+| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, and consider AI-generated music for dataset expansion | Iteration 3 |
+| All | Test the pipeline on difficult cases involving multiple guitars, incorrect instrument mapping, and simultaneous parts | Iteration 3 |
+| All | Investigate playable guitar fingering and rule-based note-placement methods | Iteration 3 |
