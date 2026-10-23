@@ -1,6 +1,6 @@
 # Daily Standup Meeting Log
 
-Members: Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong
+Members: Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong
 Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 
 ## Log Format
@@ -30,7 +30,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 16:00–18:00 (120 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Project proposal completed. First meeting of Iteration 1.
@@ -68,7 +68,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 13:30–15:30 (120 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Each member shared test results of their model on test data.
@@ -119,7 +119,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 09:00–11:10 (about 130 min) |
 | Type | Online (Zoom) |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Soonhyung: Transcribed 20 BabySlakh songs with MuScriptor. The small model was too inaccurate, so the medium model was used.
@@ -176,7 +176,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 15:00–18:00 (about 3 hours) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Jaewook: Researched and tried REMI-z (band arrangement model).
@@ -225,7 +225,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 13:20–14:10 (about 50 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Soonhyung: Tested vocal separation with Demucs.
@@ -285,7 +285,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 13:40–16:20 (160 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Reviewed the Iteration 2 schedule and the scope to complete before the midterm presentation.
@@ -349,7 +349,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 13:30–15:20 (110 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - Subin prepared the midterm presentation slides, and the team reviewed them together.
@@ -401,7 +401,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 13:40–15:00 (80 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - The team reviewed the Iteration 2 and midterm/TA presentation materials.
@@ -444,7 +444,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 |---|---|
 | Time | 21:00–23:00 (120 min) |
 | Type | In person |
-| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
 - The team reviewed feedback from the TA meeting, focusing on the dataset and current system limitations.
