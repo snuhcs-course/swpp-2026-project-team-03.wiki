@@ -7,6 +7,7 @@
 | 0.1 | 2026-10-08 | Initial client/server/ML boundaries and Iteration 1 Android demo. |
 | 0.2 | 2026-10-08 | Added the initial architecture graphic and proposed MuScriptor/Beat This/REMI-z flow. |
 | 0.3 | 2026-10-22 | Updated Android authentication and demo design; replaced the proposed REMI-z/M2M arrangement flow with vocal removal, transcription, beat alignment, and missing-part generation using MIDI-GPT. Clarified branch status and integration gaps. |
+| 0.4 | 2026-10-23 | Corrected Beat This alignment's meter behavior: infer one N/4 meter from downbeats rather than force 4/4. |
 
 ## 1. System Design
 
@@ -21,7 +22,7 @@ The solid Android paths are implemented on [`iteration-2-demo`](https://github.c
 The ML data flow has two inputs derived from the same original audio:
 
 1. **Transcription branch:** Demucs `htdemucs` separates vocals, drums, bass, and other. The non-vocal stems are summed into `no_vocals.wav`; MuScriptor transcribes that instrumental mix to MIDI.
-2. **Timing branch:** Beat This estimates beats and downbeats from the **original, pre-Demucs audio**. The beat-alignment module combines those times with MuScriptor's MIDI, producing beat-aligned MIDI with one tempo and 4/4 meter.
+2. **Timing branch:** Beat This estimates beats and downbeats from the **original, pre-Demucs audio**. The beat-alignment module combines those times with MuScriptor's MIDI, producing beat-aligned MIDI with one tempo and one N/4 meter whose numerator is estimated from the spacing between downbeats.
 3. **Part-completion branch:** MIDI-GPT receives the aligned transcription as context and generates requested **missing** instrument parts. The intended band result retains transcription-derived parts and adds generated parts. REMI-z/M2M Arranger was an earlier experiment, **not the selected Iteration 2 completion stage**.
 
 These are currently separate branch-level tools. `ml/pipeline/audio_to_midi.sh` automates Demucs and MuScriptor, but its own README says later stages have not been integrated into that script. `ml/beat_align/align.py` and `midigpt/generate_missing.py` are independent entry points. Their outputs are not yet automatically handed to the Android app.
@@ -48,7 +49,7 @@ The transcription script pins Demucs 4.1.0 and MuScriptor 0.4.0 and uses `uvx`; 
 1. **Keep UI, orchestration, and ML separate.** The repository's `app/`, `server/`, and ML branches isolate Android interaction from GPU-heavy inference. The backend remains a planned boundary, so the demo must not be described as live audio processing.
 2. **Remove vocals before instrument transcription.** ROCKY treats the vocal as the main melody and asks the band to support it. Demucs' instrumental mix is the input to MuScriptor so the transcription path focuses on instruments. The original audio still feeds Beat This because beat estimation is a separate timing task.
 3. **Preserve existing instrumental material and generate only missing roles.** MIDI-GPT is selected for part completion, not wholesale rearrangement. Instrument presence is inferred from General MIDI program families and the drum channel; this is an imperfect proxy for musical roles. The current generator does **not** automatically reject a requested instrument that is already present: its caller must choose only absent targets. It retains existing tracks and adds a new one even when the requested class exists. Automatic missing-role selection is an integration task, not a completed guarantee.
-4. **Normalize timing before generation.** MuScriptor's pipeline disables tempo detection and emits MIDI without useful bar structure. Beat alignment maps notes to Beat This's beat grid, quantizes to sixteenth notes, and writes one tempo with 4/4 meter. This fits the current MIDI-GPT preparation assumptions but cannot represent tempo changes or non-4/4 sections faithfully.
+4. **Normalize timing before generation.** MuScriptor's pipeline disables tempo detection and emits MIDI without useful bar structure. Beat alignment maps notes to Beat This's beat grid, quantizes to sixteenth notes, and writes one tempo and one N/4 meter estimated from the most common number of beats between downbeats. This can represent a stable non-4/4 meter such as 3/4, but not mid-song tempo or meter changes; the fixed denominator of 4 also cannot faithfully identify compound meters such as 6/8.
 5. **Use bundled media for the working demo.** The Android app demonstrates navigation, local accounts, scores, playback, and export without a server. Its bundled MIDI and rendered media are precomputed examples, not evidence that the app executes the ML chain.
 
 ## 2. Design Details
@@ -57,7 +58,7 @@ The transcription script pins Demucs 4.1.0 and MuScriptor 0.4.0 and uses `uvx`; 
 
 `ml/pipeline/audio_to_midi.sh` accepts an audio path, output directory, MuScriptor model, and device. It writes Demucs stems, `stems/no_vocals.wav`, `transcription.mid`, and stage logs beneath one song directory. `separate_stems.py` sums all stems except vocals; MuScriptor transcribes that mix with `--detect-tempo false`. The resulting MIDI carries instrument programs and note times but does not supply a useful musical tempo or bar grid.
 
-The independent `ml/beat_align/align.py` accepts the MuScriptor MIDI plus either the **original audio** or previously saved Beat This beat/downbeat timestamps. It estimates a single BPM from beat intervals, anchors the first downbeat, maps note boundaries to beat positions, quantizes to a sixteenth-note grid, and emits aligned MIDI. The common data contract is a MIDI whose note times still correspond to the original audio timeline. An orchestration script connecting these entry points is not yet in `ml/pipeline`.
+The independent `ml/beat_align/align.py` accepts the MuScriptor MIDI plus either the **original audio** or previously saved Beat This beat/downbeat timestamps. It estimates a single BPM from beat intervals and one beats-per-bar value from the most common downbeat spacing (falling back to 4 when downbeats are insufficient), anchors the first downbeat, maps note boundaries to beat positions, quantizes to a sixteenth-note grid, and emits aligned MIDI with a single N/4 time signature. The common data contract is a MIDI whose note times still correspond to the original audio timeline. An orchestration script connecting these entry points is not yet in `ml/pipeline`.
 
 ### 2.2 Missing-Instrument Generation
 

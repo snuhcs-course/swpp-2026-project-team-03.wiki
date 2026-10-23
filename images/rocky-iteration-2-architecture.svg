@@ -20,7 +20,7 @@
   <rect class="box ml" x="45" y="345" width="160" height="100"/><text class="label" x="125" y="385">Original audio</text><text class="small" x="125" y="412">song waveform</text>
   <rect class="box ml" x="250" y="345" width="175" height="100"/><text class="label" x="337" y="385">Demucs</text><text class="small" x="337" y="412">remove vocals</text>
   <rect class="box ml" x="470" y="345" width="180" height="100"/><text class="label" x="560" y="385">MuScriptor</text><text class="small" x="560" y="412">instrument MIDI</text>
-  <rect class="box ml" x="750" y="345" width="185" height="100"/><text class="label" x="842" y="385">Beat alignment</text><text class="small" x="842" y="412">grid + 4/4 tempo</text>
+  <rect class="box ml" x="750" y="345" width="185" height="100"/><text class="label" x="842" y="385">Beat alignment</text><text class="small" x="842" y="412">tempo + inferred meter</text>
   <rect class="box ml" x="985" y="345" width="185" height="100"/><text class="label" x="1077" y="385">MIDI-GPT</text><text class="small" x="1077" y="412">missing parts only</text>
   <rect class="box ml" x="1220" y="345" width="225" height="100"/><text class="label" x="1332" y="385">Band MIDI</text><text class="small" x="1332" y="412">original + generated</text>
   <path class="edge" d="M205 395 H249"/><path class="edge" d="M425 395 H469"/><path class="edge" d="M650 395 H749"/><path class="edge" d="M935 395 H984"/><path class="edge" d="M1170 395 H1219"/>
