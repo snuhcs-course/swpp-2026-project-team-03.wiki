@@ -2,6 +2,8 @@
 - [Design Documentation](Design-Documentation)
 - [AI Collaboration Report – Iteration 1](AI-Collaboration-Report-Iteration-1)
   - [Prompt Log](AI-Collaboration-Report-Iteration-1-Prompt-Log)
+- [AI Collaboration Report – Iteration 2](AI-Collaboration-Report-Iteration-2)
+  - [Prompt Log](AI-Collaboration-Report-Iteration-2-Prompt-Log)
 - [Daily Standup Meeting Log](https://github.com/snuhcs-course/swpp-2026-project-team-03/wiki/Daily-Standup-Meeting-Log)
 - [Requirements & Specifications](Requirements-and-Specifications)
 - [Testing Documentation](Testing-Documentation)
