@@ -278,6 +278,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | 10/19 (Mon) | 13:30–15:20 | In person | Midterm presentation and demo review, core scope, MIDI-GPT pipeline, evaluation, TA meeting preparation |
 | 10/21 (Wed) | 13:40–15:00 | In person | Documentation, testing plan, Git management, pipeline integration, Iteration 3 preparation |
 | 10/21 (Wed) | 21:00–23:00 | In person | TA feedback, dataset exploration, guitar-guitar separation, guitar-piano issue, live/concert audio |
+| 10/23 (Fri) | 13:40–14:40 | In person | Documentation, testing, backing track scope, MIDI/audio alignment, guitar separation, dataset planning |
 
 ### 2026-10-12 (Mon)
 
@@ -490,3 +491,57 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Explore multi-genre datasets containing piano, guitar, bass, and drum, and consider AI-generated music for dataset expansion | Iteration 3 |
 | All | Test the pipeline on difficult cases involving multiple guitars, incorrect instrument mapping, and simultaneous parts | Iteration 3 |
 | All | Investigate playable guitar fingering and rule-based note-placement methods | Iteration 3 |
+
+### 2026-10-23 (Fri)
+
+| Item | Details |
+|---|---|
+| Time | 13:40–14:40 (60 min) |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Subin Cho, Soonhyung Hong |
+
+**Progress**
+- The team reviewed the requirements, design, and testing documentation.
+- The data-flow diagram, storage categories, output formats, and backend orchestration were discussed.
+- Existing test results, guitar-guitar separation methods, backing tracks, and MIDI/audio synchronization were reviewed.
+
+**Discussion**
+- Documentation and architecture
+  - The design diagram should distinguish device-local state, bundled research assets, backend processing, and generated outputs.
+  - The final output should clearly include MIDI, PDF scores, and optional audio.
+  - The backend can use the existing model pipeline without requiring an additional language model.
+- Testing and output
+  - Current tests mainly verify the tested demo cases and do not represent overall system reliability.
+  - Additional tests are needed for multiple instruments, incorrect instrument mapping, and timing errors.
+  - Key changes may create notes outside the playable range, especially for guitar. The system should identify or handle such notes while preserving the original rhythm where possible.
+- Backing tracks
+  - Backing tracks received high demand in the survey and may be added as an additional feature.
+  - Existing instrument-wise playback can be reused by excluding the user's selected instrument.
+  - When generated instruments are included, their MIDI output must be rendered to audio and combined with the remaining tracks.
+  - Mobile playback will require MP3 or WAV files. The UI flow and storage behavior remain open questions.
+- MIDI/audio alignment
+  - The original audio, MIDI playback, and beat-aligned output did not always remain synchronized.
+  - Possible causes include initial silence, BPM assumptions, cumulative timing differences, and imperfect source separation.
+  - Beat-aligned and non-beat-aligned versions will be compared, and automatic start-point correction will be investigated.
+- Guitar-guitar separation and dataset
+  - A rule-based approach and a GNN-based approach adapted from a piano-separation model were compared.
+  - Remaining issues include missing or excessive rests, incorrect upbeats, missing riffs, duplicated notes, and difficult guitar parts.
+  - The team will explore playable note positions by minimizing hand movement and removing redundant notes.
+  - Multi-genre datasets containing piano, guitar, bass, and drum will be explored using sources such as Slakh and music-generation AI.
+
+**Decisions**
+- Revise the documentation to clearly separate data flow, application state, bundled assets, and generated outputs.
+- Continue comparing rule-based and GNN-based guitar-guitar separation methods.
+- Prioritize playable guitar output and handling notes outside the instrument range.
+- Treat backing tracks as a high-demand additional feature, while prioritizing core pipeline and synchronization issues.
+- Explore multi-genre datasets and AI-generated music for dataset expansion.
+- Continue investigating MIDI/audio synchronization and automatic start-point correction.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Compare and improve guitar-guitar separation methods and playable guitar-output logic | 10/28 |
+| Soonhyung | Investigate live/concert audio processing and MIDI/audio synchronization issues | 10/28 |
+| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, including AI-generated music | 10/28 |
+| All | Compare beat-aligned and non-beat-aligned outputs and investigate automatic start-point correction | 10/28 |
+| All | Define the UI and audio-generation flow for backing tracks | Iteration 3 |
