@@ -1,3 +1,11 @@
+**Contents**
+- [0. Overview](#0-overview)
+- [1. Test Responsibility & Schedule](#1-test-responsibility--schedule)
+- [2. Unit & Integration Testing](#2-unit--integration-testing) — [2.1 Plan](#21-plan) · [2.2 Results](#22-results)
+- [3. AI Module Testing](#3-ai-module-testing) — [3.1 Plan](#31-plan) · [3.2 Results](#32-results)
+- [4. Acceptance Testing](#4-acceptance-testing) — [4.0 Heuristic evaluation](#40-heuristic-evaluation-iteration-3) · [4.1 Plan](#41-plan-iteration-3-final) · [4.2 Results](#42-results)
+- [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan-draft) · [5.2 Results](#52-results)
+
 > Team 3 (ROCKY) · Last updated: 2026-11-06 (Iteration 3)
 
 ## 0. Overview
@@ -152,7 +160,9 @@ In Iteration 2 the emulator tests ran manually. Since 2026-11-04 they run in CI 
 
 #### Reproducible commands
 
-Environment: Android Studio bundled JDK 21, Gradle 9.5.0 (wrapper), Android Gradle Plugin 9.3.3, Kotlin 2.2.10, compileSdk 37 / minSdk 34, emulator API 34 or higher; Robolectric 4.16.1 (`@Config(sdk = [34])`), JaCoCo 0.8.14.
+Environment: 
+Iteration 2: Android Studio bundled JDK 21, Gradle 9.5.0 (wrapper), Android Gradle Plugin 9.3.3, Kotlin 2.2.10, compileSdk 37 / minSdk 34, emulator API 34 or higher; Robolectric 4.16.1 (`@Config(sdk = [34])`), JaCoCo 0.8.14.
+Iteration 3 (`iteration-3-demo`): same JDK, Gradle, AGP, Kotlin, compileSdk 37 and JaCoCo; minSdk 26, targetSdk 37, emulator API 33 in CI; Robolectric is not used on this branch.
 
 ```bash
 # Unit tests + coverage report
@@ -506,7 +516,7 @@ Other numbers from the same runs (no threshold): instrument-agnostic onset F1 wa
 | Separation time per song, median (team SGS workspace) | 47 s | 101 s |
 | Whole GPU stage per song, median | 457 s | 478 s |
 
-**Stem-parallel transcription, `band14`, 2026-11-03** (A100 40 GB, `stem_parallel.py`, not committed). The four stems were transcribed one after another (current pipeline), by four threads sharing one model, and by two or three worker processes. Model loading (≤ 5 s) is excluded.
+**Stem-parallel transcription, `band14`, 2026-11-03** (A100 40 GB, `stem_parallel.py`, not committed). The four stems were transcribed one after another (the pipeline before PR #11; the deployed PR #11 uses two worker processes), by four threads sharing one model, and by two or three worker processes. Model loading (≤ 5 s) is excluded.
 
 | Mode | Total time vs one after another | Time / song length | Peak GPU memory | Notes different from sequential |
 |---|---|---|---|---|
