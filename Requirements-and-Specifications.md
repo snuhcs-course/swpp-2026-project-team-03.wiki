@@ -254,7 +254,7 @@ The Iteration 3 Android app ([`iteration-3-demo`](https://github.com/snuhcs-cour
 
 The team plans the following improvements. They are not part of the mandatory release scope above and may change. PL-02 (per-song progress) and PL-03 (browsing while processing) moved to US-15 in this version. PL-01 (multi-song upload), PL-05 (key change), and PL-06 (non-band song warning after processing) were removed.
 
-**PL-04 Process in the Background.** As a band member, I want processing to continue while the app is in the background, so that I can use other apps while I wait. *Status: the server continues processing. The app has no background service to guarantee progress updates or result download while it is in the background.*
+**PL-04 Process in the Background.** As a band member, I want processing to continue while the app is in the background, so that I can use other apps while I wait. *Status: implemented. Processing continues while the app is in the background (see US-08).*
 
 > **AC-PL-04-1:** Given songs are processing, when I move the app to the background and later return to it, then processing has continued and the progress screen shows the current progress.
 
