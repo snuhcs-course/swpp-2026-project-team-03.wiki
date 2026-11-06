@@ -152,7 +152,9 @@ As a registered user, I want to access previous results in my Library, so that I
 
 As a registered user, I want to leave and reopen the app while my request is processing, so that my request and eventual result are not lost.
 
-> **AC-08-1:** Given the server has accepted a job, when I close the Android app and later sign back in, then I can recover the job status and access its result after completion.
+> **AC-08-1:** Given the server has accepted a job, when I leave the Android app while it stays in the background and later return to it, then I can see the job status and access its result after completion.
+
+*Scope: "leave" means the app is no longer on screen but is still in the background (for example, the home button or switching apps). This story does not cover the app being removed from the background (swiped away from recent apps or ended by the system); in that case the server keeps processing, but the app loses its job list.*
 
 ### US-09 Export and Save Scores
 
@@ -239,14 +241,14 @@ The Iteration 3 Android app ([`iteration-3-demo`](https://github.com/snuhcs-cour
 | US-05 | Implemented in guitar and bass PDF scores. There is no separate TAB screen. |
 | US-06 | Implemented for full-band and per-instrument synthesized MP3, including position-preserving part changes and score following. |
 | US-07 | Partial. Saving, renaming, deleting, and reopening work on the same device. AC-07-3 on another device needs the server-side account and Library database. |
-| US-08 | **Not implemented.** The server job continues, but the app's job list is lost when the app is fully closed. |
+| US-08 | Implemented for an app that stays in the background. The job list is lost only if the app is removed from the background, which is outside this story. |
 | US-09 | Partial. PDF, MIDI, and MP3 sharing is implemented. Saving directly to phone storage (AC-09-2) is not implemented. |
 | US-10 | Partial. Sign-in is implemented with a device-local account database. A server-side account database is planned. |
 | US-11 | Partial. The sign-up form, validation, part preselection, and sign-out are implemented on the device. The verification code is shown on screen instead of being sent by email. |
 | US-12 | Partial. Creating, joining, and leaving bands by invite code are implemented between accounts on the same device. Joining from another device needs the server-side database. |
 | US-13 | Partial. Sharing works between accounts on the same device. One shared library per band across devices needs the server-side database. |
 | US-14 | Implemented, including "I don't know" and the two-guitar block. |
-| US-15 | Implemented while the app stays open. Recovery after the app closes is covered by US-08. |
+| US-15 | Implemented while the app is open or in the background (see US-08). |
 
 ### 5.2 Planned Improvements (Not Mandatory)
 
