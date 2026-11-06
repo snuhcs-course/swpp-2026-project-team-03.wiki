@@ -548,7 +548,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 
 ---
 
-## Iteration 3 (2026-10-26 ~ 2026-11-06)
+## Iteration 3 (2026-10-24 ~ 2026-11-06)
 
 | Date | Time | Type | Main topics |
 |---|---|---|---|
