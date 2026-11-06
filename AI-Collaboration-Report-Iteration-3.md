@@ -7,7 +7,7 @@ Tools: Claude Code (Opus 5.5), Claude app / claude.ai Project agent sessions (Op
 
 - **App UI, My Band, progress, alphaTab converter** (Soonhyung, Claude Code): `a1c7c0c`, `94f7fbd`, `d9e2287`, `124dfb5` (`app/my-band`); `ml/gp5_to_pdf/convert.js` (`5c9450f`, `ml/gp5-alphatab`)
 - **Beat alignment, guitar/bass TAB, piano-stem merge, frozen evaluation set** (Soobin, Claude): `ml/beat_align/`, `ml/guitar_tab/` (PR #7), PR #6, `eval/` (`f564d99`, `7618d93`)
-- **Unified pipeline, Tabtify GP5→PDF, latency, testing doc** (Jaewook, Codex): `ml/pipeline/unified.py` (`49c070d`), `a9ee746`, `736432a`, PR #11
+- **Unified pipeline, Tabtify GP5→PDF, latency, pipeline tests and their part of the testing doc** (Jaewook, Codex): `ml/pipeline/unified.py` (`49c070d`), `a9ee746`, `736432a`, PR #11
 - **App–server connection, laptop agent, CI, SGS guides** (Chaeyeon, Claude): `server/`, `app/.../server/` (PR #10, `0204ebf`, `fc3539f`). Commits authored "Claude" there came from her agent sessions.
 - **Not used:** judging audio and scores (by ear), and entering the HF token (by hand).
 
