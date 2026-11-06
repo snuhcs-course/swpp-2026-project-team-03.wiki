@@ -43,7 +43,7 @@ Selected prompts, verbatim. All members' prompts are on the sub-page [AI Collabo
 ## 6. ✋ Manual Fixes and Why
 
 - **SGS cluster:** members ran logins, kubeconfig, Pods and uploads themselves; agents had no access or were blocked.
-- **Commits:** Soobin applied the AI's patches and pushed herself; Jaewook pushed only after reviewing the testing doc; Soonhyung will remove the co-author lines by force-push.
+- **Commits:** Soobin applied the AI's patches and pushed herself; Jaewook pushed only after reviewing the testing doc.
 - **Audio and team facts:** Soobin found by ear that notes in "silent" bars were bleed, not the AI's guessed cause, and corrected team facts in the 11/4 agenda.
 - **Code:** no member reported rewriting AI code by hand this iteration.
 
