@@ -135,13 +135,15 @@ The API uses file-backed job JSON instead of introducing a server database for t
 
 Instrument-presence inference can be wrong when the original lineup is unknown. Beat alignment uses a song-level tempo/meter estimate rather than following every tempo change. TAB playability rules and MuScriptor piano cleanup are heuristics requiring musician review. The app's job list is in memory, app accounts/bands are local, the server has no per-user authorization, and USB plus the laptop agent is needed for live demos. A local `README.md` in the ML branch still describes Android as bundled-only, while `server/README.md` contains older Job and publication-contract terminology; the source code and this section describe the current cross-branch design. These README mismatches should be corrected during consolidation.
 
+GP5-to-PDF still uses the external Tabtify editor. The team decided to replace it with local alphaTab rendering; the converter exists on `ml/gp5-alphatab` (`5c9450f`) but is not yet integrated into the pipeline.
+
 ### 3.3 Source branches and integration plan
 
 The implementation is distributed across branches. A deployed copy on the SGS volume is not a Git merge. The following table records the source locations and review state on 2026-11-06.
 
 | Component | Source ref and path | Review/integration state |
 | --- | --- | --- |
-| Iteration 3 demo snapshot | [`iteration-3-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-3-demo) `fb98b5d` | Contains the app and server, **not** the unified ML source tree. Four commits ahead of `app/my-band` at inspection. |
+| Iteration 3 demo snapshot | [`iteration-3-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-3-demo) `8b702bc` | Contains the app and server, **not** the unified ML source tree. Five commits ahead of `app/my-band` at inspection. |
 | Android app and backend | [`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band) `3de85c3`: `app/`, `server/` | Server connection merged by [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/10) into this branch; `iteration-3-demo` descends from it. |
 | Unified orchestration and score publication | [`perf/pipeline-latency`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/perf/pipeline-latency) `7381dfb`: `ml/pipeline/` | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11) open, based on the piano integration [PR #9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), also open. The SGS `/data/pipeline` deployment is a separate copy. |
 | Guitar and bass TAB | [`ml/guitar-tab`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/guitar-tab) `bf84fe8`: `ml/guitar_tab/` | [PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7) open; loaded by the unified runner from a separately installed module directory. |
