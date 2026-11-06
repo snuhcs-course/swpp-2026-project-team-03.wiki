@@ -5,6 +5,7 @@
 | Version | Date | Changes |
 | --- | --- | --- |
 | 1.0 | 2026-11-06 | Recast this page around the current Iteration 3 app, backend, pipeline, contracts, and integration plan. Earlier designs remain in Wiki Git history. |
+| 1.1 | 2026-11-06 | Reorganized to the course design guidelines; added an architecture diagram, external dependencies, database schema, and implementation rationale. |
 
 ## 1. System Design
 
@@ -30,27 +31,36 @@ GitHub's comparison of `iteration-3-demo` and `perf/pipeline-latency` reports **
 
 ### 1.2 System architecture and control flow
 
-```text
-Android app (Compose, local account/band/storage)
-  ├── Demo song ────────────────────────► bundled assets ─────► result UI
-  └── Selected audio + original/requested lineup
-          │ POST /jobs; GET status/result/files
-          ▼
-FastAPI CPU Pod `rocky-api` on SGS ───► JSON job store + uploaded audio on PVC
-          │ queue request (one song at a time in the current workspace)
-          ▼
-Laptop `rocky_agent.py` ── kubectl ──► GPU Pod: BS-RoFormer → MuScriptor →
-          │                             Beat This/alignment → TAB/MIDI-GPT → full_score.mid
-          └────────────── kubectl ──► CPU Pod: PDF + MP3 publication
-                                            │ scores/score_outputs.json
-                                            ▼
-FastAPI result/file endpoints ─────────► app-private score files ─► PDF view,
-                                                               playback and export
-```
+![ROCKY Iteration 3 system architecture: Android device, laptop bridge and agent, SGS API and work Pods, persistent volume, and Tabtify](images/rocky-iteration-3-architecture.svg)
+
+**Figure 1.** The blue path carries the user's selected audio and lineup to the API, then returns job status and downloadable files to the app. Purple links are Pod-control requests and agent heartbeats. Green links represent shared files on the SGS PVC. The offline demo reads bundled Android assets and does not enter the server path.
+
+[Open the architecture figure at full size](images/rocky-iteration-3-architecture.svg).
 
 The API Pod is CPU-only and mounts the existing `muscriptor-data` PVC at `/data` on `ferrari`. The worker saves job JSON there and queues songs in creation order (`ROCKY_PARALLEL=1` in `server/k8s/api-pod.yaml`). The team account cannot grant the API Pod Kubernetes Pod-creation permissions, so `ROCKY_RUNNER=agent` asks `server/agent/rocky_agent.py` on an authenticated laptop to create and watch **`kind: Pod`** GPU and CPU work Pods. The agent heartbeats to the API, retries when GPU quota prevents creation, reports completion or failure, and removes only its work Pods. The phone reaches the CPU API through `kubectl port-forward` on the laptop and `adb reverse` over USB. The live path therefore needs the API Pod, laptop connection, and agent to remain available while processing.
 
 This is an orchestration split, not two user operations. After an upload, the server runs `unified.py` with `--no-publish` in the GPU Pod, then `publish_scores.py` in a CPU Pod; the user does not manually convert GP5 or render PDF/MP3. Running `unified.py` alone without `--no-publish` also triggers publication when its rendering dependencies are available. Server work Pods inherit the TA-required Pod kind and use the same PVC; the historical Job manifests under `ml/pipeline/sgs/legacy/` are not the active deployment design.
+
+### 1.3 External libraries and services
+
+| Layer | Dependencies used by the current design | Role |
+| --- | --- | --- |
+| Android | Kotlin, Jetpack Compose/Material 3, AndroidX, `HttpURLConnection`, `PdfRenderer`, `MediaPlayer`, `SQLiteOpenHelper`, `SharedPreferences`, `FileProvider` | UI and navigation, REST client, PDF viewing, playback, device-local identity/storage, and sharing. |
+| API and Pod control | Python, FastAPI/Uvicorn, `python-multipart`, Kubernetes Python client for Pod specifications, laptop `kubectl`, FFmpeg for audio decoding | Upload/status/result endpoints, queue coordination, Pod creation, and WAV preparation. |
+| Inference and music processing | BS-RoFormer SW via `bs-roformer-infer`, MuScriptor large, Beat This!, PrettyMIDI, MIDI-GPT, PyGuitarPro, tuttut | Six-stem separation, per-stem transcription, beat-grid detection, MIDI editing/generation, and playable guitar/bass TAB. |
+| Score publication | MuseScore 3, Playwright/Chromium, Node.js, `pdf-lib`, Poppler `pdfinfo`, external Tabtify editor | Standard-notation PDFs and synthesized MP3s; GP5-based guitar/bass TAB PDFs; artifact and page validation. |
+
+The Android APK contains neither model weights nor the Python inference runtime. The source branches pin package-level dependencies; the SGS installation stores model checkpoints and caches under `/data`. Tabtify is an external processing dependency: GP5 files sent for PDF conversion leave the SGS workspace.
+
+### 1.4 Architectural choices and rationale
+
+| Choice | Why it was made | Consequence |
+| --- | --- | --- |
+| Android client + REST API + SGS inference instead of on-device inference | Six-stem separation, MuScriptor large, and MIDI-GPT require the existing GPU/model environment; the phone remains an interaction and playback client. | A live run requires network access to the SGS service; the bundled demo remains available offline. |
+| REST upload/status polling instead of a persistent WebSocket | A song is a long-running job with discrete states and downloadable artifacts; job IDs allow the app to poll after transient connection loss. | The app polls every two seconds and the server stores job state independently of any one HTTP connection. |
+| Laptop agent instead of Kubernetes permissions on the API Pod | The team account cannot grant the API Pod the Role/RoleBinding needed to create Pods. | The agent must remain connected; it starts and cleans up work Pods using the laptop's authorized `kubectl` identity. |
+| Separate GPU and CPU publication Pods | Inference and TAB need a GPU, while MuseScore and PDF/MP3 export do not. | The GPU is released before publication; both stages exchange files through the same PVC. |
+| Explicit original and requested lineups | Stem presence and guitar count are ambiguous when inferred only from audio. | Known absent stems are not transcribed; an unknown original still uses automatic detection, with its inherent errors. |
 
 ## 2. Design Details
 
@@ -62,8 +72,10 @@ The app's four tabs are **New Score, Progress, Storage, and My Band**. `RockyApp
 
 | Boundary | Request/input | Output/meaning |
 | --- | --- | --- |
+| App → API | `GET /health` | A simple `ok` response for the app's server-connection check. |
 | App → API | `POST /jobs` multipart `file`, `title`, `requested`, `lineup`, `original`; an empty original means whole-song unknown | 12-character job ID and `queued` state. The app's `piano`, `guitar`, `guitar2` naming is converted server-side to pipeline `keyboard`, `guitar1` or `guitar2`. |
 | App → API | `GET /jobs/{id}` | `uploading`, `queued`, `running`, `publishing`, `complete`, or `failed`; queue position, note/error, stage, completed/total, fraction, and ETA. Four app stages are separation, transcription, beats, and arrangement, weighted 10/75/5/10%. |
+| Agent ↔ API | `GET /agent/next`, `POST /agent/requests/{rid}/heartbeat`, `POST /agent/requests/{rid}/done` | A Pod specification, lease/heartbeat updates, and a terminal Pod phase/log. The API itself does not create the work Pod in the current deployment. |
 | API → pipeline | Uploaded WAV (other accepted formats are decoded by the server), output directory, `--original`, `--requested`, `--resume --no-publish` | Per-song `manifest.json` and `full_score.mid`; the current manifest contract is 10. The pipeline preserves stage logs and checks completed outputs before resuming. |
 | Publisher → API | Run directory containing `full_score.mid` and processed GP5 files | `scores/score_outputs.json` version 5, full-band and part PDF/MP3/MIDI references, file hashes, page counts and conversion provenance. |
 | API → app | `GET /jobs/{id}/result`, then `GET /jobs/{id}/files/{path}` | Full-band and per-instrument files plus original/generated-part labels. Only files named by the result contract can be downloaded. The app shows PDF pages, plays MP3 with MIDI fallback, and exports selected files. |
@@ -78,11 +90,24 @@ The server rejects unsupported audio extensions, empty files, oversized uploads,
 | API `JobStore` | Job ID, upload name, original/requested lineups, state and error | JSON files on the SGS PVC; queued/running work is recovered on server restart. |
 | Pipeline run directory | `manifest.json`, stage logs, intermediate MIDI/GP5 and final files | PVC files for stage validation, resume, publication and result download. |
 
-### 2.2 State and failure semantics
+### 2.2 Local database schemas and server job model
+
+The two Android SQLite files are independent. The primary keys and relationships below are the schema implemented by `auth/UserDatabase.kt` and `band/BandDatabase.kt` in the app branch, rather than a proposed server database.
+
+| Database / table | Key columns and constraints | Relationship |
+| --- | --- | --- |
+| `rocky_users.db / users` | `id` PK; unique `email` and case-insensitive unique `nickname`; `password_hash`, `instruments`, `auth_provider`, `provider_user_id`, `terms_agreed_at`, `created_at`, `last_login_at` | Local login/profile record. A unique index covers `(auth_provider, provider_user_id)`; only email login is currently active. |
+| `rocky_bands.db / bands` | `id` PK; `name`, unique `invite_code`, `owner_id`, `created_at` | One band has many members and shared scores. `owner_id` is a logical reference to a user in the **other** database, not an SQLite foreign key. |
+| `rocky_bands.db / band_members` | Composite PK `(band_id, user_id)`; `nickname`, `instrument`, `joined_at` | `band_id` references `bands(id)` with cascade delete; `user_id` is a logical local-user reference. |
+| `rocky_bands.db / shared_scores` | `id` PK; `band_id`, `work_id`, `title`, `instruments`, `work_date`, `original`, sharer fields, `shared_at`; unique `(band_id, work_id)` | `band_id` references `bands(id)` with cascade delete. `work_id` points to device-local saved-work metadata, not a server-owned score. |
+
+`WorkStore` serializes per-user saved-work lists in Android preferences; `ScoreStore` places the corresponding downloaded files in app-private storage. The API instead uses one JSON `Job` record per ID on the PVC: title, uploaded filename, app and pipeline lineups, state, timestamps, note, and error. It has no relational user or band key. A run's `manifest.json` records input/configuration hashes and completed stages; `scores/score_outputs.json` version 5 describes the full-band and per-instrument artifact paths, pages, audio sources, and hashes. The API exposes only existing paths named by that publication record.
+
+### 2.3 State and failure semantics
 
 The server persists the uploaded audio before placing a job in the queue, then runs GPU inference and CPU publication in order. A stage failure changes the job to `failed` and exposes the pipeline's stage-specific error when available. `unified.py --resume` skips only completed stages whose outputs still validate and rejects a manifest created for another input or configuration. The app retries status requests after a transient network error and can retry its own failed flow; after upload, retry can reuse the known server job ID. Removing a job from the app's progress list cancels its local coroutine; the API does **not** expose a server-side cancel endpoint, so it does not guarantee that an already queued or running Pod stops.
 
-### 2.3 Unified music-processing data flow
+### 2.4 Unified music-processing data flow
 
 `perf/pipeline-latency` runs one song per `unified.py` invocation. Models and checkpoints live on the SGS volume, outside the Android APK and Git source. The live pipeline is:
 
@@ -99,11 +124,19 @@ Guitar-count routing is explicit. Original 2 → requested 2 uses skyline `--spl
 
 The full-band PDF uses standard notation. Part PDFs for guitar and bass carry TAB from processed GP5; when the second guitar was generated, the two guitars also have separate TAB PDFs. Publication creates part MIDI and MP3 files alongside the PDFs. MuseScore score import and explicit staff names preserve distinctions such as electric guitar, electric bass, piano, and drum set in published outputs. The source `full_score.mid` and processed GP5 files remain available for inspection. `manifest.json` records configuration, stage status and timings; `score_outputs.json` is written only after exports validate. This makes resuming an interrupted song different from starting a new song with different inputs.
 
+### 2.5 Concurrency, retention, and caching
+
+The server's current `ROCKY_PARALLEL=1` allows one active song on its GPU workspace and keeps later uploads queued. Within that song, `transcribe_with_progress.py` runs two bounded MuScriptor workers by default, starting guitar and bass stems first; it does not launch an unbounded process for every stem. The publication stage uses two bounded workers for independent score and audio exports. These are distinct concurrency controls: increasing per-song workers does not increase the number of songs the server admits.
+
+The SGS PVC provides stage exchange and restart recovery. Model downloads and Python caches are directed to `/data/cache` rather than recreated per Pod; models themselves are installed on the PVC, not committed to Git. Each stage records validated output and logs in the run directory, so `--resume` can reuse only matching work. When a server job completes, `server/rocky_server/jobs.py` removes the uploaded/decoded audio and separated WAV stems to reclaim space; MIDI, GP5, published PDFs/MP3s, manifests, and job metadata remain. The app downloads its own result bundle into private storage. This retention strategy favors reproducible published artifacts over keeping every large intermediate audio file.
+
 ## 3. Decisions, Limitations, and Integration
 
 ### 3.1 Design decisions
 
 Android handles user interaction and local sharing; the API owns upload, queue, progress and result access; the laptop agent bridges the team's Kubernetes permission gap; the GPU Pod performs model inference and TAB; the CPU Pod renders shareable artifacts so GPU time is released after inference. The Pod/PVC arrangement is specific to the current SGS workspace, not a portable Android dependency. GP5-to-PDF requires Tabtify access and sends the score to that external service.
+
+The API uses file-backed job JSON instead of introducing a server database for the current single-workspace queue. Atomic writes and a persistent volume permit restart recovery with a small deployment surface; the tradeoff is that this is not yet a multi-tenant service. BS-RoFormer supplies the six stem categories required by the band workflow; the vocal and `other` stems still contribute to separation/beat context but not final instrument tracks. The GP5-to-PDF path uses the existing Tabtify editor to preserve guitar/bass TAB formatting, accepting an external-service dependency rather than treating a MIDI notation export as equivalent to the GP5 fingering. Rendering MP3 from an imported MuseScore score preserves instrument patches that direct MIDI-to-MP3 export did not preserve.
 
 ### 3.2 Current limits
 
@@ -114,6 +147,6 @@ Instrument-presence inference can be wrong when the original lineup is unknown. 
 1. Review the ML PR chain in dependency order: piano merge [#9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), then latency/publication [#11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11). Review module PRs [#3](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/3), [#4](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/4), and [#7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7), plus the GP5-to-PDF branch. Record each accepted source SHA; do not treat an open PR as merged.
 2. Create an integration branch **from `iteration-3-demo`**. Import only `ml/pipeline/` at `7381dfb` and the required `ml/beat_align/`, `ml/guitar_tab/`, `ml/midigpt/`, and `ml/gp5_to_pdf/` module source and tests at reviewed SHAs, in separate commits that name their source branches. Exclude model weights, caches, generated song outputs, and personal documents. This selective import avoids forcing two unrelated root histories together and makes one combined tree reviewable by PR.
 3. Adapt installation paths and deployment documentation so the checked-in module versions, SGS `/data` installation, `pipeline_contract` 10, and publication contract 5 agree. Update the old README statements; keep active deployment manifests as `kind: Pod`. Verify that the server's lineup mapping, stage names, result parser, and the app's `guitar`/`guitar2` display match the imported pipeline.
-4. Run the module and pipeline tests, server tests, Android unit/UI tests, and one **new** end-to-end audio upload through API → agent → GPU Pod → CPU Pod → app. Check the resulting full-band and per-part PDF, MIDI, and audible MP3 instrument identity. Then open an integration PR into `iteration-3-demo` for team review. Merge only after that review and update the deployment from the reviewed SHA.
+4. Open an integration PR into `iteration-3-demo` for team review. Keep verification procedures and results in the separate Testing Documentation; merge only after the reviewers accept the interface and deployment changes, then deploy the reviewed SHA.
 
-This is a proposed integration sequence, **not** a claim that the branches have already been merged. The detailed executed tests and their exclusions are recorded in the Iteration 3 Testing Documentation; the design above describes interfaces and ownership.
+This is a proposed integration sequence, **not** a claim that the branches have already been merged. The design above describes interfaces and ownership; the separate Testing Documentation records verification.
