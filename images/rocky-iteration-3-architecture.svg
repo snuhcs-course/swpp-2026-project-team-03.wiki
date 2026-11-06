@@ -2,13 +2,14 @@
   <title id="title">ROCKY Iteration 3 system architecture</title>
   <desc id="desc">The Android app sends audio through an ADB and port-forward bridge to a FastAPI pod. A laptop agent creates GPU and CPU publication pods. The pods share a persistent volume, and GP5 tabs are sent to Tabtify for PDF export. A bundled demo path stays on the device.</desc>
   <defs>
-    <marker id="blueArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <!-- Fixed 27 px heads match the original Tabtify arrow (9 x its 3 px stroke). -->
+    <marker id="blueArrow" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="27" markerHeight="27" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
     </marker>
-    <marker id="purpleArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <marker id="purpleArrow" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="27" markerHeight="27" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/>
     </marker>
-    <marker id="greenArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+    <marker id="greenArrow" markerUnits="userSpaceOnUse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="27" markerHeight="27" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
     </marker>
     <style>

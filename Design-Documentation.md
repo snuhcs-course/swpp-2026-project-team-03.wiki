@@ -1,34 +1,22 @@
-# Design Documentation - ROCKY (Iteration 3)
+# Design Documentation - ROCKY
 
 ## Document Revision History
 
 | Version | Date | Changes |
 | --- | --- | --- |
-| 1.0 | 2026-11-06 | Recast this page around the current Iteration 3 app, backend, pipeline, contracts, and integration plan. Earlier designs remain in Wiki Git history. |
-| 1.1 | 2026-11-06 | Reorganized to the course design guidelines; added an architecture diagram, external dependencies, database schema, and implementation rationale. |
-| 1.2 | 2026-11-06 | Added a second architecture figure for the six-stem music-processing pipeline and its output branches. |
+| 0.1 | 2026-10-08 | Initial client/server/ML boundaries and Iteration 1 Android demo. |
+| 0.2 | 2026-10-08 | Added the initial architecture graphic and proposed MuScriptor/Beat This/REMI-z flow. |
+| 0.3 | 2026-10-22 | Updated Android authentication and demo design; replaced the proposed REMI-z/M2M arrangement flow with vocal removal, transcription, beat alignment, and missing-part generation using MIDI-GPT. Clarified branch status and integration gaps. |
+| 0.4 | 2026-10-23 | Corrected Beat This alignment's meter behavior: infer one N/4 meter from downbeats rather than force 4/4. |
+| 0.5 | 2026-11-06 | Updated the current app/server/GPU design; added system and music-pipeline figures, dependencies, data contracts, local schemas, and branch integration plan. |
 
 ## 1. System Design
 
-This page describes the **current Iteration 3 implementation and planned Git consolidation**. It distinguishes the live audio-processing path from the bundled offline demo and distinguishes deployed SGS copies from source branches. A user selects the band's desired instruments and either supplies the original lineup or marks it unknown. The pipeline transcribes only the allowed original instrumental stems, generates requested missing parts, and publishes full-band and per-part scores and playback audio.
+This page describes the **current ROCKY implementation and planned Git consolidation**. It distinguishes the live audio-processing path from the bundled offline demo and distinguishes deployed SGS copies from source branches. A user selects the band's desired instruments and either supplies the original lineup or marks it unknown. The pipeline transcribes only the allowed original instrumental stems, generates requested missing parts, and publishes full-band and per-part scores and playback audio.
 
-### 1.1 Scope and source-of-truth branches
+### 1.1 Runtime scope
 
-Iteration 3 adds a live path from an Android audio selection to a FastAPI service and an SGS GPU pipeline. The app also keeps a separate **bundled demo** path that needs no server. These paths share the result UI but must not be confused: selecting the demo song reads `app/src/main/assets/demo/`; selecting a device audio file uploads that file and downloads newly generated results.
-
-The implementation is distributed across branches. A deployed copy on the SGS volume is not a Git merge. The following table records the source locations and review state on 2026-11-06.
-
-| Component | Source ref and path | Review/integration state |
-| --- | --- | --- |
-| Iteration 3 demo snapshot | [`iteration-3-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-3-demo) `fb98b5d` | Contains the app and server, **not** the unified ML source tree. Four commits ahead of `app/my-band` at inspection. |
-| Android app and backend | [`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band) `3de85c3`: `app/`, `server/` | Server connection merged by [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/10) into this branch; `iteration-3-demo` descends from it. |
-| Unified orchestration and score publication | [`perf/pipeline-latency`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/perf/pipeline-latency) `7381dfb`: `ml/pipeline/` | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11) open, based on the piano integration [PR #9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), also open. The SGS `/data/pipeline` deployment is a separate copy. |
-| Guitar and bass TAB | [`ml/guitar-tab`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/guitar-tab) `bf84fe8`: `ml/guitar_tab/` | [PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7) open; loaded by the unified runner from a separately installed module directory. |
-| Beat alignment | [`ml/beat-alignment`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/beat-alignment) `f09a0a9`: `ml/beat_align/` | [PR #3](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/3) open; loaded from a separately installed module directory. |
-| Missing-part generation | [`feature/midigpt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/feature/midigpt) `d8b12fe`: `ml/midigpt/` | [PR #4](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/4) open; model weights are installed separately. |
-| GP5-to-PDF | [`ml/gp5-to-pdf`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/gp5-to-pdf) `647e19c`: `ml/gp5_to_pdf/` | Separate branch, no PR identified. Its Playwright converter is invoked during score publication. |
-
-GitHub's comparison of `iteration-3-demo` and `perf/pipeline-latency` reports **no common ancestor**. They cannot be integrated with an ordinary common-base PR. PR #10 is merged into the app branch, whereas PRs #3, #4, #7, #9, and #11 are still open in their respective branch chains. Running all modules on the same GPU volume does not change those Git relationships.
+The current application includes a live path from an Android audio selection to a FastAPI service and an SGS GPU pipeline. The app also keeps a separate **bundled demo** path that needs no server. These paths share the result UI but must not be confused: selecting the demo song reads `app/src/main/assets/demo/`; selecting a device audio file uploads that file and downloads newly generated results.
 
 ### 1.2 System architecture and control flow
 
@@ -147,7 +135,23 @@ The API uses file-backed job JSON instead of introducing a server database for t
 
 Instrument-presence inference can be wrong when the original lineup is unknown. Beat alignment uses a song-level tempo/meter estimate rather than following every tempo change. TAB playability rules and MuScriptor piano cleanup are heuristics requiring musician review. The app's job list is in memory, app accounts/bands are local, the server has no per-user authorization, and USB plus the laptop agent is needed for live demos. A local `README.md` in the ML branch still describes Android as bundled-only, while `server/README.md` contains older Job and publication-contract terminology; the source code and this section describe the current cross-branch design. These README mismatches should be corrected during consolidation.
 
-### 3.3 Plan for one reviewable repository tree
+### 3.3 Source branches and integration plan
+
+The implementation is distributed across branches. A deployed copy on the SGS volume is not a Git merge. The following table records the source locations and review state on 2026-11-06.
+
+| Component | Source ref and path | Review/integration state |
+| --- | --- | --- |
+| Iteration 3 demo snapshot | [`iteration-3-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-3-demo) `fb98b5d` | Contains the app and server, **not** the unified ML source tree. Four commits ahead of `app/my-band` at inspection. |
+| Android app and backend | [`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band) `3de85c3`: `app/`, `server/` | Server connection merged by [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/10) into this branch; `iteration-3-demo` descends from it. |
+| Unified orchestration and score publication | [`perf/pipeline-latency`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/perf/pipeline-latency) `7381dfb`: `ml/pipeline/` | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11) open, based on the piano integration [PR #9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), also open. The SGS `/data/pipeline` deployment is a separate copy. |
+| Guitar and bass TAB | [`ml/guitar-tab`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/guitar-tab) `bf84fe8`: `ml/guitar_tab/` | [PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7) open; loaded by the unified runner from a separately installed module directory. |
+| Beat alignment | [`ml/beat-alignment`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/beat-alignment) `f09a0a9`: `ml/beat_align/` | [PR #3](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/3) open; loaded from a separately installed module directory. |
+| Missing-part generation | [`feature/midigpt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/feature/midigpt) `d8b12fe`: `ml/midigpt/` | [PR #4](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/4) open; model weights are installed separately. |
+| GP5-to-PDF | [`ml/gp5-to-pdf`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/gp5-to-pdf) `647e19c`: `ml/gp5_to_pdf/` | Separate branch, no PR identified. Its Playwright converter is invoked during score publication. |
+
+GitHub's comparison of `iteration-3-demo` and `perf/pipeline-latency` reports **no common ancestor**. They cannot be integrated with an ordinary common-base PR. PR #10 is merged into the app branch, whereas PRs #3, #4, #7, #9, and #11 are still open in their respective branch chains. Running all modules on the same GPU volume does not change those Git relationships.
+
+**Plan for one reviewable repository tree:**
 
 1. Review the ML PR chain in dependency order: piano merge [#9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), then latency/publication [#11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11). Review module PRs [#3](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/3), [#4](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/4), and [#7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7), plus the GP5-to-PDF branch. Record each accepted source SHA; do not treat an open PR as merged.
 2. Create an integration branch **from `iteration-3-demo`**. Import only `ml/pipeline/` at `7381dfb` and the required `ml/beat_align/`, `ml/guitar_tab/`, `ml/midigpt/`, and `ml/gp5_to_pdf/` module source and tests at reviewed SHAs, in separate commits that name their source branches. Exclude model weights, caches, generated song outputs, and personal documents. This selective import avoids forcing two unrelated root histories together and makes one combined tree reviewable by PR.
