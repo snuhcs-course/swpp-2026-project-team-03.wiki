@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 1.0 | 2026-11-06 | Recast this page around the current Iteration 3 app, backend, pipeline, contracts, and integration plan. Earlier designs remain in Wiki Git history. |
 | 1.1 | 2026-11-06 | Reorganized to the course design guidelines; added an architecture diagram, external dependencies, database schema, and implementation rationale. |
+| 1.2 | 2026-11-06 | Added a second architecture figure for the six-stem music-processing pipeline and its output branches. |
 
 ## 1. System Design
 
@@ -110,6 +111,10 @@ The server persists the uploaded audio before placing a job in the queue, then r
 ### 2.4 Unified music-processing data flow
 
 `perf/pipeline-latency` runs one song per `unified.py` invocation. Models and checkpoints live on the SGS volume, outside the Android APK and Git source. The live pipeline is:
+
+![ROCKY Iteration 3 pipeline: BS-RoFormer six stems, per-instrument MuScriptor, Beat This alignment, TAB and MIDI-GPT branches, assembly, and automatic publication](images/rocky-iteration-3-pipeline.svg)
+
+**Figure 2.** The six separated stems form the tree. Only drums, bass, guitar, and piano can enter MuScriptor; the declared original lineup selects which of those four are transcribed. All five non-vocal WAV stems, including `other`, make the Beat This input, while neither vocals nor `other` becomes a MIDI track. The branches meet at `aligned.mid`, split again for TAB, retained parts, and missing-part generation, then rejoin at `full_score.mid`. The GPU Pod produces MIDI/GP5; the CPU Pod publishes PDFs and MP3s without manual conversion. [Open the pipeline figure at full size](images/rocky-iteration-3-pipeline.svg).
 
 | Step | Input → output | Design rule |
 | --- | --- | --- |

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1690" viewBox="0 0 1400 1690" role="img" aria-labelledby="title desc">
+  <title id="title">ROCKY Iteration 3 music-processing pipeline</title>
+  <desc id="desc">An audio file is split by BS-RoFormer into six stems. Four instrumental stems may be transcribed by MuScriptor; all non-vocal stems make a beat mix for Beat This. The MIDI and beats are aligned, routed to playable guitar and bass TAB or MIDI-GPT missing-part generation, assembled as full_score.mid, and published as full-band and per-part PDF, MIDI, and MP3 files.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="1690" fill="#f8fafc"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:31px;font-weight:700" x="700" y="49">ROCKY Iteration 3 — Unified Music Pipeline</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#475569;text-anchor:middle;font-size:17px" x="700" y="78">One uploaded song · instrument-aware transcription · automatic score publication</text>
+
+  <rect style="fill:#dbeafe;stroke:#3b82f6;stroke-width:2.5" x="500" y="110" width="400" height="76" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="141">Original audio</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="169">WAV after API decoding</text>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 186 V220"/>
+
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="450" y="220" width="500" height="82" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="255">BS-RoFormer SW · 6-stem separation</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="283">six stem WAVs + no_vocals.wav</text>
+
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 302 V337 H1320"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 337 H130"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M130 337 V360"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M358 337 V360"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M586 337 V360"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M814 337 V360"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1042 337 V360"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1270 337 V360"/>
+
+  <rect style="fill:#f1f5f9;stroke:#94a3b8;stroke-width:2.5" x="30" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="130" y="393">Vocals</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="130" y="420">excluded after separation</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="258" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="358" y="393">Drums</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="358" y="420">stem WAV</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="486" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="586" y="393">Bass</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="586" y="420">stem WAV</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="714" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="814" y="393">Guitar</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="814" y="420">stem WAV</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="942" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1042" y="393">Piano</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1042" y="420">stem WAV</text>
+  <rect style="fill:#f1f5f9;stroke:#94a3b8;stroke-width:2.5" x="1170" y="360" width="200" height="94" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1270" y="393">Other</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1270" y="420">beat mix only</text>
+
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#475569;text-anchor:middle;font-size:15px" x="700" y="482">Known original: transcribe declared instruments only · unknown: transcribe all four</text>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M358 454 V501"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M586 454 V501"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M814 454 V501"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1042 454 V501"/>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="258" y="501" width="200" height="83" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="358" y="535">MuScriptor large</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="358" y="562">drum MIDI</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="486" y="501" width="200" height="83" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="586" y="535">MuScriptor large</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="586" y="562">bass MIDI</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="714" y="501" width="200" height="83" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="814" y="535">MuScriptor large</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="814" y="562">guitar MIDI</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="942" y="501" width="200" height="83" rx="12"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1042" y="535">MuScriptor large</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1042" y="562">keyboard MIDI</text>
+
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M358 584 V621 H1042 V584"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M586 584 V621"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M814 584 V621"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 621 V654"/>
+  <rect style="fill:#dbeafe;stroke:#3b82f6;stroke-width:2.5" x="475" y="654" width="450" height="78" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="688">Merge instrumental stem MIDI</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="714">piano + e-piano + organ → one piano track</text>
+
+  <path style="fill:none;stroke:#94a3b8;stroke-width:2.5;stroke-dasharray:8 6" d="M950 260 H1384 V674 H1340"/>
+  <rect style="fill:#cffafe;stroke:#06b6d4;stroke-width:2.5" x="995" y="654" width="345" height="78" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1167" y="688">no_vocals.wav</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1167" y="714">drums + bass + guitar + piano + other</text>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1167 732 V778"/>
+  <rect style="fill:#cffafe;stroke:#06b6d4;stroke-width:2.5" x="995" y="778" width="345" height="78" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1167" y="812">Beat This!</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1167" y="838">beats.json · beats/downbeats</text>
+
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 732 V900"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M995 817 H950 V939 H925"/>
+  <rect style="fill:#cffafe;stroke:#06b6d4;stroke-width:2.5" x="475" y="900" width="450" height="78" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="934">Drum sync → beat alignment</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="960">stems_merged.mid + beats.json → aligned.mid</text>
+
+  <rect style="fill:#dbeafe;stroke:#3b82f6;stroke-width:2.5" x="50" y="1014" width="320" height="83" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="210" y="1048">Original / requested lineup</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="210" y="1075">guitar count; missing part rules</text>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M370 1055 H475"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 978 V1014"/>
+  <rect style="fill:#dbeafe;stroke:#3b82f6;stroke-width:2.5" x="475" y="1014" width="450" height="83" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="1048">Route aligned MIDI by requested part</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="1075">keep source parts for MIDI-GPT context</text>
+
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1097 V1135 H187"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1135 H1213"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M187 1135 V1162"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M529 1135 V1162"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M871 1135 V1162"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1213 1135 V1162"/>
+  <rect style="fill:#ffedd5;stroke:#f59e0b;stroke-width:2.5" x="30" y="1162" width="315" height="110" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="187" y="1199">Guitar TAB</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="187" y="1228">skyline split / chord reduction</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="187" y="1253">tuttut → guitar GP5 + MIDI</text>
+  <rect style="fill:#ffedd5;stroke:#f59e0b;stroke-width:2.5" x="372" y="1162" width="315" height="110" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="529" y="1199">Bass TAB</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="529" y="1228">monophonic line + tuttut</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="529" y="1253">bass GP5 + MIDI</text>
+  <rect style="fill:#dbeafe;stroke:#3b82f6;stroke-width:2.5" x="714" y="1162" width="315" height="110" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="871" y="1199">Keep other requested parts</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="871" y="1228">merged piano and drums</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="871" y="1253">exclude vocal and other</text>
+  <rect style="fill:#f3e8ff;stroke:#a855f7;stroke-width:2.5" x="1056" y="1162" width="315" height="110" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1213" y="1199">MIDI-GPT</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1213" y="1228">requested missing parts only</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1213" y="1253">normalize; new guitar → TAB</text>
+
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M187 1272 V1304 H1213 V1272"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M529 1272 V1304"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M871 1272 V1304"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 1304 V1337"/>
+  <rect style="fill:#dcfce7;stroke:#22c55e;stroke-width:2.5" x="475" y="1337" width="450" height="77" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="1370">Assemble requested instruments</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="1397">full_score.mid · no vocal or other tracks</text>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 1414 V1450"/>
+  <rect style="fill:#dcfce7;stroke:#22c55e;stroke-width:2.5" x="425" y="1450" width="550" height="94" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="1483">Automatic score and audio publication</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="1512">MuseScore for notation/MP3 · Tabtify for guitar/bass GP5 PDFs</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#475569;text-anchor:middle;font-size:15px" x="700" y="1536">GPU Pod: stages above · CPU Pod: publication</text>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1544 V1580 H350"/>
+  <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1580 H1050"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M350 1580 V1600"/>
+  <path style="fill:none;stroke:#475569;stroke-width:3" d="M1050 1580 V1600"/>
+  <rect style="fill:#dcfce7;stroke:#22c55e;stroke-width:2.5" x="135" y="1600" width="430" height="70" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="350" y="1630">Full-band PDF · MIDI · MP3</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="350" y="1655">full_score.mid + full_band.pdf + band.mp3</text>
+  <rect style="fill:#dcfce7;stroke:#22c55e;stroke-width:2.5" x="835" y="1600" width="430" height="70" rx="14"/>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="1050" y="1630">Per-instrument PDF · MIDI · MP3</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="1050" y="1655">guitar · bass · piano · drums</text>
+</svg>
