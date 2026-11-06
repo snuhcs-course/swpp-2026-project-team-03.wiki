@@ -228,6 +228,8 @@ cd ml/guitar_tab  && pytest -q --cov=. --cov-report=term && coverage report --om
 ```
 
 Android (Iteration 3): the same Gradle commands as above. JaCoCo was added back to `app/build.gradle.kts` (same settings as Iteration 2). In CI, the `build` job uploads the unit report and the `android-e2e` job uploads the merged unit + emulator report (`app/build/reports/jacoco/jacocoTestReport/`) as Actions artifacts.
+### 2.2 Results
+
 #### Iteration 3
 
 - **Test date:** 2026-11-06
