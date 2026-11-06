@@ -72,7 +72,7 @@ Unlike transcription-only tools, ROCKY also writes new parts for instruments the
 
 ## 5. Functional Requirements
 
-The following user stories describe the mandatory release scope. Every story has a testable Given–When–Then acceptance scenario. Acceptance criteria check that the right parts are delivered in the right form; transcription accuracy and the musical quality of generated parts are assessed separately (Section 8). Section 5.1 reports what the Iteration 3 app implements. US-08 was removed in this version.
+The following user stories describe the mandatory release scope. Every story has a testable Given–When–Then acceptance scenario. Acceptance criteria check that the right parts are delivered in the right form; transcription accuracy and the musical quality of generated parts are assessed separately (Section 8). Section 5.1 reports what the Iteration 3 app implements.
 
 ### US-01 Choose the Band Lineup
 
@@ -147,6 +147,12 @@ As a registered user, I want to access previous results in my Library, so that I
 > **AC-07-2:** Given a saved result exists, when I reopen it, then its previously generated outputs are displayed without automatically rerunning the pipeline.
 >
 > **AC-07-3:** Given I saved a result, when I sign out and sign back in with the same account, including on another device, then the same result opens from my Library.
+
+### US-08 Retain an In-Progress Request
+
+As a registered user, I want to leave and reopen the app while my request is processing, so that my request and eventual result are not lost.
+
+> **AC-08-1:** Given the server has accepted a job, when I close the Android app and later sign back in, then I can recover the job status and access its result after completion.
 
 ### US-09 Export and Save Scores
 
@@ -233,13 +239,14 @@ The Iteration 3 Android app ([`iteration-3-demo`](https://github.com/snuhcs-cour
 | US-05 | Implemented in guitar and bass PDF scores. There is no separate TAB screen. |
 | US-06 | Implemented for full-band and per-instrument synthesized MP3, including position-preserving part changes and score following. |
 | US-07 | Partial. Saving, renaming, deleting, and reopening work on the same device. AC-07-3 on another device needs the server-side account and Library database. |
+| US-08 | **Not implemented.** The server job continues, but the app's job list is lost when the app is fully closed. |
 | US-09 | Partial. PDF, MIDI, and MP3 sharing is implemented. Saving directly to phone storage (AC-09-2) is not implemented. |
 | US-10 | Partial. Sign-in is implemented with a device-local account database. A server-side account database is planned. |
 | US-11 | Partial. The sign-up form, validation, part preselection, and sign-out are implemented on the device. The verification code is shown on screen instead of being sent by email. |
 | US-12 | Partial. Creating, joining, and leaving bands by invite code are implemented between accounts on the same device. Joining from another device needs the server-side database. |
 | US-13 | Partial. Sharing works between accounts on the same device. One shared library per band across devices needs the server-side database. |
 | US-14 | Implemented, including "I don't know" and the two-guitar block. |
-| US-15 | Implemented while the app stays open. |
+| US-15 | Implemented while the app stays open. Recovery after the app closes is covered by US-08. |
 
 ### 5.2 Planned Improvements (Not Mandatory)
 
@@ -261,7 +268,7 @@ Requirements below are testable where possible.
 |---|---|---|
 | NFR-01 | Input scope | Accept decodable MP3 and WAV audio of full-length songs, including live versions. ROCKY is designed for band songs, i.e., songs whose instrumental parts are played by keyboard, guitar, bass, and/or drums. Other songs are not blocked, and the upload screen warns that they may give poor results. |
 | NFR-02 | Lineup fidelity | Functional tests shall verify all 23 possible non-empty requested lineups (keyboard, bass, and drums each on or off, with zero to two guitars). Delivered parts must match the requested lineup, selected instruments present in the original must be transcribed, and selected instruments absent from the original must be generated and labeled AI-generated. The guitar cases 2→2, 2→1, 1→1, 1→2, 0→1, and blocked 0→2 shall each be verified. |
-| NFR-03 | Processing robustness | While the app stays open, a lost connection does not lose an accepted job, and retry reconnects to it. If the app is fully closed during processing, the song is not recovered and must be uploaded again. |
+| NFR-03 | Processing robustness | Accepted jobs persist server-side if the Android app closes; successful outputs can be recovered through the user account. |
 | NFR-04 | Performance | A 3-minute song shall complete within 10 minutes, measured from the start of processing with a GPU available. Time spent waiting for a free GPU is reported separately. Record median, 90th-percentile, and failure rates for complete song processing. In the survey, 31 of 48 respondents would wait 10 minutes or more, and 5 would wait 5 minutes or less. |
 | NFR-05 | Musical usability | Transcription is evaluated against reference MIDI. After TAB and keyboard processing, delivered parts shall contain no onsets one player cannot play and no notes outside the instrument range. Scores must be evaluated for physical playability, rhythmic legibility, musical fit, and rehearsal readiness using a consistent musician evaluation protocol. |
 | NFR-06 | Output integrity | Generated PDF documents must open and contain parts for the intended instrument(s); audio must correspond to the saved result. |
@@ -276,7 +283,6 @@ Requirements below are testable where possible.
 |---|---|---|
 | NFR-01 | Kept MP3 and WAV, added live versions, and removed the plan to reject non-band songs. | The team decided to warn users instead of detecting non-band songs. The server must reject the other formats it currently accepts. |
 | NFR-02 | Replaced 15 combinations with 23 lineups and six guitar cases. | Guitar can now be one or two parts, and generation depends on the original lineup. |
-| NFR-03 | Removed recovery after the app is fully closed. | The team decided not to implement it. Retry remains available while the app is open. |
 | NFR-04 | Replaced the pending target with a 10-minute target. | The survey and evaluation threshold T5 now give a target. T5 measures the GPU stage, while this requirement measures completion and must be measured on the current pipeline. |
 | NFR-05 | Added the playability limit. | Evaluation threshold T6 and keyboard playability processing now cover it. |
 | NFR-07 | Stated the retention behavior and the deletion requirement. | The server has no user accounts yet. It returns a result to anyone who has the job ID and can reach the server, so owner-only access is not met until the server-side account database is added. Deleting a Library entry does not yet remove server results. |
@@ -302,7 +308,7 @@ The Android UI must make the path from lineup selection to scores clear. Screens
 | Lineup selection | Toggle keyboard, drums, bass, and guitar; set one or two guitars (own part preselected); continue to upload. | Block empty selection; clearly display chosen configuration. |
 | Upload | Select MP3/WAV or the demo song; check the server connection. | Invalid or undecodable file; choose another file. A notice warns that songs not played by band instruments may give poor results. |
 | Original lineup | Select the original instruments or "I don't know"; review parts to be generated; start processing. | Block when nothing is selected; block two guitars when the original has none. |
-| Progress | View queued, waiting, running, completed, and failed songs with stage, percentage, and time left; open a result; retry; cancel or remove. | Failure reason and retry while the app stays open. |
+| Progress | View queued, waiting, running, completed, and failed songs with stage, percentage, and time left; open a result; retry; cancel or remove. | Failure status and retry; restore job after relaunch. |
 | Score viewer | Choose full band or part; read all PDF pages with TAB where available; play audio; follow the score; save; share with a band; export. Generated parts carry an AI-generated label. | Indicate unavailable audio or files. |
 | Export | Select band and part files; share them; save them to the phone. | Indicate unavailable files; failed export feedback. |
 | Library | List saved results; reopen; rename; delete. | Empty Library state. |
@@ -341,7 +347,7 @@ Findings will be grouped by instrument and failure type, used to prioritize pipe
 
 | Confirmed for initial release | Still to decide / refine |
 |---|---|
-| Full-length MP3/WAV inputs, including live versions; a notice that songs not played by band instruments may give poor results; lineups of keyboard, bass, drums, and one or two guitars; original lineup input with "I don't know"; as-recorded transcription for selected instruments in the original; generated parts, labeled AI-generated, for selected instruments the original lacks; two-guitar separation, compression, and second-guitar generation; individual and ensemble scores; TAB for guitar/bass; synthesized audio playback; progress tracking while the app stays open; sign-up, sign-in, and sign-out; Library; PDF and MIDI sharing and saving; bands with invite codes and one shared library per band; per-user results. Planned, not mandatory: background processing and server-side cancellation. | Server access from a phone without a connected laptop; handling several users with one GPU per workspace; design of the server-side account and band database; whether the owner can stop sharing a song. |
-| Out of scope: re-arranging a song for a smaller lineup, except compressing two original guitars for a one-guitar band (other instruments of the original that the band lacks are not redistributed to other parts); detecting or blocking songs not played by band instruments; recovering a song after the app is fully closed during processing; uploading several songs in one request; key change; lyric alignment in the score; score editing; difficulty adjustment; source-separation backing tracks; generating two guitars when the original has no guitar.  | Known limitations: songs not played by band instruments can give poor results; when the original lineup is unknown, automatic guitar-count detection can be wrong (3 of 14 songs in testing), and the user's input is more reliable; if detection finds no guitar and the band requests two, the job fails; parts can still switch between instruments mid-song; some notes are classified as "other" instruments; the timing stage assumes a single tempo for the whole song; Library, account, and band data remain on one device until the server-side database is added. |
+| Full-length MP3/WAV inputs, including live versions; a notice that songs not played by band instruments may give poor results; lineups of keyboard, bass, drums, and one or two guitars; original lineup input with "I don't know"; as-recorded transcription for selected instruments in the original; generated parts, labeled AI-generated, for selected instruments the original lacks; two-guitar separation, compression, and second-guitar generation; individual and ensemble scores; TAB for guitar/bass; synthesized audio playback; progress tracking while using the app; retention of in-progress requests after the app closes; sign-up, sign-in, and sign-out; Library; PDF and MIDI sharing and saving; bands with invite codes and one shared library per band; per-user results. Planned, not mandatory: background processing and server-side cancellation. | Server access from a phone without a connected laptop; handling several users with one GPU per workspace; design of the server-side account and band database; whether the owner can stop sharing a song. |
+| Out of scope: re-arranging a song for a smaller lineup, except compressing two original guitars for a one-guitar band (other instruments of the original that the band lacks are not redistributed to other parts); detecting or blocking songs not played by band instruments; uploading several songs in one request; key change; lyric alignment in the score; score editing; difficulty adjustment; source-separation backing tracks; generating two guitars when the original has no guitar.  | Known limitations: songs not played by band instruments can give poor results; when the original lineup is unknown, automatic guitar-count detection can be wrong (3 of 14 songs in testing), and the user's input is more reliable; if detection finds no guitar and the band requests two, the job fails; parts can still switch between instruments mid-song; some notes are classified as "other" instruments; the timing stage assumes a single tempo for the whole song; Library, account, and band data remain on one device until the server-side database is added. |
 
 Development context (not a user-facing requirement): the app sends the requested and original lineups to a server. The server separates the recording into instrument tracks, transcribes the selected tracks, aligns notes to beats and bars, prepares playable guitar, bass, and keyboard parts, generates parts the original lacks, and publishes PDF, MIDI, and MP3 files. The earlier M2M arrangement approach was dropped because it altered the original riffs and fills. Technical details are in the [Design Documentation](Design-Documentation), and evaluation details are in the [Testing Documentation](Testing-Documentation).
