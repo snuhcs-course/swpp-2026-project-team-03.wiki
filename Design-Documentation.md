@@ -139,19 +139,19 @@ The deployed SGS publisher uses local alphaTab for GP5-to-PDF. The corresponding
 
 ### 3.3 Source branches and integration plan
 
-The implementation is distributed across branches. A deployed copy on the SGS volume is not a Git merge. The following table records the source locations and review state on 2026-11-06.
+The implementation is distributed across branches. A deployed copy on the SGS volume is not a Git merge. The following table began as a 2026-11-06 source snapshot; the GP5-to-PDF and guitar TAB rows were updated on 2026-11-09.
 
 | Component | Source ref and path | Review/integration state |
 | --- | --- | --- |
 | Iteration 3 demo snapshot | [`iteration-3-demo`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/iteration-3-demo) `8b702bc` | Contains the app and server, **not** the unified ML source tree. Five commits ahead of `app/my-band` at inspection. |
 | Android app and backend | [`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band) `3de85c3`: `app/`, `server/` | Server connection merged by [PR #10](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/10) into this branch; `iteration-3-demo` descends from it. |
 | Unified orchestration and score publication | [`perf/pipeline-latency`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/perf/pipeline-latency) `7381dfb`: `ml/pipeline/` | [PR #11](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/11) open, based on the piano integration [PR #9](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/9), also open. The SGS `/data/pipeline` deployment is a separate copy. |
-| Guitar and bass TAB | [`ml/guitar-tab`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/guitar-tab) `bf84fe8`: `ml/guitar_tab/` | [PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7) open; loaded by the unified runner from a separately installed module directory. |
+| Guitar and bass TAB | [`ml/guitar-tab`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/guitar-tab) `c70ad03`: `ml/guitar_tab/` | [PR #7](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/7) merged into `main` as `0ae06bb` on 2026-11-09; the SGS unified runner loads a separately installed module copy, which must still be version-checked independently. |
 | Beat alignment | [`ml/beat-alignment`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/ml/beat-alignment) `f09a0a9`: `ml/beat_align/` | [PR #3](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/3) open; loaded from a separately installed module directory. |
 | Missing-part generation | [`feature/midigpt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/feature/midigpt) `d8b12fe`: `ml/midigpt/` | [PR #4](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/4) open; model weights are installed separately. |
 | GP5-to-PDF | [`feat/gp5-alphatab-pipeline`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/feat/gp5-alphatab-pipeline) `4b829a2`: `ml/gp5_to_pdf/` | [PR #14](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/14) open against `perf/pipeline-latency`; matching publisher and converter files are deployed on the SGS shared volume. |
 
-GitHub's comparison of `iteration-3-demo` and `perf/pipeline-latency` reports **no common ancestor**. They cannot be integrated with an ordinary common-base PR. PR #10 is merged into the app branch, whereas PRs #3, #4, #7, #9, and #11 are still open in their respective branch chains. Running all modules on the same GPU volume does not change those Git relationships.
+GitHub's comparison of `iteration-3-demo` and `perf/pipeline-latency` reports **no common ancestor**. They cannot be integrated with an ordinary common-base PR. PR #10 is merged into the app branch and PR #7 into `main`, whereas PRs #3, #4, #9, and #11 remain open in their respective branch chains. Running all modules on the same GPU volume does not change those Git relationships.
 
 **Plan for one reviewable repository tree:**
 
