@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1840" height="1090" viewBox="0 0 1840 1090" role="img" aria-labelledby="title desc">
   <title id="title">ROCKY Iteration 3 system architecture</title>
-  <desc id="desc">The Android app sends audio through an ADB and port-forward bridge to a FastAPI pod. A laptop agent creates GPU and CPU publication pods. The pods share a persistent volume, and GP5 tabs are sent to Tabtify for PDF export. A bundled demo path stays on the device.</desc>
+  <desc id="desc">The Android app sends audio through an ADB and port-forward bridge to a FastAPI pod. A laptop agent creates GPU and CPU publication pods. The pods share a persistent volume, and GP5 tabs are rendered to PDF with local alphaTab. A bundled demo path stays on the device.</desc>
   <defs>
     <style>
       text { font-family: "Segoe UI", Arial, sans-serif; fill: #0f172a; }
@@ -82,7 +82,7 @@
   <text class="box-title" x="1430" y="690">CPU publication Pod</text>
   <text class="body" x="1430" y="728">publish_scores.py</text>
   <text class="body" x="1430" y="760">MuseScore PDF + MP3</text>
-  <text class="body" x="1430" y="792">GP5 → Tabtify → TAB PDF</text>
+  <text class="body" x="1430" y="792">GP5 → alphaTab → TAB PDF</text>
   <text class="small" x="1430" y="850">Output: per-part + band files</text>
 
   <path d="M 485 280 H 565" stroke="#2563eb" stroke-width="4" fill="none"/>
@@ -110,8 +110,8 @@
   <text class="small" x="1347" y="817">then</text>
 
   <rect x="1405" y="980" width="370" height="80" rx="15" fill="#fff7ed" stroke="#fb923c" stroke-width="2"/>
-  <text class="box-title" x="1430" y="1013">External: Tabtify</text>
-  <text class="small" x="1430" y="1041">Receives GP5; returns TAB PDF</text>
+  <text class="box-title" x="1430" y="1013">Local: alphaTab renderer</text>
+  <text class="small" x="1430" y="1041">Renders GP5 to TAB PDF on SGS</text>
   <path d="M 1590 885 V 980" stroke="#ea580c" stroke-width="3" fill="none"/>
 
   <!-- Explicit 27 x 27 px arrowheads: same size for every connection. -->

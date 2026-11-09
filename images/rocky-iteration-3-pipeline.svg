@@ -130,7 +130,7 @@
   <path style="fill:none;stroke:#475569;stroke-width:3" d="M700 1414 V1450"/>
   <rect style="fill:#dcfce7;stroke:#22c55e;stroke-width:2.5" x="425" y="1450" width="550" height="94" rx="14"/>
   <text style="font-family:Segoe UI,Arial,sans-serif;fill:#0f172a;text-anchor:middle;font-size:20px;font-weight:700" x="700" y="1483">Automatic score and audio publication</text>
-  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="1512">MuseScore for notation/MP3 · Tabtify for guitar/bass GP5 PDFs</text>
+  <text style="font-family:Segoe UI,Arial,sans-serif;fill:#334155;text-anchor:middle;font-size:16px" x="700" y="1512">MuseScore for notation/MP3 · local alphaTab for guitar/bass GP5 PDFs</text>
   <text style="font-family:Segoe UI,Arial,sans-serif;fill:#475569;text-anchor:middle;font-size:15px" x="700" y="1536">GPU Pod: stages above · CPU Pod: publication</text>
   <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1544 V1580 H350"/>
   <path style="fill:none;stroke:#94a3b8;stroke-width:3" d="M700 1580 H1050"/>
