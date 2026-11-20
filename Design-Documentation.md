@@ -10,7 +10,6 @@
 | 0.4 | 2026-10-23 | Corrected Beat This alignment's meter behavior: infer one N/4 meter from downbeats rather than force 4/4. |
 | 0.5 | 2026-11-06 | Updated the current app/server/GPU design; added system and music-pipeline figures, dependencies, data contracts, local schemas, and branch integration plan. |
 | 0.6 | 2026-11-09 | Updated GP5-to-PDF design and figures from external Tabtify to local alphaTab; distinguished the SGS deployment from open PR #14, and recorded PR #7's merge into main after clarifying its single-tempo output. |
-| 0.7 | 2026-11-20 | Restructured the document for Iteration 4. The API Pod now creates the GPU and CPU work Pods itself (no laptop agent), and the laptop only bridges the public address through the team server. Added the server persistence (accounts, bands, ratings), job state and cancellation, the printed-measure and score-follow contract (Section 2.5), the guitar-count alpha design of the open PRs (Section 2.6), storage and deployment, and the branch and PR status on 2026-11-20. |
 | **0.7** | **2026-11-20** | **Updated Iteration 4 app, server, and pipeline design: automatic source-instrument decisions, personal practice, server accounts and ratings, cancellation and key changes, input gates, alpha guitar-count candidates, direct in-cluster Pod orchestration, PDF measure metadata, and score-follow rendering. Distinguished merged source, open PRs, and SGS deployment.** |
 
 ## 1. System Design
