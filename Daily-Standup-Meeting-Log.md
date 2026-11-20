@@ -733,9 +733,9 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 | 11/09 (Mon) | About 2 h | In person | Iteration 4 kick-off: integration over new features, cross PR review, integration test list, GPU and namespaces, user-evaluation results |
 | 11/11 (Wed) | About 4 h | In person | User flow: band lineup only (Plan A) vs. per-part choice (Plan B), guitar 1/2 cases, UAT preparation, data retention and copyright |
 | 11/16 (Mon) | About 3 h, plus the in-class UAT | In person | UAT preparation, in-class UAT with two testers, issues found, giving the TA an APK |
-| 11/18 (Wed) | Before class | In person | Feedback from the 11/16 UAT and decisions |
+| 11/18 (Wed) | Before class | In person | Decisions on the UAT feedback |
 | 11/18 (Wed) | After class | UAT with the TA | The TA tested the app with the UAT sheet and gave feedback |
-| 11/18 (Wed) | After the TA's UAT | In person | Feedback from the TA's UAT, assignments, TA meeting preparation |
+| 11/18 (Wed) | After the TA's feedback | In person | Assignments, TA meeting preparation |
 | 11/18 (Wed) | About 30 min | TA meeting | Iteration 4 results, Cycle 2 UAT and alpha testing, always-on server, One Store, GPU usage |
 
 The 11/18 meetings together took about 3 hours (team schedule sheet).
@@ -876,7 +876,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Deploy the server so that the app works without USB, to let the TA and testers use an APK on their own phones.
 - Make the UAT sheet easier to follow before the TA's session on 11/18.
 
-### 2026-11-18 (Wed) – Before Class: Feedback from the 11/16 UAT
+### 2026-11-18 (Wed) – Before Class: Decisions on the UAT Feedback
 
 | Item | Details |
 |---|---|
@@ -885,7 +885,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Progress**
-- The feedback from the 11/16 UAT was summarized from the tester 1 and tester 2 sheets.
+- The UAT feedback was summarized from the tester sheets.
 - The server became reachable at a public address through the team server (nginx, SSH tunnel, API key), so phones no longer need USB. An APK with the public address was posted on eTL.
 
 **Discussion**
@@ -932,16 +932,16 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Measure GPU utilization and VRAM while scores are made, as evidence for resource requests.
 
 
-### 2026-11-18 (Wed) – After the TA's UAT: Feedback, Assignments and TA Meeting Preparation
+### 2026-11-18 (Wed) – After the TA's Feedback: Assignments and TA Meeting Preparation
 
 | Item | Details |
 |---|---|
-| Time | After the TA's UAT |
+| Time | After the TA's feedback |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
 **Discussion**
-- Went over the feedback from the TA's UAT. Rewrite the UAT sheet for Cycle 2 with the TA's points: test data apart from user actions, a named song and lineup for each scenario, and checkable expected results.
+- Rewrite the UAT sheet for Cycle 2 with the TA's points: test data apart from user actions, a named song and lineup for each scenario, and checkable expected results.
 - Prepare the TA meeting slides: Iteration 4 results, the UAT feedback and the planned fixes.
 
 **Action Items**
