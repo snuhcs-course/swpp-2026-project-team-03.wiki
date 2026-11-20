@@ -732,9 +732,13 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 |---|---|---|---|
 | 11/09 (Mon) | About 2 h | In person | Iteration 4 kick-off: integration over new features, cross PR review, integration test list, GPU and namespaces, user-evaluation results |
 | 11/11 (Wed) | About 4 h | In person | User flow: band lineup only (Plan A) vs. per-part choice (Plan B), guitar 1/2 cases, UAT preparation, data retention and copyright |
-| 11/16 (Mon) | About 3 h, plus the in-class UAT | In person | UAT preparation, Cycle 1 UAT, issues found, giving the TA an APK |
-| 11/18 (Wed) | About 3 h | In person | UAT feedback decisions and assignments, TA meeting preparation |
+| 11/16 (Mon) | About 3 h, plus the in-class UAT | In person | UAT preparation, in-class UAT with two testers, issues found, giving the TA an APK |
+| 11/18 (Wed) | Before class | In person | Decisions on the UAT feedback |
+| 11/18 (Wed) | During and after class | In-class UAT with the TA | TA's UAT run and review of the UAT sheet |
+| 11/18 (Wed) | After the TA's feedback | In person | Assignments, TA meeting preparation |
 | 11/18 (Wed) | About 30 min | TA meeting | Iteration 4 results, Cycle 2 UAT and alpha testing, always-on server, One Store, GPU usage |
+
+The 11/18 meetings together took about 3 hours (team schedule sheet).
 
 ### 2026-11-09 (Mon) – Kick-off
 
@@ -831,7 +835,7 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 | All | Check UAT documents, test accounts, library data, regeneration and error scenarios | 11/16 |
 | – | Questions for a copyright agency and the TA | – |
 
-### 2026-11-16 (Mon) – UAT Preparation and Cycle 1 UAT
+### 2026-11-16 (Mon) – UAT Preparation and In-class UAT
 
 | Item | Details |
 |---|---|
@@ -841,7 +845,7 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 
 **Progress**
 - The merged app and pipeline were tested on two phones (Galaxy S22, S23 Ultra) over 11/14–15.
-- Cycle 1 UAT ran in class with two testers.
+- The UAT ran in class with two testers.
   - Tester 1: 17 accepted, 1 not tested, average satisfaction 4.4.
   - Tester 2: 15 accepted, 3 not tested, average satisfaction 4.8.
   - No test failed; the low scores were about usability.
@@ -867,26 +871,16 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 - Giving the TA an APK: every account, band and library lives on the server, so an APK alone is useless without a reachable server.
 - UAT sheet: give each scenario its input song, and make the scenario text easier to read (show the Korean version as well).
 
-**TA review of the Cycle 1 UAT sheet**
-- Separate test data (accounts, existing data, input audio) from user actions, and name the song and lineup for each scenario.
-- Make the expected results checkable: for example, show how to compare an AI-generated part with the matching part of the song.
-- App suggestions:
-  - Check that a re-uploaded song matches the original.
-  - Show "none" instead of "0" for the guitar count.
-  - Reject unsupported files (PDF, Excel) right away with a clear message.
-  - Make AI-generated parts easier to spot, and improve the tutorial.
-- Measure GPU utilization and VRAM while scores are made, as evidence for resource requests.
-
 **Decisions**
 - Fix the major issues before Cycle 2.
 - Deploy the server so that the app works without USB, to let the TA and testers use an APK on their own phones.
-- Rewrite the UAT sheet with explicit inputs, actions and pass criteria.
+- Make the UAT sheet easier to follow before the TA's session on 11/18.
 
-### 2026-11-18 (Wed) – UAT Feedback Decisions and TA Meeting Preparation
+### 2026-11-18 (Wed) – Before Class: Decisions on the UAT Feedback
 
 | Item | Details |
 |---|---|
-| Time | About 3 h |
+| Time | Before class |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
@@ -915,6 +909,40 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 - Failure reasons in more detail. Reject very short or broken files before running the model, and offer no retry for them.
 - Personal practice titles use `{original file name}_{instrument}`.
 - Remove regeneration by guitar count from the UI. Produce one guitar when the song has none but the band has two.
+
+### 2026-11-18 (Wed) – In-class UAT with the TA
+
+| Item | Details |
+|---|---|
+| Time | During class, with feedback after class |
+| Type | In-class UAT |
+| Attendees | Team ROCKY, TA (tester 3 on the UAT sheet) |
+
+**Progress**
+- The TA ran the UAT scenarios on a Galaxy S22 and reviewed the UAT sheet after class.
+
+**TA feedback on the UAT sheet**
+- Separate test data (accounts, existing data, input audio) from user actions, and name the song and lineup for each scenario.
+- Make the expected results checkable: for example, show how to compare an AI-generated part with the matching part of the song.
+- App suggestions:
+  - Check that a re-uploaded song matches the original.
+  - Show "none" instead of "0" for the guitar count.
+  - Reject unsupported files (PDF, Excel) right away with a clear message.
+  - Make AI-generated parts easier to spot, and improve the tutorial.
+- Measure GPU utilization and VRAM while scores are made, as evidence for resource requests.
+
+
+### 2026-11-18 (Wed) – After the TA's Feedback: Assignments and TA Meeting Preparation
+
+| Item | Details |
+|---|---|
+| Time | After the TA's feedback |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Discussion**
+- Rewrite the UAT sheet for Cycle 2 with the TA's points: test data apart from user actions, a named song and lineup for each scenario, and checkable expected results.
+- Prepare the TA meeting slides: Iteration 4 results, the UAT feedback and the planned fixes.
 
 **Action Items**
 | Owner | Task | Due |
