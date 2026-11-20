@@ -721,3 +721,243 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 **Decisions**
 - Document the reasons for choosing the dataset and the models in the Iteration 3 documents.
 - Decide UI priorities after the written interview results.
+
+---
+
+## Iteration 4 (2026-11-07 ~ 2026-11-20)
+
+Meeting dates and lengths follow the team schedule sheet; the clock times of these meetings were not recorded.
+
+| Date | Time | Type | Main topics |
+|---|---|---|---|
+| 11/09 (Mon) | About 2 h | In person | Iteration 4 kick-off: integration over new features, cross PR review, integration test list, GPU and namespaces, user-evaluation results |
+| 11/11 (Wed) | About 4 h | In person | User flow: band lineup only (Plan A) vs. per-part choice (Plan B), guitar 1/2 cases, UAT preparation, data retention and copyright |
+| 11/16 (Mon) | About 3 h, plus the in-class UAT | In person | UAT preparation, Cycle 1 UAT, issues found, giving the TA an APK |
+| 11/18 (Wed) | About 3 h | In person | UAT feedback decisions and assignments, TA meeting preparation |
+| 11/18 (Wed) | About 30 min | TA meeting | Iteration 4 results, Cycle 2 UAT and alpha testing, always-on server, One Store, GPU usage |
+
+### 2026-11-09 (Mon) – Kick-off
+
+| Item | Details |
+|---|---|
+| Time | About 2 h |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Progress**
+- Soobin added seven rule-based pipeline steps (PRs #15–#18).
+  - Deployed to both workspaces: rejection of non-band input, removal of phantom notes, and a list of faint parts.
+  - On hold until #15, #17 and #18 are deployed together: two-guitar detection, TAB fingering, AI-part beat alignment, and drum-sync correction.
+  - Rejecting non-band input: all 14 band songs passed and 38 non-band files were rejected; a rejected song ends in about 20 s.
+- Written user evaluation: 11 of 12 answers returned.
+  - Bass and most guitar/keyboard parts scored 4–5 (usable as is).
+  - The parts of one song (적재) scored 1–2.
+  - Many of the complaints are already addressed by later changes: BS-RoFormer, playable keyboard parts, phantom-note removal, alphaTab PDFs.
+- Soonhyung: HE tasks in PR #19 (server song deletion, page turning by the measure being played, members and bands stored on the server).
+
+**Discussion**
+- Iteration 4 is for integrating and checking what exists, not for large new features. Several PRs had been merged without review.
+- Integration test list:
+  - Accounts: sign-up and log-in.
+  - Bands: create, join and share.
+  - Jobs: upload, pipeline run, progress and pop-ups, cancel.
+  - Results: score and audio, export, library.
+  - Server and database connection.
+  - Whether the APK works on a phone without a computer attached.
+- GPU parallelism: overlapping two songs on one GPU saved only about a minute. The namespace GPU quota is effectively one, and the second namespace may not have the latest code.
+- With two namespaces, keep one main server and database, and copy job files to the other workspace for processing.
+- Cancel: check that the GPU job really stops and that temporary files are removed.
+- Formats beyond WAV/MP3 (FLAC, OGG, M4A) arrive on the server; check that each one runs end to end.
+- Guitar 1 and 2 must give separate scores, both when the second guitar is transcribed and when it is generated.
+- Playing any chosen mix of instruments is complex; whole band and one instrument are enough for now.
+- User evaluation: share the raw answers, fix repeated problems first with rule-based post-processing, and consider a simple star rating under the result.
+- Retention: delete the original audio and the separated stems after processing; decide what intermediate data may be kept for key change.
+- UI is cleaned up after the merges; email verification and social log-in are low priority.
+
+**Decisions**
+- Cross-review each other's PRs.
+- Tell a CI failure caused by the server being off apart from a real code error.
+- Merge in order by Wednesday, then test the whole flow on phones and the emulator.
+- Fix the separate guitar 1/2 scores this iteration.
+- Multi-instrument playback, social log-in and live/cover input are deferred.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Cross-review and merge the open PRs | 11/11 |
+| All | Whole-flow test on phones and the emulator after the merges | 11/11 |
+| Soobin | Separate guitar 1/2 PDFs | – |
+| – | Check cancel cleanup and each audio format end to end | – |
+| – | Ask about the GPU quota and using both namespaces | – |
+| Soobin | Share the raw user-evaluation answers | – |
+| – | Draft the UAT format and the data-retention rules | – |
+
+### 2026-11-11 (Wed) – User Flow Design
+
+| Item | Details |
+|---|---|
+| Time | About 4 h |
+| Type | In person (recorded) |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Discussion**
+- Instrument input
+  - Plan A: the user enters only the band's lineup (including one or two guitars), and the pipeline decides which parts are transcribed from the song and which are generated.
+  - Plan B: the user chooses "transcribe" or "generate" for each part.
+  - Users may not know the song's real lineup, and a wrong answer would be treated as fact. The song's guitar count and the band's guitar count are different questions and must not be confused.
+- Guitar 1/2 cases: the song, the model and the request can each be 1 or 2, giving eight cases (table in the team doc).
+  - Splitting one guitar into two gives poor scores; merging two into one can be hard to play.
+  - The last measured detection was 8 of 14 correct, 3 wrong and 3 unsure, and has to be re-measured on the current pipeline.
+- App: a simpler home screen centred on "new score", a first-run tutorial, and help.
+  - Separate "retry after an error" from "regenerate with a different lineup".
+  - Check behaviour when Wi-Fi drops or the app goes to the background.
+- Retention: keeping audio, stems and MIDI makes regeneration easy but raises space and rights issues. Not keeping them means the user uploads the song again.
+- GPU use: gpu05 (about 80 GB) for experiments, gpu22 (about 40 GB) for app integration and UAT; keep the database consistent if it exists in both.
+- Copyright: a policy for lawfully obtained audio for personal practice, limits on outside distribution, and short retention were suggested.
+  - These views are not legal advice; ask a copyright agency and the TA about earlier projects and app-store scope.
+
+**Decisions**
+- Go with Plan A. Switch to Plan B only if guitar-count detection proves too inaccurate.
+- UAT preparation comes first; detailed qualitative comparisons wait until after the UAT.
+- Target: by Friday 11/13, main PRs merged, Plan A UI and GPU deployment done. Phone testing on 11/14–15, UAT on 11/16.
+- Still open: the guitar 1→2 / 2→1 policy, the cache and retention period, the exact copyright answer, and the Plan B screens.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Soobin | GPU 05/22 environments and integrated deployment | 11/13 |
+| Chaeyeon | Plan A UI (instruments only; regeneration asks for the song's lineup) | 11/13 |
+| Soonhyung | Phone tests on the merged version, server connection, UAT scenarios | 11/15 |
+| All | Check UAT documents, test accounts, library data, regeneration and error scenarios | 11/16 |
+| – | Questions for a copyright agency and the TA | – |
+
+### 2026-11-16 (Mon) – UAT Preparation and Cycle 1 UAT
+
+| Item | Details |
+|---|---|
+| Time | About 3 h, plus the in-class UAT |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong; testers in class |
+
+**Progress**
+- The merged app and pipeline were tested on two phones (Galaxy S22, S23 Ultra) over 11/14–15.
+- Cycle 1 UAT ran in class with two testers.
+  - Tester 1: 17 accepted, 1 not tested, average satisfaction 4.4.
+  - Tester 2: 15 accepted, 3 not tested, average satisfaction 4.8.
+  - No test failed; the low scores were about usability.
+
+**Discussion: issues found during the UAT**
+- Major UI issues
+  - Personal practice played the whole original song.
+  - Save and share to band were hidden in the ⋮ menu.
+  - Some content needed scrolling to find, e.g. the piano chip and the notice under the guitar choice.
+  - Notices were hard to read.
+  - The full score drifted by one measure during playback.
+  - One person could not pick several instruments.
+  - With two guitarists in a band, both showed "my part: guitar 1".
+- Minor UI issues
+  - Clipped checkmarks and list items on S22/S23 Ultra.
+  - The rating card was hard to find.
+  - The player sat above the score.
+  - Personal practice highlighted whole lines instead of measures.
+- Functional issues
+  - The "in progress" list disappeared after logging out and in, and finished songs not saved to the library were lost.
+  - Regenerating with a different guitar count asked for the same file again.
+  - Broken or very short files took too long to fail, and the failure message was too vague.
+- Giving the TA an APK: every account, band and library lives on the server, so an APK alone is useless without a reachable server.
+- UAT sheet: give each scenario its input song, and make the scenario text easier to read (show the Korean version as well).
+
+**TA review of the Cycle 1 UAT sheet**
+- Separate test data (accounts, existing data, input audio) from user actions, and name the song and lineup for each scenario.
+- Make the expected results checkable: for example, show how to compare an AI-generated part with the matching part of the song.
+- App suggestions:
+  - Check that a re-uploaded song matches the original.
+  - Show "none" instead of "0" for the guitar count.
+  - Reject unsupported files (PDF, Excel) right away with a clear message.
+  - Make AI-generated parts easier to spot, and improve the tutorial.
+- Measure GPU utilization and VRAM while scores are made, as evidence for resource requests.
+
+**Decisions**
+- Fix the major issues before Cycle 2.
+- Deploy the server so that the app works without USB, to let the TA and testers use an APK on their own phones.
+- Rewrite the UAT sheet with explicit inputs, actions and pass criteria.
+
+### 2026-11-18 (Wed) – UAT Feedback Decisions and TA Meeting Preparation
+
+| Item | Details |
+|---|---|
+| Time | About 3 h |
+| Type | In person |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Progress**
+- The UAT feedback was summarized from the tester sheets.
+- The server became reachable at a public address through the team server (nginx, SSH tunnel, API key), so phones no longer need USB. An APK with the public address was posted on eTL.
+
+**Discussion**
+- Instrument chips on the result screen need sideways scrolling; options were toggles or a 2×2 grid with a wide "All" button.
+- Several instruments per member at sign-up and in bands. The "my part" label in shared scores was confusing, and a per-song part setting seemed too much.
+- Ratings were hard to reach at the bottom of the score. Options: swipe the score pages sideways and put the rating after the last page.
+- Player position: keep it consistent between normal and full-screen views.
+- Logout and the "in progress" queue: keep running jobs, or at least warn before logging out.
+- Regeneration with a different guitar count: many UI problems around it; the team considered removing it and trusting the model (keeping a backup of the current version).
+- If the song has no guitar but the band has two, the job failed; make one guitar instead and tell the user.
+
+**Decisions**
+- Save finished songs to the library automatically.
+  - The "in progress" list shows "done" and "waiting".
+  - The library gets a selection mode with share-to-band and delete.
+- Show the notices more clearly, and fix the clipped checkmarks and list items on S22/S23 Ultra.
+- Fix the measure highlighting:
+  - Measure by measure in personal practice too.
+  - No drift in the full score.
+  - Personal practice plays only the selected instrument, not the original song.
+- Failure reasons in more detail. Reject very short or broken files before running the model, and offer no retry for them.
+- Personal practice titles use `{original file name}_{instrument}`.
+- Remove regeneration by guitar count from the UI. Produce one guitar when the song has none but the band has two.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Update own wiki documents | 11/20 20:00 |
+| Chaeyeon | UI fixes from the UAT and this meeting, then a new APK | 11/22 |
+| Chaeyeon | Cycle 2 UAT preparation (documents, test files) | 11/22 |
+| Chaeyeon | One Store review application and APK submission | 11/22, 11/25 |
+| Jaewook | Submit the Google Form | 11/22 |
+| Jaewook | Measure the current synth-separation failure rate and try transcribing the other stem as synth | – |
+| Jaewook | Personal practice: original-song playback fix, measure drift, detailed failure reasons | – |
+| Soobin | Live input: re-check Mel-Band RoFormer Crowd on a 20-song live set and connect it | – |
+| Soonhyung | Finish the alphaTab score work | – |
+| Soonhyung | Server that runs without the laptop, or SSH access from off campus | – |
+
+### 2026-11-18 (Wed) – TA Meeting
+
+| Item | Details |
+|---|---|
+| Time | About 30 min |
+| Type | TA meeting |
+| Attendees | Team ROCKY, TA |
+
+**Discussion**
+- Cycle 2 UAT and alpha testing
+  - Clear UI or usability defects in the five core scenarios of the alpha-testing survey can lower the grade, so earlier UAT problems in those scenarios must be fixed.
+  - The planned fixes were presented: auto-save, important actions out of the ⋮ menu, readable notices, earlier failures with reasons.
+  - Grouping the 27 items by purpose was fine.
+  - Rather than splitting every screen transition, check sequences that are missing: back navigation, returning to a screen, loading.
+  - Watch real delays and state updates, and tell slow processing (e.g. key change) apart from slow screen transitions.
+- Score quality: the playing-position highlight has limits where the tempo changes.
+  - Focus on score quality over new features.
+  - Document the team's own evaluation: songs, conditions, results, error cases, before/after and limits.
+- Server: depending on a member's laptop on the campus network is a problem. The TA suggested receiving requests on an externally reachable CPU server and linking it to the GPU work.
+- One Store: submit early because the first review takes time, then patch. Test the released app with all four members at once.
+- GPU
+  - "GPU 5" and "GPU 22" are not physical GPU numbers.
+  - The TA expects two GPUs to be available continuously around 11/26 (not confirmed).
+  - Prepare figures on utilization, VRAM and demand.
+  - Check waiting time and stability under concurrent requests. Batching several inputs on one model is worth investigating but not required.
+
+**Decisions**
+- Before Cycle 2: fix UI/UX defects in the core scenarios, make the APK reachable, and finish the test-song list and sheet.
+- Document the team's score-quality evaluation.
+- Make the server reachable without a member's laptop.
+- Measure GPU usage and test concurrent requests.
