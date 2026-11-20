@@ -734,7 +734,7 @@ Meeting dates and lengths follow the team schedule sheet; the clock times of the
 | 11/11 (Wed) | About 4 h | In person | User flow: band lineup only (Plan A) vs. per-part choice (Plan B), guitar 1/2 cases, UAT preparation, data retention and copyright |
 | 11/16 (Mon) | About 3 h, plus the in-class UAT | In person | UAT preparation, in-class UAT with two testers, issues found, giving the TA an APK |
 | 11/18 (Wed) | Before class | In person | Decisions on the UAT feedback |
-| 11/18 (Wed) | During and after class | In-class UAT with the TA | TA's UAT run and review of the UAT sheet |
+| 11/18 (Wed) | After class | UAT with the TA | The TA tested the app with the UAT sheet and gave feedback |
 | 11/18 (Wed) | After the TA's feedback | In person | Assignments, TA meeting preparation |
 | 11/18 (Wed) | About 30 min | TA meeting | Iteration 4 results, Cycle 2 UAT and alpha testing, always-on server, One Store, GPU usage |
 
@@ -910,16 +910,16 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Personal practice titles use `{original file name}_{instrument}`.
 - Remove regeneration by guitar count from the UI. Produce one guitar when the song has none but the band has two.
 
-### 2026-11-18 (Wed) – In-class UAT with the TA
+### 2026-11-18 (Wed) – After Class: UAT with the TA
 
 | Item | Details |
 |---|---|
-| Time | During class, with feedback after class |
-| Type | In-class UAT |
+| Time | After class |
+| Type | UAT with the TA |
 | Attendees | Team ROCKY, TA (tester 3 on the UAT sheet) |
 
 **Progress**
-- The TA ran the UAT scenarios on a Galaxy S22 and reviewed the UAT sheet after class.
+- After class, the TA tested the app on a Galaxy S22 following the UAT sheet and gave feedback on the sheet and the app.
 
 **TA feedback on the UAT sheet**
 - Separate test data (accounts, existing data, input audio) from user actions, and name the song and lineup for each scenario.
