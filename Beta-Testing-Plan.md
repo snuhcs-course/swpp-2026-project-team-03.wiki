@@ -108,7 +108,7 @@ Each objective is written as a question the beta must answer. For each question 
 | Group | Number | Who | How they test | In the results |
 |---|---|---|---|---|
 | **Out-of-class beta testers** | **Target 8 recruited, minimum 5** | Recruited: members of university band clubs who play guitar, bass, keyboard or drums and own an Android phone, not members of the course. Anyone else who installs ROCKY from One Store during the beta week is also in this group | Install ROCKY from One Store on their own phone; use the app alone | Analyzed (all accounts that agreed to the updated privacy notice, 3.6) |
-| In-class testers | ~3 (assigned by the course) | Students from other teams | As assigned by the course; they tell us their nickname | Analyzed, reported separately from the out-of-class group |
+| In-class testers | 4 (assigned by the course) | Students from other teams | As assigned by the course; they tell us their nickname | Analyzed, reported separately from the out-of-class group |
 | Team members | 4 | Team ROCKY | Use the released build at the start of the beta to check the release (as the TA advised on 2026-11-18) | Excluded |
 
 **Recruitment.**
@@ -123,9 +123,9 @@ Each objective is written as a question the beta must answer. For each question 
 
 | Date | Step |
 |---|---|
-| By 2026-11-30 | App update with the revised privacy notice released on One Store; instrumentation I1–I3, I6 and I9 in place, before the alpha test |
+| By 2026-11-30 | Server-side instrumentation I1–I3, I6 and I9 in place, before the alpha test |
 | 2026-11-30 | Alpha test in class (4 students); used as a rehearsal of the telemetry that is in place (7) |
-| By 2026-12-06 | Instrumentation I4, I5, I7 and I8 released; recruitment closed; recruited testers receive the One Store link, a short guide and the bug-report form link |
+| By 2026-12-06 | App update with the revised privacy notice and instrumentation I4, I5, I7 and I8 released on One Store; recruitment closed; recruited testers receive the One Store link, a short guide and the bug-report form link |
 | 2026-12-06 | Team installs the released build on all four members' phones and runs AT1, AT6 and AT7 once; release blocked if any Critical bug is found |
 | **2026-12-07 – 2026-12-11** | **Beta week**; one reminder message to recruited testers on 12/09 |
 | 2026-12-12 | Data extraction (I9) and analysis; results added to Testing Documentation 5.2 |
@@ -374,9 +374,9 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 | When | What | Owner (proposed) |
 |---|---|---|
 | 11/29 | This plan on the Wiki and PDF on eTL | Team |
-| By 11/30 | Instrumentation I1–I3, I6, I9 and the privacy notice update, released to One Store | Owners in 3.4; Soonhyung Hong (app update) |
+| By 11/30 | Server-side instrumentation I1–I3, I6, I9 | Owners in 3.4 |
 | 11/30 | Alpha test with 4 in-class students; telemetry rehearsal (checklist below) | Team |
-| By 12/6 | Instrumentation I4, I5, I7, I8; bug-report form; recruitment | Owners in 3.4; Soobin Jo (form); team (recruitment) |
+| By 12/6 | App update on One Store (privacy notice, I5 app events, I7 Crashlytics); I4, I8; bug-report form; recruitment | Owners in 3.4; Soonhyung Hong (app update); Soobin Jo (form); team (recruitment) |
 | 12/6 | Release check by all four members on their own phones | Team |
 | 12/7–12/11 | Beta week; daily triage and server duty (4.1) | Rotating member on duty |
 | 12/12 | Data extraction (I9), analysis, automated checks on outputs (5.2) | Soobin Jo (analysis), component owners for their bugs |
