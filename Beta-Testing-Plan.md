@@ -153,7 +153,8 @@ ROCKY passed the One Store review on 2026-11-25 and is installed from One Store 
 | Server DB `experiment_jobs` | One row per job, including failed and unrated ones: state, created/started/finished time, processing seconds, failure code, rejection reason, guitar-count model and prediction | Exists |
 | Server DB `ratings`, `users`, `bands`, `band_members`, `shared_scores` | Star ratings and comments; accounts; bands, members and shared scores, with time stamps | Exists |
 | Server DB `works` | Each member's Library: job ID, personal or band mode, time saved. Completed jobs are saved automatically, so this links each completed job to its account | Exists (PR #55) |
-| Server log | Job cancellations because the app stopped asking for progress; key-change jobs | Exists; saved daily during the beta (I3) |
+| Server log | Job cancellations because the app stopped asking for progress; key-change jobs | Exists; kept on the volume during the beta (I3) |
+| **Pod status changes** | Phase, failure reason (for example out of memory), exit code, scheduling messages and restarts of the API and pipeline Pods | **To add (I3)** |
 | **Firebase Crashlytics** | App crashes (stack trace, device model, OS version, app version, last screen) and ANRs | **To add (I7)** |
 | **Server DB `app_events`** | App events (3.2), sent by the app in batches; kept on the phone and sent later if offline | **To add (I5)** |
 | **Server DB `request_log`** | One row per API request: route, status code, duration in ms | **To add (I8)** |
@@ -228,7 +229,7 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 |---|---|---|---|
 | I1 | Store the account number and the mode with each job record, so that failed and rejected jobs can also be tied to an account (completed jobs already are, through `works`) | 11/30 | Chaeyeon Kim (server) |
 | I2 | Store the input audio duration with each job record | 11/30 | Jaewook Park (pipeline) |
-| I3 | Daily copy of the server log and Kubernetes events of the gpu22 namespace | 11/30 | Soobin Jo (SGS operations) |
+| I3 | Copy of the server log and of Pod status changes in the gpu22 namespace to the volume every minute (the workspace's service account cannot read Kubernetes events) | 11/30 | Soobin Jo (SGS operations) |
 | I4 | Health check every 5 minutes, results to a log file, alert to the team (4.1) | 12/6 | Soobin Jo |
 | I5 | `POST /events` and the `app_events` table; event calls in the app (3.2) | 12/6 | Chaeyeon Kim (server), Soonhyung Hong (app) |
 | I6 | Start and end time of each pipeline stage per job, saved with the job record | 11/30 | Jaewook Park |
@@ -397,7 +398,7 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 
 **Telemetry rehearsal at the alpha test (11/30)**
 - [ ] After the session, the data extraction script (I9) shows one job row for each song the testers submitted, with the account number, mode and audio duration (I1, I2) and the stage times (I6).
-- [ ] The server log and Kubernetes events of the session were saved (I3).
+- [ ] The server log and Pod status changes of the session were saved (I3).
 - [ ] Anything missing is fixed before the beta week.
 
 **Telemetry check at the release check (12/6)**, for the instrumentation added after the alpha test
