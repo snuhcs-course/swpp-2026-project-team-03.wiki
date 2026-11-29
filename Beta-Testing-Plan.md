@@ -35,6 +35,8 @@ In the beta, testers are people outside the course, they use **their own phones*
 
 Each objective is written as a question the beta must answer. For each question we state why it matters, the evidence we log and when, the success criterion where one applies, and what we will change depending on the answer. The same structure is used for the results in Testing Documentation 5.2 and in the Release Readiness Report.
 
+**Small samples.** With 5–8 testers, one job can move a percentage by several points. A rate criterion is therefore judged pass or fail only when it rests on at least 20 jobs (S1-b, S1-c, S2-a, S4-d) or 20 delivered parts (S4-e), or at least 5 active users (S1-a, S3-a); below that it is reported as indicative only, like S4-c.
+
 ### Q1. At which step of the flow do users get stuck or give up?
 
 **Why it matters.** In the UAT, testers followed a sheet with prepared files; one asked for a tutorial and said core actions were hard to find. In the beta, users pick their own songs and have nobody to ask.
@@ -107,7 +109,7 @@ Each objective is written as a question the beta must answer. For each question 
 
 | Group | Number | Who | How they test | In the results |
 |---|---|---|---|---|
-| **Out-of-class beta testers** | **Target 8 recruited, minimum 5** | Recruited: members of university band clubs who play guitar, bass, keyboard or drums and own an Android phone, not members of the course. Anyone else who installs ROCKY from One Store during the beta week is also in this group | Install ROCKY from One Store on their own phone; use the app alone | Analyzed (all accounts that agreed to the updated privacy notice, 3.6) |
+| **Out-of-class beta testers** | **Target 8 recruited, minimum 5** | Recruited: members of university band clubs who play guitar, bass, keyboard or drums and own an Android phone, not members of the course. Anyone else who installs ROCKY from One Store during the beta week is also in this group | Install ROCKY from One Store on their own phone; use the app alone | Analyzed (all accounts that agreed to the updated terms, 3.6) |
 | In-class testers | 4 (assigned by the course) | Students from other teams | As assigned by the course; they tell us their nickname | Analyzed, reported separately from the out-of-class group |
 | Team members | 4 | Team ROCKY | Use the released build at the start of the beta to check the release (as the TA advised on 2026-11-18) | Excluded |
 
@@ -125,7 +127,7 @@ Each objective is written as a question the beta must answer. For each question 
 |---|---|
 | By 2026-11-30 | Server-side instrumentation I1–I3, I6 and I9 in place, before the alpha test |
 | 2026-11-30 | Alpha test in class (4 students); used as a rehearsal of the telemetry that is in place (7) |
-| By 2026-12-06 | App update with the revised privacy notice and instrumentation I4, I5, I7 and I8 released on One Store; recruitment closed; recruited testers receive the One Store link, a short guide and the bug-report form link |
+| By 2026-12-06 | App update with the revised privacy notice and instrumentation I4, I5, I7 and I8 released on One Store; recruitment closed; recruited testers receive the One Store link and a short guide |
 | 2026-12-06 | Team installs the released build on all four members' phones and runs AT1, AT6 and AT7 once; release blocked if any Critical bug is found |
 | **2026-12-07 – 2026-12-11** | **Beta week**; one reminder message to recruited testers on 12/09 |
 | 2026-12-12 | Data extraction (I9) and analysis; results added to Testing Documentation 5.2 |
@@ -136,9 +138,9 @@ The beta week (12/7–12/11) is set by the course and starts right after the Ite
 
 ROCKY passed the One Store review on 2026-11-25 and is installed from One Store like any other app. One Store's developer guide offers a separate "베타" registration type, but it requires registering the app again under a different package name, and we found no option to limit a listing to invited testers. The beta is therefore **publicly available but recruited**:
 
-- The store listing is public, so anyone can install the app. We do not promote it; testers are recruited directly (2.1) and receive the store link and a short guide by direct message.
+- The store listing is public, so anyone can install the app. Testers are recruited directly (2.1) and receive the store link and a short guide by direct message.
 - **Why an open listing is acceptable.** The server on gpu22 processes up to four songs at once (PR #50), and songs beyond that wait in the queue with a "waiting" notice instead of failing. With the expected number of testers, the queue should rarely be full. Wait time is measured separately (S2-b) so that queueing does not distort processing time.
-- **Which accounts are analyzed.** All accounts that agreed to the updated privacy notice (3.6), except the team's four accounts. In-class testers are identified by the nickname they send us and reported separately (2.1).
+- **Which accounts are analyzed.** All accounts that agreed to the updated terms (3.6), except the team's four accounts. In-class testers are identified by the nickname they send us and reported separately (2.1).
 
 ---
 
@@ -182,7 +184,7 @@ The course requires ANR, crash reports, feature usage and response time.
 | `playback_started`, `part_switched`, `page_turned` | Playback starts; another part is opened; a page is turned | part | Funnel, feature usage |
 | `key_change_requested`, `key_change_ready` | Key change is asked for; its result is shown | semitones, waiting time (ms) | Feature usage, response time |
 | `rating_sent` | A rating is sent | stars | Funnel |
-| `library_opened`, `band_created`, `band_joined`, `band_shared`, `guide_opened`, `bug_form_opened` | The feature is used | – | Feature usage |
+| `library_opened`, `band_created`, `band_joined`, `band_shared`, `guide_opened`, `bug_report_sent` | The feature is used | – | Feature usage |
 | `error_shown` | The app shows an error message | screen, error code | Q3 |
 
 **Response time.**
@@ -233,6 +235,7 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 | I7 | Firebase Crashlytics in the app, with the screen name as a custom key | 12/6 | Soonhyung Hong |
 | I8 | Request-timing middleware and the `request_log` table | 12/6 | Chaeyeon Kim |
 | I9 | Data extraction script: copies the beta-week rows of all sources into CSV files with account numbers only, no email or nickname | 11/30 | Soobin Jo |
+| I10 | In-app bug report: ⋮ menu screen, `POST /bug-reports` and the `bug_reports` table (6.2) | 12/6 | TBD |
 
 ### 3.5 Limits
 
@@ -241,13 +244,12 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 
 ### 3.6 Privacy and consent
 
-- **What the app collects already** is shown at sign-up under "(Required) Privacy policy": email, encrypted password, nickname, instruments (optional), profile photo (optional), time of agreement.
-- **Terms v2 (PR #54, 2026-11-25)** already state that job records (processing time, result, failure reason), ratings and comments are collected with the account and analyzed to improve the service, and that listening MP3s are kept for 24 hours.
-- **Still to add before the beta** (in the privacy notice or terms):
-  - Items: app usage records (events in 3.2 and their times), device model, OS version, app version, crash and ANR reports.
-  - Transfer: crash and ANR reports are sent to Google (Firebase Crashlytics).
-  - Reporting: beta results are reported for this course only as statistics in which no person can be identified.
-- Only accounts that agreed to the updated notice are analyzed.
+- **Updated privacy notice and terms (PR #61, 2026-11-28).** The sign-up screen "(Required) Privacy policy" now lists what is collected at sign-up (email, encrypted password, nickname, time of agreement), optional items (profile photo, instruments played in a band) and what is collected while the app is used: a device identifier stored in a form that cannot be reversed (one account on one phone), song titles and job records (processing time, result, failure reason, mode, instruments chosen), ratings and comments, app usage records (screens and features used, and when), device model, OS version, app version, and crash and ANR reports.
+  - Transfer: crash and ANR reports and device details are sent to Google (Firebase Crashlytics).
+  - Reporting: anything reported outside the team is only statistics in which no person can be identified.
+  - Terms article 6 summarizes the same items and the transfer. The terms version was raised to 3, so every user, including those who signed up earlier, agrees again when the updated app is first opened (the privacy notice itself is shown only at sign-up).
+  - The notice is already in the app code; it reaches testers with the One Store update by 12/6. If Crashlytics (I7) or app events (I5) are not ready by then, the matching items are removed from the notice.
+- Only accounts that agreed to terms version 3 are analyzed.
 - **Alpha test (11/30):** the alpha testers' data is used only to check the telemetry, not in the beta results.
 - **Uploaded audio** is deleted by the server after each job, together with the separated stems (NFR-07); listening MP3s are deleted 24 hours after the song is made. The team does not download users' audio.
 - **Song titles** stay in the Library and rating records because the app needs them; the analysis uses them only to check false rejections (S1-c) and to reproduce failures (5.3); they are not published.
@@ -263,20 +265,31 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 - **Who responds.** Server problems are handled by whoever is on duty that day, in the same daily rotation as bug triage (6.2); any member who sees the alert first may start the recovery steps and tells the team. The steps in 4.2 are written so that any member can follow them.
 - The health check (I4) calls `GET /health` through the public entrance every 5 minutes and alerts the team after two failures in a row.
 - The member on duty also checks failed jobs (M3) and abandoned jobs (M14) once a day.
+- **Duty roster.** One member per day, fixed before the release check on 12/6:
+
+| Date | On duty | Backup |
+|---|---|---|
+| 12/7 (Mon) | TBD | TBD |
+| 12/8 (Tue) | TBD | TBD |
+| 12/9 (Wed) | TBD | TBD |
+| 12/10 (Thu) | TBD | TBD |
+| 12/11 (Fri) | TBD | TBD |
+
+- **Access.** Every member on the roster must be able to reach the gpu22 workspace and run 4.2. Chaeyeon Kim and Soobin Jo confirmed on 11/29; Jaewook Park and Soonhyung Hong check before 12/6.
 
 ### 4.2 Recovery steps
 
 1. Check the `rocky-api` and `rocky-tunnel` Pods on gpu22 (status, last log lines).
 2. API not responding: restart `rocky-api` (delete the Pod and apply `api-pod.yaml`, as in `server/DEPLOY_ko.md`). Jobs already running on GPU Pods continue.
-3. Public entrance not responding while the API answers inside the cluster: restart `rocky-tunnel`. Its Pod manifest is not in the repository yet, so it is saved before the beta (pre-release checklist); without it, a deleted Pod cannot be recreated.
+3. Public entrance not responding while the API answers inside the cluster: restart `rocky-tunnel` from `server/k8s/ws2/tunnel-pod.yaml` (with Service `server/k8s/ws2/api-service.yaml`; steps in `server/deploy/README.md` section 0, PR #60, checked against the running Pod on 2026-11-28). The SSH key is not in the file but in the Secret `rocky-tunnel-key` (currently Chaeyeon Kim's course account key); if the Secret is also lost, she puts it back.
 4. A recent deployment is the cause: roll back to the backup taken at that deployment (each deployment keeps the replaced files on the volume).
-5. gpu22 unavailable as a whole: switching to gpu05 is being considered but is not ready (gpu05 has no public entrance and no copy of the server database). Until then, the team waits for gpu22 and informs users.
+5. gpu22 unavailable as a whole: gpu05 is not ready as a fallback (no public entrance, no copy of the server database, and its `/data` fell to 1.4 GB free in the four-song test). The team decides after the alpha test (11/30) whether to prepare it before the beta week; if not, the team waits for gpu22.
 
 **Database backup.** The server database is one SQLite file (Design Documentation 3.2). It is copied once a day during the beta so that accounts, Library and ratings can be restored.
 
 ### 4.3 Informing testers
 
-- Recruited testers receive a direct message when the server is down for more than 30 minutes, and again when it is back.
+- No separate downtime message is sent during the beta; with the expected number of testers, a short outage is unlikely to be noticed. Testers who report a problem are answered directly.
 - Downtime periods are recorded and excluded from response-time and processing-time statistics.
 
 ### 4.4 External API cost
@@ -332,13 +345,13 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 
 **Encouraging participation** (the TA asked that users be guided to test and leave feedback):
 - The guide sent to recruited testers explains what to try (one band-mode song, one personal-practice song, opening a result, sharing with a band) and that the rating is on the last page of each score.
-- The bug-report form is linked inside the app (⋮ menu) and in the One Store description, so that users who were not recruited can also report.
+- Problems are reported inside the app (⋮ menu → Report a problem), so that users who were not recruited can also report. In-class testers are told about it in the team's Slack channel, recruited testers in the guide.
 - One reminder message to recruited testers in the middle of the beta week (12/09).
 
 ### 6.2 Bug handling
 
 **Reporting channels**
-1. **Bug-report form** (Google Form), linked in the app, in the One Store description and in the guide for recruited testers: what happened, what they expected, steps, phone model, time, screenshot (optional), contact for follow-up (optional). It covers problems that stop the user before a result exists (the app does not open, login fails, upload fails).
+1. **In-app bug report** (⋮ menu → Report a problem), saved on the server with the account number, app version, device model and the current screen (I10): what happened, what they expected, steps, screenshot (optional), contact for follow-up (optional). It is easier to process than an outside form because it lands next to the job records. Problems that stop the user before the menu is reachable (the app does not open, login fails) are reported to the team directly: in-class testers on Slack, recruited testers by the contact in the guide.
 2. **Rating comments** on results, for problems in a score.
 3. **Telemetry**: every crash and ANR in Crashlytics, and each new failure pattern in failed jobs (M3), abandoned jobs (M14) and errors shown (M18), becomes an issue even if nobody reported it.
 
@@ -364,7 +377,7 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 1. The fix comes with a test that fails before and passes after (policy in Testing Documentation 1); CI passes.
 2. The bug's steps are repeated on a phone with the fixed build or server.
 3. Server and pipeline fixes are deployed with the team's deployment procedure (backup and rollback script, never by one person alone), and only between jobs.
-4. App fixes ship as a One Store update. For a crash or ANR, the Crashlytics issue must not recur on the new app version. If the reporter left a contact, they are asked to confirm on their phone.
+4. App fixes ship as a One Store update; each update goes through One Store review before testers can install it, so several fixes are bundled into one update where possible. (The alpha test on 11/30 uses the APK, which can be replaced at any time.) For a crash or ANR, the Crashlytics issue must not recur on the new app version. If the reporter left a contact, they are asked to confirm on their phone.
 5. All Critical issues are closed before the final release (2026-12-13).
 
 ---
@@ -376,7 +389,7 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 | 11/29 | This plan on the Wiki and PDF on eTL | Team |
 | By 11/30 | Server-side instrumentation I1–I3, I6, I9 | Owners in 3.4 |
 | 11/30 | Alpha test with 4 in-class students; telemetry rehearsal (checklist below) | Team |
-| By 12/6 | App update on One Store (privacy notice, I5 app events, I7 Crashlytics); I4, I8; bug-report form; recruitment | Owners in 3.4; Soonhyung Hong (app update); Soobin Jo (form); team (recruitment) |
+| By 12/6 | App update on One Store (PR #54 MP3 24 hours, PR #55 server Library and one phone per account, PR #61 terms v3, I5 app events, I7 Crashlytics, I10 bug report); I4, I8; duty roster; recruitment | Owners in 3.4; Soonhyung Hong (app update); team (roster, recruitment) |
 | 12/6 | Release check by all four members on their own phones | Team |
 | 12/7–12/11 | Beta week; daily triage and server duty (4.1) | Rotating member on duty |
 | 12/12 | Data extraction (I9), analysis, automated checks on outputs (5.2) | Soobin Jo (analysis), component owners for their bugs |
@@ -388,6 +401,7 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 - [ ] Anything missing is fixed before the beta week.
 
 **Telemetry check at the release check (12/6)**, for the instrumentation added after the alpha test
+- [ ] A bug report sent from a team phone appears in `bug_reports` (I10).
 - [ ] A test crash sent from a team phone appears in Crashlytics with the screen name (I7).
 - [ ] The funnel and feature events of the team's test run appear in `app_events` (I5).
 - [ ] `request_log` has rows for the requests of the test run (I8).
@@ -397,10 +411,10 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 - [ ] The release build connects to the public HTTPS entrance on a phone without any cable or laptop connection.
 - [ ] gpu22 `/data` has at least 6 GB free (the condition for four songs at once, from the measurements of 2026-11-23).
 - [ ] All instrumentation in 3.4 deployed and the data extraction script (I9) tested.
-- [ ] App update with the revised privacy notice live on One Store.
+- [ ] App update with terms version 3 and the updated privacy notice live on One Store.
 - [ ] Daily database backup and the recovery steps (4.2) tried once.
-- [ ] Every member on the duty rotation can reach the gpu22 workspace and run the recovery steps.
-- [ ] The `rocky-tunnel` Pod manifest saved (in the repository or on the volume) so the Pod can be recreated.
+- [ ] Duty roster filled (4.1), and every member on it can reach the gpu22 workspace and run the recovery steps.
+- [x] The `rocky-tunnel` Pod manifest saved in the repository so the Pod can be recreated (PR #60, 2026-11-28).
 - [ ] No open Critical issue.
 
 **Risks**
@@ -420,3 +434,5 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 | Date | Section | Change | Reason |
 |---|---|---|---|
 | 2026-11-28 | All | First version | – |
+| 2026-11-28 | 2.1, 2.2, 7 | One Store update by 12/6 (not 11/30); 4 in-class testers | Team review |
+| 2026-11-29 | 1, 2.3, 3.2, 3.4, 3.6, 4.1–4.3, 6.1, 6.2, 7 | Small-sample rule for rate criteria; "do not promote" removed; consent text done (PR #61, terms v3); duty roster by date and access check; `rocky-tunnel` manifest in the repository (PR #60); gpu05 decided after the alpha test; no downtime message; bug report inside the app and saved on the server (I10) instead of a Google Form; One Store review before each app update | Team review (11/28–11/29) |
