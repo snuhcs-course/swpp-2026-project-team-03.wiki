@@ -236,7 +236,7 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 | I7 | Firebase Crashlytics in the app, with the screen name as a custom key | 12/6 | Soonhyung Hong |
 | I8 | Request-timing middleware and the `request_log` table | 12/6 | Chaeyeon Kim |
 | I9 | Data extraction script: copies the beta-week rows of all sources into CSV files with account numbers only, no email or nickname | 11/30 | Soobin Jo |
-| I10 | In-app bug report: ⋮ menu screen, `POST /bug-reports` and the `bug_reports` table (6.2) | 12/6 | TBD |
+| I10 | Report a problem in the app (score ⋮ menu and My info), `POST /bug-reports` and the `bug_reports` table (6.1, 6.2); implemented in PR #67 | 12/6 | Chaeyeon Kim |
 
 ### 3.5 Limits
 
@@ -342,17 +342,24 @@ A result is analyzed as a failure if it was rated 1 or 2, fails an automated che
 
 ### 6.1 Feedback
 
-We do not run a separate survey or interviews (they are optional in the guidelines). Feedback comes from inside the app: the star rating and optional comment on each result. Comments are grouped into themes (the six aspects in 5.2) by two team members independently and then compared. Each theme is linked to an issue or marked "no action" with a reason.
+We do not run a separate survey or interviews (they are optional in the guidelines). Feedback comes from inside the app, through two channels, and testers are told which to use:
+
+| What | Where in the app | Stored in |
+|---|---|---|
+| How good a score is (accuracy, playability, AI parts) | Star rating and optional comment on the last page of each score | `ratings` |
+| Problems while using the app (bugs, confusing screens, anything that did not work) | **Report a problem**: the ⋮ menu of a score, or My info for problems outside a score (upload, band, account) | `bug_reports` (I10) |
+
+Rating comments are grouped into themes (the six aspects in 5.2) by two team members independently and then compared. Each theme is linked to an issue or marked "no action" with a reason.
 
 **Encouraging participation** (the TA asked that users be guided to test and leave feedback):
 - The guide sent to recruited testers explains what to try (one band-mode song, one personal-practice song, opening a result, sharing with a band) and that the rating is on the last page of each score.
-- Problems are reported inside the app (⋮ menu → Report a problem), so that users who were not recruited can also report. In-class testers are told about it in the team's Slack channel, recruited testers in the guide.
+- Testers are told the two channels above: in-class testers in the team's Slack channel, recruited testers in the guide. Because both are inside the app, users who were not recruited can use them too.
 - One reminder message to recruited testers in the middle of the beta week (12/09).
 
 ### 6.2 Bug handling
 
 **Reporting channels**
-1. **In-app bug report** (⋮ menu → Report a problem), saved on the server with the account number, app version, device model and the current screen (I10): what happened, what they expected, steps, screenshot (optional), contact for follow-up (optional). It is easier to process than an outside form because it lands next to the job records. Problems that stop the user before the menu is reachable (the app does not open, login fails) are reported to the team directly: in-class testers on Slack, recruited testers by the contact in the guide.
+1. **Report a problem** in the app (the ⋮ menu of a score, or My info), saved on the server with the account number, app version, device model, OS version, the screen it was sent from and, from a score, its job ID (I10): what happened (required), what they were doing (optional), contact for a reply (optional). It is easier to process than an outside form because it lands next to the job records. Problems that stop the user before the menu is reachable (the app does not open, login fails) are reported to the team directly: in-class testers on Slack, recruited testers by the contact in the guide.
 2. **Rating comments** on results, for problems in a score.
 3. **Telemetry**: every crash and ANR in Crashlytics, and each new failure pattern in failed jobs (M3), abandoned jobs (M14) and errors shown (M18), becomes an issue even if nobody reported it.
 
@@ -437,3 +444,4 @@ We do not run a separate survey or interviews (they are optional in the guidelin
 | 2026-11-28 | All | First version | – |
 | 2026-11-28 | 2.1, 2.2, 7 | One Store update by 12/6 (not 11/30); 4 in-class testers | Team review |
 | 2026-11-29 | 1, 2.3, 3.2, 3.4, 3.6, 4.1–4.3, 6.1, 6.2, 7 | Small-sample rule for rate criteria; "do not promote" removed; consent text done (PR #61, terms v3); duty roster by date and access check; `rocky-tunnel` manifest in the repository (PR #60); gpu05 decided after the alpha test; no downtime message; bug report inside the app and saved on the server (I10) instead of a Google Form; One Store review before each app update | Team review (11/28–11/29) |
+| 2026-11-29 | 6.1, 6.2, 3.4 | Feedback channels fixed: score quality in the star rating and comment, problems while using the app in Report a problem (score ⋮ menu or My info); I10 owner | Team decision (11/29) |
