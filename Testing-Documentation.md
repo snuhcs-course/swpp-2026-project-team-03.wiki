@@ -16,7 +16,7 @@ In Iteration 3 the Android app is connected to the AI pipeline. The app uploads 
 
 In Iteration 4 accounts, Library and bands moved to the server database, the original-lineup input was removed (ROCKY decides from the recording), and a personal practice mode was added. The team ran the in-class UAT on 2026-11-16, decided on changes on 2026-11-18, and implemented them in PR #27 (merged into `app/my-band` on 2026-11-20) and PR #29 (pipeline, under review). This iteration adds the Iteration 4 test results (2.2), the usability changes made for the Iteration 3 heuristic evaluation (4.0.1), and the UAT scenarios, results and follow-up actions (4.1, 4.2).
 
-In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made.
+In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction and the TAB fingering library (3.2).
 
 **System components**
 
@@ -24,17 +24,17 @@ In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alp
 |---|---|---|
 | Android app | Kotlin + Jetpack Compose. Sign-up/login, personal and band mode, upload, progress, result viewer, Library, My Band; talks to the server (export was removed in Iteration 4) | Iteration 2 |
 | Server API | FastAPI server (`server/rocky_server`): upload, job queue, progress, results | Iteration 3 |
-| Laptop agent | `server/agent/rocky_agent.py`: starts the pipeline Pod for the server (team accounts cannot grant the server Pod rights) | Iteration 3 (manual only, see 2.1) |
-| AI pipeline | `ml/pipeline/unified.py`: BS-RoFormer 6-stem separation → MuScriptor per stem → Beat This! beat alignment → guitar/bass TAB → MIDI-GPT (missing parts only) → full score → PDF and MP3 (`publish_scores.py`) | Iteration 3 |
-| Pipeline modules | `ml/beat_align` (beat alignment), `ml/guitar_tab` (guitar/bass TAB, keyboard playability, full-score merge) | Iteration 3 |
+| Laptop agent | `server/agent/rocky_agent.py`: starts the pipeline Pod for the server (team accounts cannot grant the server Pod rights). Since PR #28 (2026-11-20) the API Pod starts the Pods itself (`ROCKY_RUNNER=kubernetes`); the agent remains as an optional mode | Iteration 3 (manual only, see 2.1) |
+| AI pipeline | `ml/pipeline/unified.py`: BS-RoFormer 6-stem separation → MuScriptor per stem → Beat This! beat alignment (with `beat_fix` when deployed, Iteration 5) → guitar/bass TAB → keyboard arrangement of piano and synth (Iteration 5) → MIDI-GPT (missing parts only) → full score → PDF and MP3 (`publish_scores.py`) | Iteration 3 |
+| Pipeline modules | `ml/beat_align` (beat alignment), `ml/guitar_tab` (guitar/bass TAB, keyboard playability, full-score merge), `beat_fix` (beat and bar correction, `experiments/beat-fix`) | Iteration 3; `beat_fix` Iteration 5 |
 
 **Status of each section**
 
 | Section | First required | Status |
 |---|---|---|
-| 1. Test Responsibility & Schedule | Iteration 2 | Updated for Iteration 4 |
-| 2. Unit & Integration Testing | Iteration 2 | Iteration 4 results for all components (2.2) |
-| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete |
+| 1. Test Responsibility & Schedule | Iteration 2 | Updated for Iteration 5 |
+| 2. Unit & Integration Testing | Iteration 2 | Iteration 5 results for all components (2.2); all targets met except Android UI (39.0%) and the new `beat_fix` module |
+| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete; Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut) |
 | 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT cycle 1 results and follow-up actions (4.2); UAT cycle 2 results and changes (4.3, Iteration 5) |
 | 5. Alpha & Beta Testing | Iteration 5 | Plan on the [Beta Testing Plan](Beta-Testing-Plan) page; alpha results and changes (5.2); beta results after 2026-12-11 |
 
@@ -57,6 +57,8 @@ Iteration 2 listed the server, pipeline and script owners as TBD; they are fille
 **Policy for new code:** whoever writes a feature also writes its tests, and both go in the same pull request. A reviewer checks that tests are present before approving.
 
 **Iteration 4:** the post-UAT changes to the app and server (PR #27) were made by Chaeyeon Kim, who also updated their tests in the same PR (`FailureTest`, `LineupTest`, `AuthFlowTest`, server `test_accounts.py`, `test_ratings.py`, `test_progress.py`). The pipeline change for "no guitar heard, two requested" (PR #29) was written by Chaeyeon Kim with tests in `test_unified.py` and is under review by Jaewook Park. The UAT (Section 4) was prepared and run by the whole team.
+
+**Iteration 5:** new app, server and pipeline features came with their tests in the same PRs (listed in 2.1). Soobin Jo measured the Iteration 5 coverage (2.2) and ran the MuScriptor batching, crowd-removal and beat-correction evaluations (3.2); the other Iteration 5 AI changes are evaluated by their owners, named in 3.2.
 
 ### When
 
@@ -274,7 +276,100 @@ The frameworks, coverage goals and exclusions above are unchanged. Iteration 4 a
 
 Desktop `HttpURLConnection` cannot send PATCH, so the PATCH requests (profile and rename) are tested on the emulator only.
 
+#### Iteration 5 additions to the plan
+
+The frameworks, coverage goals and exclusions above are unchanged, with two clarifications. (1) Android files are counted as UI when they contain a `@Composable` function and as data and logic otherwise; this is the rule the Iteration 4 numbers already follow, written down here because the Iteration 3 file list does not include the screens added later. (2) In `ml/pipeline`, `decoder_logits_feature.py` and `roformer_shared_feature.py` extract features for the alpha guitar-count models and need PyTorch and the models on the GPU; they have no unit tests, so the pipeline is reported both with and without them (2.2).
+
+New pipeline module: `beat_fix` (`experiments/beat-fix/beat_fix.py`, `run_song.py`; PR #58 into `main`), which the pipeline's align stage calls when it is deployed next to `beat_align` (PR #63). Its tests (`experiments/beat-fix/tests`) run the same way as the other modules: `pytest -q --cov=. tests` in its folder.
+
+New or changed tests (number of test functions in brackets):
+
+| Component | New or changed tests | What is checked |
+|---|---|---|
+| Android unit | `TermsPrivacyTest` (3), `auth.DeleteAccountTest` (3), `auth.EmailCodeTest` (6), `auth.ProfileSyncJsonTest` (2), `progress.OneGuitarOnlyTest` (3), `score.PrintedMeasuresTest` (3), `server.AudioExpiryTest` (6), `server.FrontGateTest` (6), `server.LibrarySyncJsonTest` (2), `server.ServerSettingsTest` (3); extended `RockyApiTest`, `MemberApiTest`, `ServerAccountsTest`, `SmoothProgressTest`, `MeasureTest` | Terms and privacy policy name the new data items, changed terms are asked again; account deletion with password; e-mail codes for sign-up and password reset; profile settings sync; the one-guitar notice when the song has no guitar but the band has two; printed measure boxes on rendered pages; MP3 kept 24 hours, scores kept; HTTPS public entrance (retry after a bounced request, give up after three tries); saved HTTP public address becomes HTTPS |
+| Android emulator | `server.LibrarySyncServerTest` (2, new); `FirstRunTest`, `ServerBandRepositoryTest`, `ServerEndToEndTest` updated | Library follows the account and only one phone stays logged in; a song the server does not know stays on the phone |
+| Server | `test_abandoned_jobs.py` (6), `test_audio_expiry.py` (6), `test_bug_reports.py` (4), `test_delete_account.py` (4), `test_email_codes.py` (18), `test_experiment_jobs.py` (21), `test_job_owner.py` (8), `test_one_phone_and_library.py` (14), `test_profile_sync.py` (2), `test_telemetry.py` (14); `test_ratings.py` 8 → 11 | Jobs nobody polls are cancelled; MP3 hidden and deleted after a day while scores stay; bug reports; account deletion keeps bands and shared scores; e-mail codes and limits; per-job telemetry (input length, stage times, guitar-count model assignment); job owner; one phone per account and Library on the server; profile sync; app events and request log never break requests |
+| AI pipeline | `test_chord_symbols.py` (6), `test_guitar_count_alpha.py` (8), `test_guitar_count_model.py` (3), `test_keyboard_soft_chord.py` (4), `test_measure_positions.py` (8), `test_piano_score.py` (16); `test_unified.py` 15 → 17 | Chord names on TAB; alpha guitar-count assignment survives resume and falls back to the rule on failure; four-score ExtraTrees model; piano and synth labels reach the keyboard arranger; measure boxes and measure times (also with an intro in its own meter); two-hand keyboard score (note caps per hand, one grand staff without clef changes) |
+| `ml/guitar_tab` | `test_refine_and_beats.py` (14, new); `test_skyline_tab.py` 26 → 30 | Open-string and far-note fingering fixes; note pieces split on beats in GP5; compound-meter whole-bar notes; lead double-stops over a ringing rhythm chord (PR #64) |
+| `beat_fix` | `tests/test_run_song.py` (smoke tests) | `run_song.align_song` finishes for each mix of parts (keyboard, drums, other) |
+
 ### 2.2 Results
+
+#### Iteration 5
+
+- **Test date:** 2026-12-03 (server, pipeline and modules); Android from the CI run of 2026-12-02 (below)
+- **Commands:** as in 2.1. For the pipeline, `ml/beat_align` (from `main`), `ml/guitar_tab` (from `ml/guitar-tab`) and `beat_fix` (`experiments/beat-fix` from `main`) were copied next to `ml/pipeline`, the layout on the SGS volume, so that no test is skipped.
+- **Environment:** server, pipeline and module tests in a Linux container (Python 3.13.18, pytest with pytest-cov; `tuttut` installed with `--no-deps`); Android tests on GitHub Actions
+
+| Component | Branch | Commit |
+|---|---|---|
+| Server | `app/my-band` (after PR #78) | `508a4a0` |
+| Android app | `app/my-band` (after PR #78) | latest CI run on the branch, 2026-12-02 23:06 KST: merged unit + emulator JaCoCo report and emulator test results (artifact `android-e2e-reports`) |
+| AI pipeline | `ml/unified-pipeline` (after PR #74) | `eeea21e` |
+| `ml/beat_align`, `beat_fix` | `main` (after PR #58) | `12795ef` |
+| `ml/guitar_tab` | `ml/guitar-tab` (after PR #64) | `b959814` |
+
+**Coverage by component** (line coverage; for Python, statements)
+
+| Component | Target | Iteration 4 | Iteration 5 | Command / Report |
+|---|---|---|---|---|
+| Android data and logic | 80% | 83.7% | **82.0%** (1861/2269) ✅ | merged JaCoCo report of the CI run above |
+| Android UI | 40% | 42.6% | **39.0%** (1479/3796) ❌ | same report |
+| Server API (`rocky_server`) | 80% | 88% | **89%** (2099/2348) ✅ | `pytest -q --cov=rocky_server` |
+| AI pipeline (`ml/pipeline`) | 70% | 89% | **84%** (2611/3111) ✅; 87% (2611/2985) without the two GPU-only feature extractors | `pytest -q --cov=.`, excluding `tests/`, `bench_transcription.py`, `separate_stems.py`, `measure_gates.py` |
+| `ml/beat_align` | 70% | 96% | **96%** (513/536) ✅ | `pytest -q --cov=.` |
+| `ml/guitar_tab` | 70% | 82% | **79%** (552/698) ✅; 85% (552/652) without `verify_gp5.py` | `pytest -q --cov=.` |
+| `beat_fix` (new) | 70% | – | **15%** (220/1495) ❌ | `pytest -q --cov=.` in `experiments/beat-fix` |
+
+Files below the target, or new in Iteration 5:
+
+| Component | File | Covered / total statements | Coverage |
+|---|---|---|---|
+| Android data and logic | `auth/AuthRepository.kt` | 61 / 151 | 40.4% |
+| Android data and logic | `auth/ProfileSync.kt` (new: profile sync) | 6 / 37 | 16.2% |
+| Android data and logic | `progress/ScoreJobs.kt` | 236 / 349 | 67.6% |
+| Android data and logic | `server/ScoreStore.kt` | 65 / 87 | 74.7% |
+| Android data and logic | `server/LibrarySync.kt` (new: Library on the server) | 90 / 93 | 96.8% |
+| Android data and logic | `server/FrontGate.kt` (new: HTTPS entrance retries) | 12 / 12 | 100% |
+| Android UI | `RockyApp.kt` | 265 / 968 | 27.4% |
+| Android UI | `band/BandScreens.kt`, `BandStage.kt`, `PersonalPick.kt` | 0 / 693 | 0% |
+| Android UI | `BugReportDialog.kt` (new: "Report a problem") | 0 / 65 | 0% |
+| Server API | `mailer.py` (new: e-mail codes) | 34 / 62 | 55% |
+| Server API | `runners.py` | 138 / 207 | 67% |
+| Server API | `transpose_scores.py` | 56 / 92 | 61% |
+| Server API | `telemetry.py` (new: app events, request log) | 101 / 105 | 96% |
+| AI pipeline | `stem_audio_features.py` (new: guitar-stem audio scores for one alpha model) | 16 / 71 | 23% |
+| AI pipeline | `decoder_logits_feature.py`, `roformer_shared_feature.py` (new: GPU-only alpha features) | 0 / 126 | 0% |
+| AI pipeline | `transcribe_with_progress.py` | 76 / 113 | 67% |
+| AI pipeline | `piano_score.py` (new: two-hand keyboard score) | 345 / 375 | 92% |
+| AI pipeline | `keyboard_arrangement/` (new: piano and synth arrangement) | 516 / 598 | 86% |
+| `ml/guitar_tab` | `verify_gp5.py` (manual GP5 check script) | 0 / 46 | 0% |
+| `ml/guitar_tab` | `full_score.py` | 57 / 78 | 73% |
+| `beat_fix` | `beat_fix.py` | 139 / 1388 | 10% |
+| `beat_fix` | `run_song.py` | 81 / 107 | 76% |
+
+**Test counts**
+
+| Suite | Iteration 4 | Iteration 5 tests | Passed | Failed | Skipped |
+|---|---|---|---|---|---|
+| Android unit (`testDebugUnitTest`) | 120 | 165 | 165 | 0 | 0 |
+| Android UI and end-to-end (`connectedDebugAndroidTest`, emulator API 33) | 38 | 40 | 40 | 0 | 0 |
+| Server API (`server/tests`) | 134 | 241 | 241 | 0 | 0 |
+| AI pipeline (`ml/pipeline/tests`) | 57 | 116 | 116 | 0 | 0 |
+| `ml/beat_align/tests` | 82 | 82 | 82 | 0 | 0 |
+| `ml/guitar_tab/tests` | 84 | 370 | 370 | 0 | 0 |
+| `experiments/beat-fix/tests` (new) | – | 5 | 5 | 0 | 0 |
+
+**Known failing or skipped tests:** none in the runs above.
+
+**Where the results fall short and what we will do**
+- **`beat_fix` is far below target (15%).** It was written as an experiment and has only smoke tests that run `run_song.align_song` end to end; most rules in `beat_fix.py` (beat repair, bar phase, keyboard note fixes) are not tested one by one. Since PR #63 the pipeline's align stage calls it when it is deployed, so it now needs rule-level unit tests like `ml/beat_align` has.
+- **Pipeline 89% → 84%.** Most of the drop comes from the alpha guitar-count feature code: two GPU-only extractors (0%) and `stem_audio_features.py` (23%). The alpha path is checked by `test_guitar_count_alpha.py` with the extractors replaced, and by the GPU smoke run recorded in `GUITAR_COUNT_MODELS.md`.
+- **`ml/guitar_tab` 82% → 79%** because `verify_gp5.py`, a check script run by hand, is now counted; without it the module is at 85%.
+- **Server:** `mailer.py` (55%) does not test the SMTP connection itself; `runners.py` and `transpose_scores.py` stay below the 80% file level for the reasons given in Iteration 4. The server total (89%) passes.
+- **Android UI is below target (39.0%; 42.6% in Iteration 4).** The counted UI grew from 3,149 to 3,796 lines in Iteration 5 while the UI tests did not: the band and lineup screens (`BandScreens.kt`, `BandStage.kt`, `PersonalPick.kt`) are still at 0%, and the new "Report a problem" dialog (`BugReportDialog.kt`) has no test. The lineup and band UI flow test planned since Iteration 3 is still open; it and a test for the dialog are the next tests to add.
+- **Android data and logic passes (82.0%) but `ProfileSync.kt` (16.2%) and `AuthRepository.kt` (40.4%) are low.** Profile sync is checked only for its JSON (`ProfileSyncJsonTest`), not for the upload and download.
+- **Pipeline and module tests are still not in CI**; they were run by hand as above.
 
 #### Iteration 4
 
@@ -519,7 +614,7 @@ The code is spread over several branches that are not merged into `main` yet (se
 
 ## 3. AI Module Testing
 
-> The evaluation set and thresholds were committed on 2026-11-03 (`f564d99`, branch `ml/eval-set`), before any of the runs below. Four-instrument thresholds T1'–T3' were added the same day before the results were examined (`ee752de`). The full plan, with the reason for each threshold and the exact settings, is in [`eval/README.md`](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/ml/eval-set/eval/README.md). Summary of the outcome: **all thresholds pass. T1–T3 and T1'–T3' passed in Iteration 3; T4–T6 were run on the Iteration 4 pipeline and pass (3.2).** The written interviews are complete (3.2).
+> The evaluation set and thresholds were committed on 2026-11-03 (`f564d99`, branch `ml/eval-set`), before any of the runs below. Four-instrument thresholds T1'–T3' were added the same day before the results were examined (`ee752de`). The full plan, with the reason for each threshold and the exact settings, is in [`eval/README.md`](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/ml/eval-set/eval/README.md). Summary of the outcome: **all thresholds pass. T1–T3 and T1'–T3' passed in Iteration 3; T4–T6 were run on the Iteration 4 pipeline and pass (3.2).** The written interviews are complete (3.2). The Iteration 5 evaluations had no thresholds declared beforehand and are reported as exploratory, each with the decision it led to (3.2, Iteration 5).
 
 ### 3.1 Plan
 
@@ -672,9 +767,84 @@ What we take from it:
 - **The 12 band songs score higher than the rest of RWC on onset F1 (0.512 vs 0.426), but Multi F1 is low on both (0.227 vs 0.186).** Without separation, MuScriptor finds many notes but often assigns them to the wrong instrument, which is what separation addresses (T1–T3).
 - **Beat alignment lowers every score (onset 0.435 → 0.114).** This does not mean the aligned score is worse to play from. Beat alignment rewrites note times onto a grid with one tempo per song (the median beat interval), while the RWC reference is in audio time; any tempo change or drift moves notes outside the 50 ms window. For this reason the thresholds in 3.1.3 are scored before beat alignment, and beat alignment is checked by its own unit tests (2.2) and by the written interviews.
 
+#### Iteration 5
+
+No thresholds were declared before the Iteration 5 evaluations, so they are reported as exploratory, with the decision each one led to. T1–T6 were not re-run.
+
+**MuScriptor batch size and prelude, `rwc_band12`, 2026-11-23**
+
+- **Question:** can MuScriptor transcribe faster by decoding several chunks at once (batch) without losing accuracy? Batching works only with `prelude_forcing` off, so the test also measures the effect of turning prelude off.
+- **Criterion (team):** bass and guitar F1 must not be lower than with the current setting.
+- **Setup:** the 12 songs of `rwc_band12`. Each song was separated once with the app's BS-RoFormer script; the drums, bass, guitar and piano stems were transcribed under each condition with the app's instrument hints, the four MIDI files merged and scored as in 3.1.2 (before beat alignment), plus onset F1 per instrument (50 ms). gpu05 (A100 80 GB, one GPU), 4 CPU / 16Gi, MuScriptor 0.4.0 large, model loaded once. Transcription time is the sum of the four stems run one after another (the app runs two worker processes).
+
+| Condition | `batch_size` | `prelude_forcing` | Multi F1 | Onset F1 | Bass onset | Guitar onset | Keyboard onset (11 songs) | Drums | Transcription time per song |
+|---|---|---|---|---|---|---|---|---|---|
+| Current setting | 1 | on | 0.279 | 0.485 | 0.592 | 0.447 | 0.455 | 0.579 | 312 s |
+| A | 1 | off | 0.291 | 0.504 | 0.650 | 0.442 | 0.471 | 0.579 | 288 s |
+| B | 2 | off | 0.291 | 0.504 | 0.650 | 0.442 | 0.471 | 0.579 | 177 s |
+| C | 4 | off | 0.291 | 0.504 | 0.650 | 0.442 | 0.471 | 0.579 | 108 s |
+
+Means over songs. The keyboard mean leaves out RWC_P095, which has no keyboard in the reference.
+
+- **Batch size does not change the scores** (A, B and C agree to three decimals); only turning prelude off does. With prelude off, batch 4 cuts transcription time by 65%.
+- **The bass gain comes from one song.** On RWC_P065 the current setting produced 3,414 bass notes against 208 in the reference, mostly short repeated notes in the last part of the song where the bass is almost silent (F1 0.102); with C it produced 271 notes (F1 0.818). Without this song the mean bass change is about −0.002 (6 songs up, 5 down, including −0.120 on RWC_P047 and −0.096 on RWC_P095).
+- **Guitar is slightly lower:** −0.006 on average, lower on 8 of 12 songs (median −0.003, largest −0.028). A sign test gives p = 0.39, so 12 songs cannot show a real difference, but the criterion is not met. On RWC_P095, prelude off cut short repeated guitar notes from 1,032 to 284 but also cut correctly transcribed notes from 1,239 to 975 (recall 0.355 → 0.279).
+- **Decision (team meeting, 2026-11-25):** keep the current setting (batch 1, prelude on). Guitar misses the criterion, and the team treats missing notes as worse than wrong notes (users can delete a wrong note more easily than they can add a missing one).
+- **Limits:** RWC had been used once before (3.2, Iteration 3), so these songs are no longer an independent test set; scores are before beat alignment. Results are on the gpu05 volume (`/data/rwc-eval/batch-exp/`).
+
+**Live-audio crowd removal, 84 recordings, 2026-11-19 – 11-22**
+
+Full report: [Live-Audio Preprocessing (Crowd Removal) — AI Module Evaluation](Live-Audio-Preprocessing-Evaluation); evaluation set, scripts and results in `ml/eval/live_crowd_eval/` (PR #45).
+
+- **Question:** does removing crowd noise (Mel-Band RoFormer Crowd) before the pipeline improve transcription of live recordings?
+- **Set:** 20 live recordings, 10 studio versions of the same songs, 8 live versions of songs in the team's song set, 27 studio songs and 19 non-band inputs. No note-level reference exists for live audio, so we used note agreement between conditions, a blind listening test by the four team members, comparison with studio originals where available, and a listening check of removed notes.
+- **Results:** the original audio was better in 5 of 8 judged windows and crowd-removed audio in 2 (both guitar); in one window the crowd-removed input produced 480 bass notes, none of them in the reference. Removing only the notes in crowd-only seconds removed real playing in about half of the checked cases (38 of 76 removed notes), and only about 0.08% of all notes start in crowd-only seconds. The pipeline gave identical output for identical input (5 songs run twice).
+- **Decision:** keep the current pipeline; no live-audio preprocessing.
+
+**Beat and bar correction (`beat_fix`), 2026-11-26 – 11-29**
+
+`beat_fix` corrects the beat and bar grid before notes are aligned to it: it fills half-tempo sections, merges double-tempo sections, repairs bars of 3 or 5 beats in 4/4, re-counts the intro, and places the bar line using crash cymbals and Beat This! downbeats. For keyboard parts it also moves chords and runs to the grid together and makes notes that start together end together. Each beat repair is undone if it makes the Beat This! downbeats fall less consistently on one position in the bar. Code and the full list of rules: `experiments/beat-fix/README.md` (PR #58); the pipeline uses it from PR #63. It was deployed to the gpu22 server on 2026-11-29 (`/data/rocky-unified/ml/beat_fix/`).
+
+- **Measure:** downbeat agreement, the share of Beat This! downbeats that fall on the first beat of a bar in the output. It treats Beat This! downbeats as correct, so it cannot show errors where Beat This! itself is wrong.
+- **Songs:** the team's development songs: 24 songs with keyboard and drums transcribed separately, and 11 other songs. The rules were developed on these same songs; no held-out set was used.
+
+| Set | Before | After | Songs worse |
+|---|---|---|---|
+| 24 songs | 79% | 92% | 0 |
+| 11 songs | 85% | 96% | 0 |
+
+Largest changes: Warriors 23% → 100%, Welcome to the Black Parade 22% → 92%, 그대에게 9% → 86%, 흰수염고래 4% → 95%, Heroine 3% → 67%.
+
+- **Checked by listening:** the intro chords of 21 Guns, which had no beats, are now written as half notes over five intro bars; the intro of Welcome to the Black Parade, written at half tempo before, is now bars 1–20 at ♩=150; double-tempo sections in SPYAIR (bars 71–84), Let Her Go (bars 66–73) and 한 페이지가 될 수 있게 (bar 123) were halved, so the score now plays for as long as the recording (SPYAIR 211 s → 190 s for a 187 s recording; Let Her Go 249 s → 228 s for 229 s).
+- **Not fixed:** rhythm errors in the transcription itself (e.g. Warriors bars 63–68); a half-tempo section that is not at the start of the song (end of Welcome to the Black Parade); meter changes in the middle of a song (one meter per song, except an intro meter).
+- **Tried and not adopted:** nine other methods (reasons listed in the README).
+- **Unit tests:** only smoke tests so far (15% coverage, 2.2).
+
+**Guitar and bass fingering: tuttut 0.0.6 → 0.0.7, 2026-11-12** (measured in Iteration 4, not reported then)
+
+Nine parts (guitar 1, guitar 2 and bass of 한 페이지가 될 수 있게, Sweet Child O' Mine and 우연을 믿어요), with our fingering fixes applied after tuttut:
+
+| | 0.0.6 | 0.0.7 |
+|---|---|---|
+| Processing time (9 parts) | 68 s | 11.5 s |
+| Hand moves of more than 5 frets | 38 | 33 |
+| Open-string share | 12.2% | 12.3% |
+| Chords that cannot be held within 4 frets | 0 | 0 |
+
+The largest difference is guitar 1 of 한 페이지가 될 수 있게 (42 of 132 bars differ): notes at fret 12 or higher fell from 40% to 14%. 0.0.7 was adopted (PR #17) and installed on the team servers on 2026-11-12. Details: `ml/guitar_tab/README.md`.
+
+**Other Iteration 5 changes to the AI modules** (results are in the linked documents)
+
+| Change | Owner | PRs | Where the evaluation is |
+|---|---|---|---|
+| Piano and synth transcribed together and arranged into one keyboard part | Jaewook Park | #65 | `ml/pipeline/keyboard_arrangement/README.md`; experiments on branch `experiment/piano-synth-midi-20261126` |
+| Keyboard part as a two-hand grand staff | Soonhyung Hong | #56, #74 | `ml/pipeline/benchmarks/2026-11-27-piano-two-hand.md` (branch `docs/piano-score-benchmark`, PR #81); alpha findings in 5.2 |
+| Guitar-count models (three models assigned at random during the alpha test; one default model proposed) | Jaewook Park | #30 (#75, #76 open) | `ml/pipeline/GUITAR_COUNT_MODELS.md`; alpha findings in 5.2 |
+| Chord names on guitar and bass TAB | Soonhyung Hong | #46 (#80 open: full-band score) | – |
+
 #### Written interviews (final, Iteration 4)
 
-All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. The early observations recorded on 2026-11-06 are kept below.
+All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. A second round with the same three songs made by the final pipeline is in progress; its results will be added here. The early observations recorded on 2026-11-06 are kept below.
 
 #### Written interviews (in progress, 2026-11-06)
 

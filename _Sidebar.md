@@ -11,4 +11,5 @@
 - [Daily Standup Meeting Log](https://github.com/snuhcs-course/swpp-2026-project-team-03/wiki/Daily-Standup-Meeting-Log)
 - [Requirements & Specifications](Requirements-and-Specifications)
 - [Testing Documentation](Testing-Documentation)
+  - [Live-Audio Preprocessing Evaluation](Live-Audio-Preprocessing-Evaluation)
 - [Beta Testing Plan](Beta-Testing-Plan)
