@@ -1065,7 +1065,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
   5. Priority by how much of the song each instrument plays, plus extra weight for repeated figures and the melody; lower-weight notes are removed first when the part is made playable.
 - Listening together, version 5 sounded closest to the original. Re-merging takes about 10 minutes for 70 songs because the seven-part MIDI already exists.
 - Soobin: four songs can now run at once (base usage CPU 6, memory 10 GB). The two namespaces cannot be combined into eight; sending jobs from gpu05 to gpu22 is possible but too complex. The GPU volume is short of storage.
-- Soonhyung: with MuScriptor batching, accuracy drops a little on some songs and rises on others.
+- Soobin: with MuScriptor batching, accuracy drops a little on some songs and rises on others.
 
 **Discussion**
 - Remaining score problems (not caused by the merge): Beat This! sometimes detects a wrong tempo (about 190 BPM); notes tied across bar lines, rests shown with notes, and clefs that change too often make scores hard to read. Shifts by a beat are too late to fix now.
