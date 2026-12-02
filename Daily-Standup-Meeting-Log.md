@@ -989,3 +989,145 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Document the team's score-quality evaluation.
 - Make the server reachable without a member's laptop.
 - Measure GPU usage and test concurrent requests.
+
+---
+
+## Iteration 5 (2026-11-21 ~ 2026-12-04)
+
+| Date | Time | Type | Main topics |
+|---|---|---|---|
+| 11/23 (Mon) | 13:52–15:18 | In person (recorded) | Synth vs. piano stem results, live input, device compatibility, GPU concurrency, schedule to the alpha test |
+| 11/25 (Wed) | 14:07–15:32 | In person (recorded) | Five keyboard-merge versions, live songs, GPU and storage, account sync, tasks before the One Store upload |
+| 11/30 (Mon) | 13:30–15:30 | In person | Piano score clean-up, poster draft assignments, beta testing plan, UI, weekend agenda |
+
+### 2026-11-23 (Mon)
+
+| Item | Details |
+|---|---|
+| Time | 13:52–15:18 (about 86 min) |
+| Type | In person (recorded) |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Progress**
+- Jaewook listened to the piano and "other" stems of the evaluation songs to study synth parts.
+  - In some songs the piano's high notes went to the "other" stem (e.g. "Rolling in the Deep").
+  - Songs labelled synth-only gave an empty piano stem, as expected (e.g. "그대에게", "The Final Countdown").
+  - In several songs the piano got quieter once other instruments came in, so it was unclear how far to transcribe it.
+  - In a few songs piano and synth were mixed between the two stems, and some songs labelled with synth had almost nothing in either stem.
+- Soonhyung pushed the alphaTab chord work to a branch (no PR yet).
+- Jaewook reduced the GPU pod size (CPU 8 → 4, memory 32 → 16 GB), so two songs now run at the same time. The team's base usage is about CPU 6 of 16 and memory 15 of 64 GB.
+- Chaeyeon: the public server runs without a laptop using her personal key; the TA has not yet answered the request to register a team key. The first One Store submission (an old build with a local server address) was rejected.
+- Cycle 2 UAT is ready. Chaeyeon and Soobin run the team's session in class; the other two test other teams' apps.
+
+**Discussion**
+- Synth and piano
+  - Plan A: transcribe the piano stem and the "other" stem together with MuScriptor (piano and synth-family instruments), then merge them into one keyboard part and remove unplayable notes, as with guitar 2 → 1.
+  - Plan B: give the piano stem only, and use the synth only when the song has no piano.
+  - A separate synth part was rejected: it adds a new instrument to the app.
+  - Following only the main melody (loudest or "lead" line) was suggested, but deciding the main part is as hard as the guitar 1/2 split.
+  - A gate of −40 dB below the peak is used now; normalizing loudness before gating may help because loudness changes a lot within a song.
+- Live input: no crowd-removal model will be added. Check whether crowd noise goes to the "other" stem with the current model.
+- Device compatibility: the team has only two phones. Fold, Flip and tablet screens and Android versions need checking, probably on emulators with recorded sizes.
+- GPU: unclear whether the gpu05 and gpu22 namespaces share one quota. More songs at once may be possible by shrinking pods further.
+- MuScriptor batching: batch size up to 4 is possible, but the "prelude" option only works with batch 1 and accuracy drops a little. Test before choosing.
+- Schedule: TA meeting 11/25, One Store registration by 11/29, alpha test 11/30, Iteration 5 ends 12/4, beta week 12/7–12/11, then the poster. One Store review takes about two days, so the final APK is needed by 11/27.
+- Schedule sheet: the "play only chosen stems" item is removed; "adjust the guitar-count model from alpha results" stays for after the alpha test (the app still picks one of three models at random).
+
+**Decisions**
+- Try Plan A first; if the result is poor, use Plan B.
+- Electric piano counts as piano.
+- No crowd-removal model for live input.
+- Finish the current tasks by 11/25 and build the final APK by 11/27.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Synth/piano merge experiment (Plan A, Plan B as fallback) | 11/25 |
+| Soobin | Run more songs at once on the GPU; check the namespace quota; test MuScriptor batching | 11/25 |
+| Soonhyung | Device compatibility check (Fold, tablets, Android versions) | 11/25 |
+| Jaewook | Post the pod and resource findings in the shared doc | 11/25 |
+| Chaeyeon | UI fixes from the Cycle 2 UAT; ask the TA about the team key; One Store resubmission | 11/27 |
+
+### 2026-11-25 (Wed)
+
+| Item | Details |
+|---|---|
+| Time | 14:07–15:32 (about 85 min) |
+| Type | In person (recorded) |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Progress**
+- Jaewook transcribed the piano and "other" stems together with seven keyboard and synth instruments (e.g. electric piano, organ, synth strings, synth lead, synth pad, brass) and made five versions:
+  1. Every instrument as a separate part (no merge).
+  2. All parts merged into one with the existing rules (playable by two hands, at most five notes per hand).
+  3. Piano first: bars with meaningful piano keep the piano family, and synth is used only where there is no piano.
+  4. Piano first, decided within each bar.
+  5. Priority by how much of the song each instrument plays, plus extra weight for repeated figures and the melody; lower-weight notes are removed first when the part is made playable.
+- Listening together, version 5 sounded closest to the original. Re-merging takes about 10 minutes for 70 songs because the seven-part MIDI already exists.
+- Soobin: four songs can now run at once (base usage CPU 6, memory 10 GB). The two namespaces cannot be combined into eight; sending jobs from gpu05 to gpu22 is possible but too complex. The GPU volume is short of storage.
+- Soonhyung: with MuScriptor batching, accuracy drops a little on some songs and rises on others.
+
+**Discussion**
+- Remaining score problems (not caused by the merge): Beat This! sometimes detects a wrong tempo (about 190 BPM); notes tied across bar lines, rests shown with notes, and clefs that change too often make scores hard to read. Shifts by a beat are too late to fix now.
+- Live songs: try a few official live recordings with the current pipeline. Scope is official recordings, not fan videos.
+- Storage: scores and MIDI are small; MP3s fill the volume. Options were caching MP3s or letting users play them only for a limited time.
+- Account sync: the library is saved on the phone, so logging in on another phone shows an empty library. The data is already on the server; the app needs to sync it. Logging in on two phones at once must also be handled.
+- Due 11/29: Beta Testing Plan (after the TA's feedback today), and the One Store registration screenshot with a sources/copyright PDF.
+
+**Decisions**
+- Keyboard: use version 5.
+- No MuScriptor batching; accuracy comes first.
+- Keep MP3s for 24 hours after a song is finished, then delete them; keep scores and MIDI.
+- Store the library on the server so the same account sees it on any phone. One account uses one phone: logging in on a second phone shows "다른 핸드폰에서 로그인중입니다. 돌리고 있는 곡이 있으면 취소됩니다" and the first phone is logged out.
+- Try cleaning up score readability (ties, rests, clef changes); keep it only if it works.
+- Finish APK work by 11/27 so the One Store upload can be made on 11/28 (final APK due 11/29).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Chaeyeon | MP3 24-hour storage (app and server) | 11/27 |
+| Soonhyung | Account sync and one-phone login (with Chaeyeon for phone tests) | 11/27 |
+| Jaewook | Apply keyboard version 5; run live songs; decide on score clean-up | 11/27 |
+| Soobin | Beta Testing Plan from the TA's feedback; sources/copyright PDF | 11/29 |
+| Chaeyeon | One Store upload and registration screenshot | 11/28 |
+| All | Add own work to the TA meeting slides | 11/25 |
+
+### 2026-11-30 (Mon)
+
+| Item | Details |
+|---|---|
+| Time | 13:30–15:30 (120 min) |
+| Type | In person (not recorded) |
+| Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Progress**
+- Checked whether the piano score improvement worked: strange rests and unplayable passages.
+- Reviewed the beta testing document.
+
+**Discussion**
+- Whether to apply the piano clean-up to other instruments.
+- Whether to change the UI further.
+- Poster draft sections and owners.
+
+**Decisions**
+- Apply the piano score improvement to guitar and bass as well.
+- Keep the current UI.
+- Poster drafts:
+  - 1. Title & Concept: Soonhyung
+  - 2. Motivation & Competitive Landscape: Soonhyung
+  - 3. Key Features (main user scenarios and core features): Soonhyung
+  - 5. Technical Depth: each member writes their part; Jaewook compiles
+  - 6. Testing & Evaluation Results: Chaeyeon, Soobin
+- Weekend meeting agenda:
+  1. Alpha test review
+  2. Beta test preparation, including the duty roster
+  3. Share poster drafts
+  4. Check the piano score improvement and that the rest problem is fixed for the other instruments
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| – | Apply the piano score clean-up to guitar and bass | Weekend meeting |
+| Soonhyung | Poster drafts 1–3 | Weekend meeting |
+| All, Jaewook | Poster draft 5 (Jaewook compiles) | Weekend meeting |
+| Chaeyeon, Soobin | Poster draft 6 | Weekend meeting |
