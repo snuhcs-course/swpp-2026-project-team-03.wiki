@@ -3,10 +3,10 @@
 - [1. Test Responsibility & Schedule](#1-test-responsibility--schedule)
 - [2. Unit & Integration Testing](#2-unit--integration-testing) — [2.1 Plan](#21-plan) · [2.2 Results](#22-results)
 - [3. AI Module Testing](#3-ai-module-testing) — [3.1 Plan](#31-plan) · [3.2 Results](#32-results)
-- [4. Acceptance Testing](#4-acceptance-testing) — [4.0 Heuristic evaluation](#40-heuristic-evaluation-iteration-3) · [4.0.1 Usability improvements](#401-usability-improvements-iteration-4) · [4.1 Plan](#41-plan-iteration-3-final) · [4.2 Results](#42-results-iteration-4-uat)
-- [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan-draft) · [5.2 Results](#52-results)
+- [4. Acceptance Testing](#4-acceptance-testing) — [4.0 Heuristic evaluation](#40-heuristic-evaluation-iteration-3) · [4.0.1 Usability improvements](#401-usability-improvements-iteration-4) · [4.1 Plan](#41-plan-iteration-3-final) · [4.2 Results](#42-results-iteration-4-uat) · [4.3 UAT cycle 2](#43-results-iteration-5-uat-cycle-2)
+- [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan-draft) · [5.2 Results](#52-results) — [Alpha](#alpha-testing-2026-11-30) · [Beta](#beta-testing-2026-12-07--12-11)
 
-> Team 3 (ROCKY) · Last updated: 2026-11-20 (Iteration 4)
+> Team 3 (ROCKY) · Last updated: 2026-12-03 (Iteration 5)
 
 ## 0. Overview
 
@@ -15,6 +15,8 @@ ROCKY turns a band song (audio file) into sheet music for every instrument in th
 In Iteration 3 the Android app is connected to the AI pipeline. The app uploads a song to a FastAPI server; the server queues it, and a laptop agent starts the pipeline as a Pod on the course GPU cluster (SGS). Progress and results (PDF, MIDI, MP3) come back to the app. Iteration 3 adds tests for the server, the pipeline and its modules, and declares and runs the AI module evaluation.
 
 In Iteration 4 accounts, Library and bands moved to the server database, the original-lineup input was removed (ROCKY decides from the recording), and a personal practice mode was added. The team ran the in-class UAT on 2026-11-16, decided on changes on 2026-11-18, and implemented them in PR #27 (merged into `app/my-band` on 2026-11-20) and PR #29 (pipeline, under review). This iteration adds the Iteration 4 test results (2.2), the usability changes made for the Iteration 3 heuristic evaluation (4.0.1), and the UAT scenarios, results and follow-up actions (4.1, 4.2).
+
+In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made.
 
 **System components**
 
@@ -33,8 +35,8 @@ In Iteration 4 accounts, Library and bands moved to the server database, the ori
 | 1. Test Responsibility & Schedule | Iteration 2 | Updated for Iteration 4 |
 | 2. Unit & Integration Testing | Iteration 2 | Iteration 4 results for all components (2.2) |
 | 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete |
-| 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT results of 2026-11-16 and follow-up actions (4.2) |
-| 5. Alpha & Beta Testing | Iteration 5 | Draft plan |
+| 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT cycle 1 results and follow-up actions (4.2); UAT cycle 2 results and changes (4.3, Iteration 5) |
+| 5. Alpha & Beta Testing | Iteration 5 | Plan on the [Beta Testing Plan](Beta-Testing-Plan) page; alpha results and changes (5.2); beta results after 2026-12-11 |
 
 ---
 
@@ -722,10 +724,10 @@ The table follows up every issue from the heuristic evaluation in 4.0, in order 
 | Issue (heuristic, severity) | Change made | Result | Status |
 |---|---|---|---|
 | Any audio file can be processed; an unsuitable file is found only after minutes (error prevention, **3**) | (1) The file picker shows only MP3, WAV, FLAC and OGG files, and the upload screen names these formats (PR #36). (2) The pipeline rejects recordings that are too short, nearly silent, or have almost no band-instrument sound right after separation (`rule_gates.py`), so the job ends in about 20 seconds with a plain reason (server `REJECTION_MESSAGES`). (3) After the UAT: the app opens the file as soon as it is picked (`AudioCheck.kt`); a corrupted or non-audio file, or one of 30 seconds or less, gets a dialog and nothing is uploaded. (4) The upload screen says songs not played by band instruments may give poor results. | UAT S1-4 (corrupted file) accepted by both testers (satisfaction 4 and 4) and S3-3 (10-second clip) accepted (5 and 5). Both testers asked for a clearer reason for the corrupted file, which led to change (3). Tests: `test_rule_gates.py`, `test_failure_messages.py` (12), `FailureTest` (11), `AudioCheckTest` (5), `AudioFormatsTest` (3). | Resolved. A song played by band instruments but not a band song (e.g., a piano solo) is still processed by design (Req&Spec NFR-01). |
-| No indication of which bar is playing (visibility of system status, 2) | Score following: the bar being played is highlighted and pages turn with the audio (`MeasureClock`, `MeasureLayout`; `MeasureTest`, 11 tests, 99.6% coverage). Page indicator "2 / 3". | Not raised by the UAT testers. In the team meeting of 2026-11-18 two problems were found: in the full-score view the highlighted bar is one bar off the audio, and personal mode moves line by line instead of bar by bar. | Partly resolved. Fixes in progress on `fix/score-follow`, `ml/measure-positions`, `ml/align-beat-times` (Soonhyung Hong, Jaewook Park). |
+| No indication of which bar is playing (visibility of system status, 2) | Score following: the bar being played is highlighted and pages turn with the audio (`MeasureClock`, `MeasureLayout`; `MeasureTest`, 11 tests, 99.6% coverage). Page indicator "2 / 3". | Not raised by the UAT testers. In the team meeting of 2026-11-18 two problems were found: in the full-score view the highlighted bar is one bar off the audio, and personal mode moves line by line instead of bar by bar. | Resolved in Iteration 5: the bar offset and personal-mode following were fixed (PRs #33–#35, merged 2026-11-20), and a tapped bar starts playback from that bar (PR #77). |
 | Crowded result screen, small score area (aesthetic and minimalist design, 2) | New layout: instrument choices at the top in fixed positions (full band / piano, drums / bass, guitar; instruments not in the song are grey), the score in the middle, swiped page by page, and the playback bar at the bottom, also in full screen. The save button and export were removed; band sharing, key change, follow mode and full screen are in the ⋮ menu. Instrument cells were made thinner (about 26 dp high) to give the score more room. | In the UAT one tester rated finding the AI-generated piano 3/5 because the piano chip needed scrolling; the fixed grid shows every instrument without scrolling. | Resolved. |
 | Misleading error, developer exception text (help users recover from errors, 2) | Failure messages rewritten in plain language with the cause and the next step. After the UAT, "Retry" is offered only for connection problems; other server failures show a pop-up with the reason and "Make a new one", and the song leaves the list. | UAT S3-2 (retry) and S3-3 (rejected input) accepted by both testers, 5/5 each. Tests: `FailureTest`, `test_failure_messages.py`. | Resolved. |
-| "기타" also reads as "other"; no chord symbols; unnatural phrasing (match with the real world, 1) | Phrasing reviewed (e.g., "당신의 밴드" removed); Korean/English language setting added (`I18n.kt`); each instrument chip has an icon. | No language problems were reported in the UAT; the TA asked for Korean button names, which the Korean setting now uses. | Partly resolved. Chord symbols are planned (PL-08) but need chord recognition that the pipeline does not have yet. |
+| "기타" also reads as "other"; no chord symbols; unnatural phrasing (match with the real world, 1) | Phrasing reviewed (e.g., "당신의 밴드" removed); Korean/English language setting added (`I18n.kt`); each instrument chip has an icon. | No language problems were reported in the UAT; the TA asked for Korean button names, which the Korean setting now uses. | Partly resolved. Since Iteration 5, guitar and bass TAB show a chord name per bar (PR #46); the keyboard score has no chord names yet. |
 | Users must remember the original lineup (recognition rather than recall, 1) | The original-lineup screen was removed (2026-11-13). ROCKY decides from the recording which parts are transcribed and which are generated. | UAT S1-1: the app does not ask for the original lineup; accepted by both testers, 5/5. | Resolved. |
 | A deleted score cannot be restored; Back returns to the New tab (user control and freedom, 1) | Not changed. Deleting still asks for confirmation first. | — | Open, low priority: the UAT findings (4.2) were handled first. |
 | No playback speed, section repeat or zoom (flexibility and efficiency, 1) | Pinch zoom (up to 4×), full-screen score and key change were added. | — | Partly resolved. Playback speed and A–B repeat are not planned for this release. |
@@ -920,11 +922,67 @@ The changes in PR #27 were checked by the CI suites (2.2: 104 unit, 24 emulator 
 | F8 | Keep in-progress songs after signing out (needs a server-side job list per user); only the warning exists now | Chaeyeon Kim | Not scheduled |
 | F9 | Decide whether to offer a pre-generated example result | Team | Iteration 5 |
 
+### 4.3 Results (Iteration 5, UAT cycle 2)
+
+#### Sessions and testers
+
+| Session | Date | Tester | Device |
+|---|---|---|---|
+| In-class UAT, cycle 2 | 2026-11-23 | Tester 1 (Team 14, not a team member) | Galaxy S23 |
+| In-class UAT, cycle 2 | 2026-11-23 | Course TA | Galaxy S22 |
+
+Each tester ran every step alone on one phone; the two testers did the band steps together. Songs are named A–D and files X1–X3 in the sheet; they were copied to both phones before the session (file picker → Audio → 알 수 없음 → ROCKY_UAT2).
+
+#### Changes to the sheet since cycle 1
+
+Cycle 1 findings F5 and the TA's review (4.2) were applied:
+- Each step names its song and the band lineup, and test data is separated from user actions.
+- Steps removed: regeneration by guitar count (the feature was removed), a forced server failure, and a full eight-member band.
+- Steps added: playback with the bar highlight and part switching (AT5, missing in cycle 1), file checks right after picking (X1 corrupted, X2 20 seconds, X3 PDF), a solo-practice song, an original piano part that must not be marked AI-generated, a generated second guitar, the warning when signing out during processing, and another user's results not being visible.
+- 22 steps in five requirements (cycle 1: 18).
+
+#### Results
+
+| Measure | Tester 1 | TA | Both |
+|---|---|---|---|
+| Steps accepted | 22 / 22 | 20 / 22 | **42 / 44** |
+| Steps not tested | 0 | 2 (solo practice song D, sharing a personal result) | 2 |
+| Steps failed | 0 | 0 | **0** |
+| Mean satisfaction (1–5) | 5.0 (22) | 5.0 (20) | **5.0 (42 ratings)** |
+| Ratings of 3 or lower | 0 | 0 | **0** |
+
+**Cycle 1 compared with cycle 2** (cycle 1 counts the TA's review session as well as the two in-class testers)
+
+| Measure | Cycle 1 (2026-11-16, 11-18) | Cycle 2 (2026-11-23) |
+|---|---|---|
+| Testers | 3 | 2 |
+| Steps accepted | 43 / 54 | 42 / 44 |
+| Steps failed | 0 | 0 |
+| Mean satisfaction | 4.67 (40 ratings) | 5.0 (42 ratings) |
+| Ratings of 3 or lower | 5 (lowest 2) | 0 |
+
+The steps that check the cycle 1 changes were all accepted and rated 5 by both testers: automatic saving to the Library (S1-1), the warning before signing out during processing (S4-1), Library selection and sharing (S5-1), the ✨ mark on the first result screen (S2-1), and the file checks right after picking (S1-4 to S1-6).
+
+#### Findings and changes made
+
+| Finding | Source | Change | Status |
+|---|---|---|---|
+| A Library song's ⋮ menu should offer Rename / Delete / Share | Tester 1, S5-5 | ⋮ on each Library song: Rename, Delete (with confirmation), Share with band (greyed out for personal-practice results) | Implemented (PR #47) |
+| With airplane mode on, the job kept going and the progress kept rising; "Retry" was not needed | Tester 1 and TA, S3-3 (severity 4, minor) | When the phone loses its connection, the job is cancelled at once with "Make it again from Home"; the app asks the server to drop the job when the connection returns, and the server cancels any job that nobody has asked about for 180 s (`ROCKY_ABANDON_SEC`, separate watcher thread) so the GPU queue is freed. AT4 wording updated accordingly | Implemented (PR #47) |
+| The progress only rose when the user came back to the In progress tab | Team, after the session | Progress is advanced by the job list every 0.1 s, so it keeps rising on any tab | Implemented (PR #47) |
+| Long scores are slow to page through | Team, after the session | Tap the page number to jump to a page; press and slide to flip pages quickly | Implemented (PR #47) |
+| Whether a personal-practice result was generated was not shown | Team, after the session | "✨ AI-generated because the song has no such instrument" on the result screen and in the Library | Implemented (PR #47) |
+| The result guide reopened every time a song was opened; a saved `http://` server address could not connect after the HTTPS change | Team, phone check after PR #47 | The guide opens once after install (with "Don't show again"); a saved public address is upgraded to `https://` | Implemented (PR #51) |
+
+PR #47 was checked by CI (build, server and `android-e2e` jobs; 163 server tests, including 6 for abandoned jobs) and on the team's S22.
+
 ## 5. Alpha & Beta Testing
 
 > Draft. To be finalized in Iteration 5.
 
 ### 5.1 Plan (draft)
+
+> The final plan for the beta week is on the [Beta Testing Plan](Beta-Testing-Plan) page. The draft below is kept for reference.
 
 **Alpha**
 - **Participants and setting:** 3–5 testers from other teams or the TAs, in person, with a team member observing.
@@ -941,4 +999,44 @@ The changes in PR #27 were checked by the CI suites (2.2: 104 unit, 24 emulator 
 
 ### 5.2 Results
 
-To be completed in Iteration 5.
+#### Alpha testing (2026-11-30)
+
+**Setting.** In-class alpha test with the build registered on One Store. Four students from other teams, assigned by the course, tested the app. Each tester filled in the team's alpha sheet: five scenarios (S1–S5, based on AT1–AT7), the System Usability Scale (SUS), five additional questions and free comments. The team's server on gpu22 processed up to four songs at a time.
+
+| Scenario | Tester 1 | Tester 2 | Tester 3 | Tester 4 |
+|---|---|---|---|---|
+| S1 Generate scores for my band | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
+| S2 Generate a missing instrument part | Success, unaided | Not tested (no test song without keyboard) | Success, unaided | Success, unaided |
+| S3 Track generation while using the app | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
+| S4 Keep and reopen my scores | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
+| S5 Share scores with my band | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
+
+**19 of 20 scenarios were completed without help; none failed.** All four testers rated their match with the target user 4 of 5, and none had used a similar app before.
+
+| Measure | Result |
+|---|---|
+| SUS score | 77.5, 87.5, 80.0, 90.0 → **mean 83.8** (above the commonly used average of 68) |
+| SUS items all four agreed on | "Most people would learn to use this app very quickly" (all 5); functions well integrated (4–5); not unnecessarily complex (1–2) |
+| Q1 Time from Start to scores | about 5 to 10 minutes; two testers found it slow, two found it acceptable because the progress and time left were shown |
+| Q2 Accuracy and playability of their own instrument's score (1–5) | 4, "mostly well transcribed", 4, 5 |
+| Q3 Fit of the AI-generated part (1–5) | 5, not tested, 3, "fits fairly well but a bit simple" |
+| Q4 Guitar count matched the recording | yes for all three who checked |
+| Q5 Would use ROCKY instead of the current method | Yes or yes for songs without published scores (all four); one would still buy a published score when one exists |
+
+What testers liked (translated): a clean UI and clear UX writing ("neat, like Toss"); progress with percentage and time left ("less frustrating because it is transparent"); the playing position following on the score; free scores, including for live versions that rarely have published arrangements.
+
+**Findings and changes made**
+
+| Finding | Source | Change |
+|---|---|---|
+| Some piano passages are hard to play with two hands (wide spreads, many notes at once); extracting the chords first could correct wrong notes | Tester 2 (S1, Q2), tester 1 (Q2) | Keyboard notes are corrected against the song's chords (Jaewook Park). The keyboard score is written as one two-hand grand staff, at most 4 notes in the right hand and 3 in the left: on a sample song, clef changes 71 → 0 and bars with several voices 97 → 0 (PRs #56, #74). The same clean-up of rests and playability is applied to guitar and bass |
+| Tap a place on the score to move playback there | Tester 3 (S2) | Tapping a bar starts playback from that bar, keeping the play or pause state (PR #77) |
+| Guitar-count model | Alpha job records (`experiment_jobs`) | During the alpha period each song used one of three guitar-count models; one model is now the default for new jobs (PRs #75, #76) |
+| Processing feels slow | Testers 2 and 3 (Q1) | Up to four songs run at once on gpu22 (PR #50). Stage times and song length are recorded for every beta job (PRs #68, #69) to report waiting and processing time separately |
+| Scores are usually read on a tablet or paper; PDF export would help | Tester 4 | Not changed for the beta. The two-page view on wide screens (PR #52) covers Fold phones and tablets; export was removed on 2026-11-13 and stays out of scope |
+| "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Open: wording to be reviewed with the beta feedback |
+| One network error at the start of S3 although data was on | Tester 3 | Connection loss now cancels the job at once with a clear message (4.3); the event is recorded in the beta telemetry to check how often it happens |
+
+#### Beta testing (2026-12-07 – 12-11)
+
+Results are added after the beta week (data extraction on 2026-12-12). Measures and success criteria are defined on the [Beta Testing Plan](Beta-Testing-Plan) page: task completion, star ratings and comments, "Report a problem" submissions, crashes and ANRs, and response time.
