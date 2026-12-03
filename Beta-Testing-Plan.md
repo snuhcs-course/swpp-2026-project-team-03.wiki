@@ -230,7 +230,7 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 | I1 | Store the account number and the mode with each job record, so that failed and rejected jobs can also be tied to an account (completed jobs already are, through `works`) | 11/30 | Chaeyeon Kim (server) |
 | I2 | Store the input audio duration with each job record | 11/30 | Jaewook Park (pipeline) |
 | I3 | Copy of the server log and of Pod status changes in the gpu22 namespace to the volume every minute (the workspace's service account cannot read Kubernetes events); query-string values masked; kept 14 days (3.6) | 11/30 | Soobin Jo (SGS operations) |
-| I4 | Health check every 5 minutes, results to a log file, alert to the team (4.1) | 12/6 | Soobin Jo |
+| I4 | Health check every 5 minutes, results to a log file, alert to the team (4.1); running on gpu05 since 2026-12-03 | 12/6 | Soobin Jo |
 | I5 | `POST /events` and the `app_events` table; event calls in the app (3.2) | 12/6 | Chaeyeon Kim (server), Soonhyung Hong (app) |
 | I6 | Start and end time of each pipeline stage per job, saved with the job record | 11/30 | Jaewook Park |
 | I7 | Firebase Crashlytics in the app, with the screen name as a custom key | 12/6 | Soonhyung Hong |
@@ -266,7 +266,8 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 ### 4.1 Monitoring and roles
 
 - **Who responds.** Server problems are handled by whoever is on duty that day, in the same daily rotation as bug triage (6.2); any member who sees the alert first may start the recovery steps and tells the team. The steps in 4.2 are written so that any member can follow them.
-- The health check (I4) calls `GET /health` through the public entrance every 5 minutes and alerts the team after two failures in a row.
+- The health check (I4) runs on gpu05 (Pod `rocky-healthcheck`), not on gpu22, so that it still reports when gpu22 is down as a whole. It calls `GET /health` through the public entrance every 5 minutes, writes one line per check to `/data/logs/healthcheck/` on gpu05, and posts to the alert channel of the team's own Slack workspace (the course workspace had reached its app limit): after two failures in a row, every 60 minutes while the server stays down, and once when it answers again, with the downtime.
+- Each down alert names the member on duty and the backup for that day, read from `duty.json` in the same ConfigMap as the script (Slack member IDs, so they are mentioned). A day without an entry asks whoever sees the alert first. The roster below is copied into `duty.json` once it is fixed; the file is read at each alert, so a change needs no restart.
 - The member on duty also checks failed jobs (M3) and abandoned jobs (M14) once a day.
 - **Duty roster.** One member per day, fixed before the release check on 12/6:
 
@@ -448,3 +449,4 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 2026-11-29 | 1, 2.3, 3.2, 3.4, 3.6, 4.1–4.3, 6.1, 6.2, 7 | Small-sample rule for rate criteria; "do not promote" removed; consent text done (PR #61, terms v3); duty roster by date and access check; `rocky-tunnel` manifest in the repository (PR #60); gpu05 decided after the alpha test; no downtime message; bug report inside the app and saved on the server (I10) instead of a Google Form; One Store review before each app update | Team review (11/28–11/29) |
 | 2026-11-29 | 6.1, 6.2, 3.4 | Feedback channels fixed: score quality in the star rating and comment, problems while using the app in Report a problem (score ⋮ menu or My info); I10 owner | Team decision (11/29) |
 | 2026-11-29 | 3.4, 3.6 | I3: query values masked, records compressed after a day and deleted after 14 days; I9: exported fields (PR #71) | Team decision (11/29) |
+| 2026-12-03 | 3.4, 4.1 | I4 running on gpu05; alerts in the team's own Slack workspace, naming the member on duty from the roster | Course Slack workspace at its app limit |
