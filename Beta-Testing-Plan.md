@@ -416,7 +416,7 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 - [ ] A test crash sent from a team phone appears in Crashlytics with the screen name (I7).
 - [ ] The funnel and feature events of the team's test run appear in `app_events` (I5).
 - [ ] `request_log` has rows for the requests of the test run (I8).
-- [ ] The health check has been running and alerts the team when the server is stopped on purpose (I4).
+- [x] The health check has been running and alerts the team when the server is stopped on purpose (I4). Checked 2026-12-03: `rocky-tunnel` deleted on gpu22 at 14:45, down alert in Slack after two failed checks, recovery alert after the Pod was recreated from `server/k8s/ws2/tunnel-pod.yaml` (4.2 step 3).
 
 **Pre-release checklist** (all must hold before the beta week)
 - [ ] The release build connects to the public HTTPS entrance on a phone without any cable or laptop connection.
@@ -450,3 +450,4 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 2026-11-29 | 6.1, 6.2, 3.4 | Feedback channels fixed: score quality in the star rating and comment, problems while using the app in Report a problem (score ⋮ menu or My info); I10 owner | Team decision (11/29) |
 | 2026-11-29 | 3.4, 3.6 | I3: query values masked, records compressed after a day and deleted after 14 days; I9: exported fields (PR #71) | Team decision (11/29) |
 | 2026-12-03 | 3.4, 4.1 | I4 running on gpu05; alerts in the team's own Slack workspace, naming the member on duty from the roster | Course Slack workspace at its app limit |
+| 2026-12-03 | 7 | I4 release check item done: tunnel stopped on purpose, down and recovery alerts received | Test on 12/3 |
