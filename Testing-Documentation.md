@@ -889,11 +889,12 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
 **Chord names on the scores, 2026-11-23 – 12-03** (Soonhyung Hong; PR #46; PR #80 open)
 
 - **What:** one chord per bar or half bar is estimated from the final score MIDI by matching pitch-class templates (major, minor, power chord, 7, maj7, m7). A window whose notes do not clearly fit one chord stays blank, since a wrong chord is worse for a band than none. PR #46 writes the names above the guitar and bass TAB; PR #80 also writes them above the two-hand piano score and once above the full-band score, and keeps them on TAB parts that end before the score.
-- **Checks** (from the PR #80 description):
+- **Checks** (2026-12-02, gpu22 experiment Pod, on the 16 latest app results with 47 guitar and bass TAB parts; section 5 of `ml/pipeline/benchmarks/2026-11-27-piano-two-hand.md`, PR #81):
   - TAB parts with chord names: 25 of 47 before PR #80, 47 of 47 after; parts that already had chords were unchanged.
-  - Piano score: in the 16 latest app runs, 1,732 of 1,803 estimated chords (96%) could be placed on a note or rest.
+  - Piano score: 1,732 of 1,803 estimated chords (96%) were written; the other 4% fall where notes are still sounding in both hands, so there is no note or rest to attach them to.
   - Bar alignment: on bass TAB the chord root was among the bar's bass notes for 85% of chords on newly drawn parts and 83% on parts that had chords before; shifting the chords by one bar lowers this to 26%.
-- **Limits:** these checks show that chords land on the right bars, not that the chord names are correct; no song was checked against reference chords. The full-band PDF had not yet been checked on a real MuseScore render when PR #80 was reviewed.
+  - One `piano.pdf` (N.Flying, "Flashback") was drawn with MuseScore 3.2.3 and checked page by page: the chord names sit above the right-hand staff on their beats.
+- **Limits:** these checks show that chords land on the right bars and beats, not that the chord names are correct; no song was checked against reference chords, for PR #46 or PR #80. The full-band score with chord names has not yet been drawn with MuseScore; it is checked by unit tests only.
 
 #### Written interviews, round 2 (final pipeline, in progress, Iteration 5)
 
