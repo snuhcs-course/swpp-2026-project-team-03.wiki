@@ -895,11 +895,22 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
   - Bar alignment: on bass TAB the chord root was among the bar's bass notes for 85% of chords on newly drawn parts and 83% on parts that had chords before; shifting the chords by one bar lowers this to 26%.
 - **Limits:** these checks show that chords land on the right bars, not that the chord names are correct; no song was checked against reference chords. The full-band PDF had not yet been checked on a real MuseScore render when PR #80 was reviewed.
 
-#### Written interviews (final, Iteration 4)
+#### Written interviews, round 2 (final pipeline, in progress, Iteration 5)
 
-All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. A second round with the same three songs made by the final pipeline is in progress; its results will be added here. The early observations recorded on 2026-11-06 are kept below.
+The first round (below) was answered on scores from an earlier pipeline (Demucs separation, before the rule gates, the two-hand keyboard score and the TAB changes). To see whether the changes made since then help, five parts of two songs were made with the final pipeline and sent again:
 
-#### Written interviews (in progress, 2026-11-06)
+| Song | Parts sent | Players |
+|---|---|---|
+| 한 페이지가 될 수 있게 (DAY6) | keyboard | 2 |
+| Sweet Child O' Mine (Guns N' Roses) | guitar, bass, drums | 1 each |
+
+Each player receives the full-band score and audio and the score and audio of their own part. Results will be added here and compared with the first round's answers for the same parts.
+
+#### Written interviews, round 1 (final, Iteration 4)
+
+All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. A second round on the final pipeline is in progress (above). The early observations recorded on 2026-11-06 are kept below.
+
+#### Written interviews, round 1 (early observations, 2026-11-06)
 
 Answers received so far: 5. One (DAY6, guitar) was excluded under the validity rule because the participant did not play the score, and the part was re-sent to another guitarist. The 4 valid answers come from 3 musicians and cover 3 of the 12 parts. One keyboard player answered for two parts (DAY6 keyboard, which another keyboard player had also answered, and the generated keyboard of "Sweet Child O' Mine"). No valid guitar or bass answer has arrived yet. With 4 answers these are early observations, not results; the full analysis follows when the answers are in (due 2026-11-08).
 
