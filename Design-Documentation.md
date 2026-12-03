@@ -1,4 +1,4 @@
-# Design Documentation - ROCKY
+# Design Documentation — ROCKY
 
 ## Document Revision History
 
@@ -10,197 +10,217 @@
 | 0.4 | 2026-10-23 | Corrected Beat This alignment's meter behavior: infer one N/4 meter from downbeats rather than force 4/4. |
 | 0.5 | 2026-11-06 | Updated the current app/server/GPU design; added system and music-pipeline figures, dependencies, data contracts, local schemas, and branch integration plan. |
 | 0.6 | 2026-11-09 | Updated GP5-to-PDF design and figures from external Tabtify to local alphaTab; distinguished the SGS deployment from open PR #14, and recorded PR #7's merge into main after clarifying its single-tempo output. |
-| **0.7** | **2026-11-20** | **Updated Iteration 4 app, server, and pipeline design: automatic source-instrument decisions, personal practice, server accounts and ratings, cancellation and key changes, input gates, alpha guitar-count candidates, direct in-cluster Pod orchestration, PDF measure metadata, and score-follow rendering. Distinguished merged source, open PRs, and SGS deployment.** |
+| 0.7 | 2026-11-20 | Updated Iteration 4 app, server, and pipeline design: automatic source-instrument decisions, personal practice, server accounts and ratings, cancellation and key changes, input gates, alpha guitar-count candidates, direct in-cluster Pod orchestration, PDF measure metadata, and score-follow rendering. Distinguished merged source, open PRs, and SGS deployment. |
+| **0.8** | **2026-12-03** | **Iteration 5 public tunnel, synchronized accounts and library, four-job queue, revised guitar-count default, piano/synth arrangement with audio chord prior, beat correction, TAB and notation improvements, telemetry and operations. Added implementation-level design patterns and updated source-versus-deployment status.** |
+
+This is an implementation map for the development team, based on the component branches and merged PRs available on 2026-12-03. `main`, the component branches, and the copies running on SGS are different artifacts. A merged PR does not itself deploy a Pod or replace code on a PVC. Requirements and measured evaluation results belong in [Requirements and Specifications](Requirements-and-Specifications) and [Testing Documentation](Testing-Documentation), respectively.
 
 ## 1. System Design
 
-This is the development team's implementation map for Iteration 4. It describes the live source on the component branches as of **2026-11-20** and labels features that remain in open pull requests. A Git merge does not update an already running SGS Pod or a code copy on a PVC. Requirements and acceptance results belong in the separate [Requirements and Specifications](https://github.com/snuhcs-course/swpp-2026-project-team-03/wiki/Requirements-and-Specifications) and [Testing Documentation](https://github.com/snuhcs-course/swpp-2026-project-team-03/wiki/Testing-Documentation) pages.
+### 1.1 Scope and component boundaries
 
-### 1.1 Product and runtime scope
-
-The Android app accepts a band recording and a **requested** lineup. The user no longer enters the song's original lineup. In band mode, the requested lineup can contain keyboard, bass, drums, and one or two guitars. In personal mode, the user selects one instrument kind. The service decides which original instruments are present, transcribes those it can hear, and uses MIDI-GPT only for requested missing parts. The score is accompanied by synthesized playback audio. The bundled demo flow was removed from the current app branch.
-
-The app, API, and pipeline are maintained on different Git branches. The diagram shows their **intended integration boundary**; it is not a claim that all of these commits are on `main` or installed in the active SGS service.
-
-### 1.2 High-level architecture and interfaces
+The Android application uploads a recording and a requested band lineup or a single practice instrument. It does not require the user to identify every instrument in the source. The API persists a job, schedules GPU transcription and CPU publication, and returns a manifest of downloadable score files. The pipeline decides which requested parts are already present and invokes MIDI-GPT only for missing parts. The result includes a full-band score, individual parts, and temporary synthesized playback audio. The app also supports accounts, a synchronized Library, bands, feedback, and score-follow playback.
 
 ```mermaid
 flowchart LR
-    A["Android app<br/>Compose UI, ScoreJobs, ScoreStore"] -->|"REST"| G["Public gateway<br/>course proxy + team nginx"]
-    G --> L["Laptop network bridge<br/>SSH tunnel + port-forward"]
-    L --> S["FastAPI rocky-api<br/>CPU Pod, KubernetesRunner"]
-    S <-->|"accounts, sessions, bands,<br/>shared scores, ratings"| DB[("SQLite rocky.db<br/>on persistent volume")]
-    S <-->|"job JSON, uploaded audio,<br/>runs and published artifacts"| PVC[("SGS PVC /data")]
-    S -->|"create / watch / delete Pod"| GPU["GPU work Pod<br/>unified.py --no-publish"]
-    S -->|"create / watch / delete Pod"| PDF["CPU publication Pod<br/>publish_scores.py"]
-    GPU <-->|"stems, MIDI, GP5, manifest"| PVC
-    PDF <-->|"MIDI, GP5 in / PDF, MP3 out"| PVC
-    A <-->|"private cached result files<br/>and local Library metadata"| D[("Android storage")]
+    A["Android app<br/>Compose, upload/poll, Library, PDF + MP3"] -->|HTTPS REST| G["Public team gateway"]
+    G --> T["GPU22 rocky-tunnel Pod<br/>reverse SSH tunnel"]
+    T --> S["rocky-api CPU Pod<br/>FastAPI + KubernetesRunner"]
+    S <-->|"accounts, bands, works, jobs ledger,<br/>ratings, events"| DB[("SQLite rocky.db")]
+    S <-->|"uploads, job JSON, runs, scores"| PVC[("SGS shared PVC /data")]
+    S -->|"create / observe / delete"| M["GPU MIDI Pod<br/>unified.py --no-publish"]
+    S -->|"create / observe / delete"| P["CPU PDF Pod<br/>publish_scores.py"]
+    M <-->|"stems, MIDI, GP5, manifest"| PVC
+    P <-->|"PDF, MP3, measure files"| PVC
+    A <-->|"downloaded files and local cache"| L[("Android private storage")]
+    H["GPU05 health-check Pod"] -->|"public /health + alerts"| G
 ```
 
-**Figure 1.** The job ID joins the app, API job record, pipeline run directory, and downloaded result. The API has no GPU. In the 2026-11-20 deployment described by [PR #28](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/28), `ROCKY_RUNNER=kubernetes` makes the API Pod create, read, and delete its GPU and PDF Pods using the workspace's default service account. The account can read Pods but not `pods/status`, so `runners.py` reads each Pod object and its embedded status. The GPU Pod releases the GPU before the CPU publication Pod renders scores. All work Pods exchange files through the mounted PVC. The laptop carries only the public address's port-forward and SSH tunnel: losing that bridge interrupts app access, but a song already started continues inside SGS. PR #28 is still open in Git even though its deployment is reported as active.
+**Figure 1.** A job ID connects the app, API job JSON, run directory, experiment ledger, and result manifest. The API Pod does not run GPU inference. The [in-cluster tunnel](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/60) replaces the old laptop port-forward path; the app requires HTTPS ([#49](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/49)). The GPU05 health check is independent of GPU22 ([#86](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/86)). The diagram describes the source design; verify current Pod and PVC versions before making a deployment claim.
 
-### 1.3 Libraries and architectural choices
+### 1.2 Main dependencies and choices
 
-| Layer | Main dependencies | Design reason |
+| Layer | Main dependencies | Reason |
 | --- | --- | --- |
-| Android | Kotlin, Jetpack Compose, AndroidX, `HttpURLConnection`, `PdfRenderer`, `MediaPlayer`, `SharedPreferences`, `FileProvider` | Keep UI, PDF viewing, playback, and local caching on the phone; run large models on SGS. |
-| API and orchestration | Python, FastAPI/Uvicorn, SQLite, FFmpeg, Kubernetes Python client | REST job IDs support polling and retries; the API creates work Pods directly with its in-cluster identity. |
-| Inference | BS-RoFormer SW, MuScriptor large, Beat This!, MIDI-GPT, PrettyMIDI | Separate six stems, transcribe instrumental parts, align beats, and generate absent requested parts. |
-| Guitar-count routing | Guitar-stem stereo and MIDI/TAB scores; open PR #30 adds frozen ExtraTrees/SVM models | Predict one or two guitars before TAB splitting; preserve an explicit fallback. |
-| Score publication | MuseScore 3, PyGuitarPro, tuttut, local alphaTab, Node.js/Chromium, `pdf-lib`, Poppler | Keep guitar/bass fret information in GP5-derived TAB PDFs and render the final MIDI into shareable PDFs and MP3s. |
+| Android | Kotlin, Jetpack Compose, AndroidX, `HttpURLConnection`, `PdfRenderer`, `MediaPlayer`, `SharedPreferences`, `FileProvider` | Keep interaction, PDF rendering, audio playback, and downloaded files on the device while large inference runs on SGS. |
+| API and orchestration | FastAPI/Uvicorn, SQLite, FFmpeg, Kubernetes Python client | Persist long-running jobs and operate GPU/CPU work Pods through the in-cluster service account. |
+| Inference and arrangement | BS-RoFormer SW, MuScriptor large, Beat This!, `beat_fix`, MIDI-GPT, PrettyMIDI, NumPy/SciPy, SoundFile | Separate stems, transcribe instrument candidates, correct beats, and arrange or generate requested parts. |
+| TAB and publication | `tuttut` 0.0.7, PyGuitarPro, MuseScore 3, local alphaTab, Node.js/Chromium, `pdf-lib`, Poppler | Preserve string/fret choices in GP5/TAB and publish notation, measure metadata, and playback audio. |
 
-### 1.4 Architectural choices and rationale
+The API uses a staged job and polling instead of a long HTTP request. `KubernetesRunner` creates a GPU Pod and then a separate CPU publication Pod, releasing the GPU before score rendering. Both exchange artifacts through the PVC. `ROCKY_PARALLEL=4` permits up to four active songs per workspace; Pod resource settings are configurable ([#48](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/48), [#50](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/50)). The four-job settings use GPU and PDF/key-change Pods of 2 CPU / 8 GiB and `ROCKY_MIDI_THREADS=2`. When quota or a GPU is temporarily unavailable, the runner waits and retries. Four simultaneous jobs require adequate free `/data` space; the deployment guide sets a 6 GiB preflight floor. The API is designed for one SQLite-writing API Pod, not multiple API replicas.
 
-| Choice | Rationale | Consequence |
-| --- | --- | --- |
-| API Pod creates work Pods directly | The workspace default service account can create, read, and delete Pods. | `KubernetesRunner` starts `rocky-midi-*` then `rocky-pdf-*` without a laptop agent. It reads the Pod object because `pods/status` is unavailable. |
-| Laptop is a network bridge only | The public ingress currently reaches the cluster through an SSH tunnel and `kubectl port-forward`. | A laptop outage stops new app connections, while an already started cluster job continues. Moving the tunnel inside the cluster remains planned. |
-| REST job IDs and polling | A song is long-running and has discrete states and downloadable artifacts. | The app can query a job after a transient HTTP interruption; the API persists its state. |
-| GPU inference followed by CPU publication | Score rendering does not require a GPU. | The GPU is released before PDF/MP3 publication, with files exchanged through the PVC. |
+### 1.3 Data and failure boundaries
 
-`ROCKY_PARALLEL=1` limits active **songs** in the API queue; bounded MuScriptor and publisher workers are separate within-song controls. The API persists job JSON and files on the PVC so it can recover or resume a matching run. The account database is SQLite because the current service has one API Pod; this design is not a multi-replica database architecture.
+The public gateway forwards to an in-cluster tunnel, not to a developer laptop. The tunnel is a separate Pod using a Kubernetes Secret for its SSH key; credentials are not in source. Work Pods mount the shared PVC. GPU inference and publication can be retried separately because the run manifest records input/configuration hashes and completed stages. The app's cached Library files do not replace server ownership or the source run directory. The API uses hashed session tokens; job IDs and file manifests remain security boundaries for result access.
 
 ## 2. Design Details
 
-### 2.1 Android and API data flow
+### 2.1 Android, API, and score interaction
 
-The app's main areas are **Home, Progress, Library, and My Band**. `RockyApp.kt` collects mode, requested lineup, and audio. `ScoreJobs.kt` uploads in the background, polls job status, handles cancellation and retry, and downloads the completed bundle. Its active-job list is process memory, so a process restart does not reconstruct that list. The Library uses `WorkStore` metadata and `ScoreStore` files in app-private storage; completed results are saved there automatically. `ResultScreens.kt` displays full-band or part PDFs, plays the published audio, permits key changes, and presents a star rating after the score. Open PR #33 adds server-supplied measure highlighting and incremental PDF rendering to this screen. `RatingStore.kt` submits a rating only when the downloaded result supplies a server job ID. Server-backed login and band operations are mediated by `AccountService.kt` and `ServerBandRepository.kt`; local database implementations remain in the tree for isolated/local use.
+`RockyApp.kt` collects the requested lineup and recording. `ScoreJobs.kt` uploads it in the background, polls progress, handles cancellation/retry, and downloads the result. The app's in-memory active-job list is not reconstructed after process death. `LibrarySync` mirrors the server `works` list and queues offline edits for later reconciliation; downloaded bundles remain in `ScoreStore` under app-private storage ([#55](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/55)). `ProfileSync` synchronizes profile fields and UI settings across devices ([#70](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/70)). A login from another active device requires an explicit replacement; the previous session then expires.
 
-| Boundary | Input | Output and state |
+`ResultScreens.kt` renders full-band or part PDFs and plays the synthesized MP3. Printed measure boxes and a measure clock drive highlighting and page following. A tap on an **exact** printed measure seeks the MP3 to that measure's MIDI-derived start while preserving playing/paused state; approximate layout or unavailable audio does not enable this action ([#77](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/77)). Wide screens can display two score pages; folding preserves the current screen and playback state ([#52](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/52)). Playback MP3s expire after the configured TTL, while score PDFs/MIDI remain ([#54](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/54)).
+
+The network client follows the public gateway's HTTPS redirects, and the progress flow handles an interrupted connection as a cancellable error rather than leaving an indefinite upload or progress state ([#38](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/38), [#47](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/47)). Progress weights and the final UI smoothing reflect the comparatively expensive finishing stages; they change presentation, not pipeline execution ([#54](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/54)). The app shows score-use guidance once and warns when a source contains mid-song meter changes that the current alignment may not fully represent ([#51](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/51), [#57](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/57)). The consent flow records its terms version, including the beta data categories ([#61](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/61)).
+
+| API boundary | Input | Output or durable effect |
 | --- | --- | --- |
-| `POST /jobs` | Multipart audio, title, requested lineup, `mode=band\|personal`; an empty `original` means unknown for current UI | A 12-character job ID and `queued` state. The server retains `original` for older clients, but the Iteration 4 UI does not ask for it. |
-| `GET /jobs/{id}` | Job ID | State, queue position, stage/fraction/ETA, and failure or rejection reason. |
-| `POST /jobs/{id}/cancel`; `DELETE /jobs/{id}` | Job ID | Cancellation state or deletion outcome. A queued job can be removed before Pod creation; `KubernetesRunner` deletes an active work Pod directly. |
-| `POST /jobs/{id}/retry` | Failed job ID | Requeues the same job; validated pipeline stages or an already produced `full_score.mid` can be reused. |
-| `GET /jobs/{id}/result`; `GET /jobs/{id}/files/{path}` | Completed job ID and a path listed by its result manifest | Full-band and per-part PDF, MIDI, and MP3. PR #33 adds optional per-part `measures` and result-level `measure_times` JSON paths. Only listed paths inside the run directory are downloadable. |
-| `POST /jobs/{id}/transpositions/{semitones}`; matching `GET` | Completed job ID; integer offset from -12 to +12 | Immediate cached result or asynchronous `queued/running` state, then a new score bundle. The original remains available. |
-| `PUT /jobs/{id}/rating` | Stars, optional comment, job ID, optional authenticated rater | A rating row tied to the job; open PR #31 additionally copies the assigned/applied guitar model identity. |
-| `/auth/*`, `/me/*`, `/bands/*` | Login token, member and band operations | Server-side accounts, membership, invite codes, profile photo, and shared-score metadata. |
-| `/agent/*` | Legacy agent request, heartbeat, completion | Kept for the optional agent runner; not used by the deployed `ROCKY_RUNNER=kubernetes` path. |
+| `POST /jobs`, `GET /jobs/{id}` | Multipart audio, requested lineup, mode; then job ID | Job ID, state, queue/stage/progress, failure or rejection reason. Authenticated uploads record an owner and mode ([#59](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/59)). |
+| `POST /jobs/{id}/cancel`, `DELETE /jobs/{id}`, `POST /jobs/{id}/retry` | Job ID | Cancel/delete or resume a validated run. |
+| `GET /jobs/{id}/result`, `GET /jobs/{id}/files/{path}` | Completed job and listed relative artifact path | Result manifest and only its allowed files; optional per-part measure JSON and result-level measure times. |
+| `POST /jobs/{id}/transpositions/{semitones}` and matching `GET` | Completed score, cumulative offset | Cached or asynchronous score variant; original result remains available. |
+| `/auth/*`, `/me/*`, `/bands/*` | Session token, profile, library, band actions | Server-side accounts, profiles, works, membership, and shared-score metadata. Email verification, reset, and account deletion have explicit endpoints ([#72](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/72), [#73](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/73)). |
+| `PUT /jobs/{id}/rating`, `POST /bug-reports` | Score feedback or issue report | Stored feedback linked to job/account where available ([#67](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/67)). |
+| `POST /events` | Allowlisted, bounded app-event batch | Server-side `app_events` rows. The server endpoint exists; app-side emission must be confirmed separately ([#78](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/78)). |
 
-The server accepts `.wav`, `.mp3`, `.flac`, `.m4a`, and `.ogg` extensions and decodes compressed uploads to stereo 44.1 kHz WAV with FFmpeg. The phone checks for decodable audio and a duration over 30 seconds before upload. The pipeline rechecks length, silence, and band-instrument energy after separation. These checks are separate: a file can pass the phone and still be rejected by the pipeline.
+The phone checks whether the selected audio is decodable and long enough. The server decodes supported uploads to stereo 44.1 kHz WAV with FFmpeg. The pipeline then checks duration, silence, and separated band-instrument energy. Each gate may reject an input at a different stage.
 
-### 2.2 Server persistence and ownership
+### 2.2 Persistence and ownership
 
-`server/rocky_server/accounts.py` stores `rocky.db` under `ROCKY_HOME` (normally on the PVC). Passwords are salted PBKDF2 hashes; sessions store a hash of the login token. Database access uses one SQLite connection behind a lock, foreign keys, and WAL mode. `server/rocky_server/jobs.py` separately stores one JSON job record per job ID and retains pipeline runs and published files on the PVC.
+`server/rocky_server/accounts.py` uses `ROCKY_HOME/rocky.db`, SQLite WAL mode, foreign keys, and a serialized connection. Passwords are salted PBKDF2 hashes; only hashes of login tokens are stored. `server/rocky_server/jobs.py` keeps job JSON and run files on the PVC, keyed by job ID. The server's `works` rows synchronize the Library across phones, while Android keeps private cached files. A member may not save another member's uploaded job to their Library; this is a specific ownership check, not a claim that every job endpoint is per-user authorized.
 
-| Data structure | Key fields and relationship | Owner |
+| Data | Important relationship or fields | Storage |
 | --- | --- | --- |
-| `users`, `sessions` | User ID, unique account identity, password hash, terms agreement; session token hash references user | API SQLite |
-| `bands`, `band_members` | Band ID and invite code; membership key `(band_id, user_id)`; up to eight members, each with selected instruments | API SQLite |
-| `shared_scores` | Band ID, sharer, work ID, optional server job ID, title and part metadata | API SQLite |
-| `ratings` | `(job_id, rater)` key, 1-5 stars, optional comment; open PR #31 adds verified model identity | API SQLite |
-| `experiment_jobs` (open PR #31) | One row per job: state, timestamps, duration, failure/rejection, assigned and applied model, model hash, probability, prediction, eligibility, deletion | API SQLite |
-| `Job` JSON and run directory | Job ID, mode, lineups, state, errors; `manifest.json`, MIDI/GP5, `scores/score_outputs.json` | PVC / API and pipeline |
-| `WorkStore`, `ScoreStore` | Per-user Library metadata and downloaded bundle | Android private storage |
-
-The main server relationships are:
+| `users`, `sessions`, email-code records | Account identity/settings, hashed password/token, device/session state | SQLite |
+| `bands`, `band_members`, `shared_scores` | Membership and shares linked by account and band IDs | SQLite |
+| `works` | `(user_id, work_id)` with job ID, title and part metadata | SQLite |
+| `ratings`, `bug_reports` | Feedback linked to job/account where provided; rating survives job deletion | SQLite |
+| `experiment_jobs` | Job owner/mode, status and failure, selected model, decoded audio duration, stage start/end times | SQLite |
+| `app_events`, `request_log` | Allowlisted app events; API route template, status and response-start latency | SQLite |
+| `Job` JSON, `manifest.json`, result files | Operational state, pipeline hashes/stages, MIDI/GP5/PDF/MP3 | PVC |
 
 ```mermaid
 erDiagram
     users ||--o{ sessions : has
+    users ||--o{ works : saves
     users ||--o{ band_members : joins
     bands ||--o{ band_members : contains
     bands ||--o{ shared_scores : holds
     users ||--o{ shared_scores : shares
-    experiment_jobs o|--o{ ratings : "linked by job_id"
-    users o|--o{ ratings : submits
+    experiment_jobs o|--o{ ratings : "logical job_id link"
+    experiment_jobs o|--o{ app_events : "optional job_id link"
 ```
 
-The last two lines describe a **logical job-ID/rater link**, not an SQLite foreign key from `ratings` to `experiment_jobs`: rating history must survive job deletion. The job JSON and run directory also use the same job ID without SQLite foreign keys.
+**Figure 2.** The job-related lines represent logical identifiers, not necessarily SQLite foreign keys. `experiment_jobs` retains failed or unrated outcomes. Pipeline `manifest.json` contains `stage_times` with start, finish, and status; the API copies them into `experiment_jobs.stage_times_json` and adds a separate publication stage. `audio_duration_seconds` measures decoded input, not MIDI length ([#68](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/68), [#69](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/69)).
 
-The `experiment_jobs` row is intentionally kept for unrated, failed, or deleted work so a later comparison can include rating submission and failure rates. A `ratings` row is joined by job ID. `processing_seconds` measures the interval from worker start to terminal state, not classifier inference time or initial queue time. Ratings do **not** change assignment probabilities or model parameters during alpha testing.
+### 2.3 Job lifecycle and concurrency
 
-The account/band database is server-side, while the personal Library's saved-work list and downloaded bundle are still device-local. The job/result endpoints currently use the job ID and optional shared `X-Rocky-Key`; they are not yet protected by per-user ownership checks. This is an important boundary for any public deployment.
+`JobStore` persists `uploading → queued → running → publishing → complete`, with `failed` and `cancelling → cancelled` exits. Cancellation is stored before the runner is signalled; the Kubernetes runner stops the active work Pod. A matching manifest allows validated stages to be reused, but changing the pipeline contract or hashed arrangement files requires a fresh output directory. A restarted API resolves residual cancellation state. Key change is a separate asynchronous publication job over the original score; the offset is cumulative from the original, and a per-song lock serializes variants of that song. Other songs can proceed concurrently.
 
-### 2.3 Job state, cancellation, and key-change concurrency
-
-`JobStore` uses `uploading → queued → running → publishing → complete`, with `failed` and `cancelling → cancelled` exits. Cancellation is persisted before the runner is signalled. In the deployed Kubernetes runner, the API deletes the matching GPU/PDF Pod itself. The optional legacy agent mode distinguishes an unclaimed request, which can finish cancellation immediately, from a claimed request, which waits for Pod cleanup acknowledgement. A restarted API turns residual `cancelling` jobs into `cancelled`. Use the app cancel action or `/cancel` rather than manually deleting a Pod; a still-active request may otherwise recreate it.
-
-Key change is a separate asynchronous job over an already completed score. The client sends a **cumulative semitone offset** from the original rather than a chain of edits to successive variants. The server transposes pitched MIDI and GP5, leaves drums/timing intact, and republishes PDF/MP3/MIDI. It caches each offset. A lock serializes variants of the **same song** while different songs can render concurrently; the HTTP request does not wait for the rendering Pod. When a low open string would exceed the playable fret range, only the affected GP5 track is retuned. The GP5's changed tuning is written as a visible top-to-bottom string label in its alphaTab PDF, using flat names for a down-tuned string and omitting octave numbers.
-
-The PDF publication stage uses offline MuseScore/Poppler packages on the volume when present and retries transient publication failures without rerunning the GPU inference stage. Both the regular PDF Pod and the key-change Pod use the offline package path. The retry policy applies to ordinary publication, not automatic key-change retries.
+The four-job queue is bounded by `ROCKY_PARALLEL`, while per-Pod CPU, memory, and inference-thread limits bound each song. The API observes Kubernetes Pod status through the Pod object and collects logs; a scheduling wait is surfaced as a wait instead of a song failure. The default service account requires Pod read/create/delete permissions but does not rely on a `pods/status` subresource.
 
 ### 2.4 Unified music-processing pipeline
 
 ```mermaid
 flowchart TD
-    I["Uploaded WAV + requested lineup + mode"] --> R["BS-RoFormer SW<br/>vocals / drums / bass / guitar / piano / other"]
-    R --> C{"Input check<br/>length, silence, band energy"}
-    C -->|reject| X["Rejected manifest + reason"]
-    C -->|accept| T["MuScriptor large<br/>instrumental stems"]
-    R --> B["Non-vocal stem mix<br/>Beat This! beats/downbeats"]
-    T --> N["Note gate<br/>trim low-energy hallucinations, infer presence"]
-    N --> M["Merge stem MIDI + drum correction"]
-    B --> M
-    M --> A["Beat-aligned MIDI"]
-    A --> G{"Guitar present and requested?"}
-    G -->|yes| Q["Guitar count<br/>selected model or rule fallback*"]
-    Q --> TAB["Skyline + tuttut<br/>guitar/bass GP5 + playable MIDI"]
-    G -->|no| TAB
-    A --> GEN["MIDI-GPT<br/>requested missing parts only"]
-    TAB --> F["Assemble full_score.mid"]
-    GEN --> F
-    F --> P["CPU publication<br/>MuseScore + local alphaTab"]
-    P --> O["Full-band / part PDF, MIDI, MP3<br/>score_outputs.json + optional measure JSON"]
+    I["Uploaded audio + requested lineup/mode"] --> R["BS-RoFormer SW: vocals, drums, bass,<br/>guitar, piano, other"]
+    R --> C{"Length / silence / band-energy gate"}
+    C -->|reject| X["Rejection reason in manifest"]
+    C -->|accept| T["MuScriptor transcription + note gate"]
+    R --> B["no_vocals.wav → Beat This! beat/downbeat grid"]
+    T --> D["Drum timing correction"]
+    D --> F["beat_fix if available; otherwise align.py<br/>shared beat/bar alignment"]
+    B --> F
+    F --> K["Keyboard: audio chord prior<br/>seven labels → one playable part"]
+    F --> G["Guitar count + skyline/TAB;<br/>bass and drum parts"]
+    K --> A["aligned_arranged.mid"]
+    G --> A
+    A --> M["MIDI-GPT for requested missing parts"]
+    M --> S["full_score.mid + GP5"]
+    S --> P["CPU publication: notation, TAB, PDF, MP3,<br/>measure and chord metadata"]
 ```
 
-**Figure 2.** The input check runs after separation and before transcription. The note gate uses stem activity to remove spurious notes and infer which instruments are present when the original lineup is unknown. `no_vocals.wav` contains the five non-vocal stems, including `other`, for Beat This!; vocals and `other` do not become final score tracks. Beat alignment and drum-based timing correction precede TAB and generation. The GPU stage produces MIDI/GP5; the CPU stage publishes the final files. The guitar-count model box is the open PR #30 design and must not be read as an already deployed default.
+**Figure 3.** `no_vocals.wav` sums all five non-vocal stems for Beat This! The vocal stem is not scored. The `other` stem contributes to the keyboard candidate through a sample-wise sum with `piano.wav`; it is not an independent final score part. Drum correction and beat/bar alignment precede arrangement, guitar splitting, and score generation. The pipeline records executed stages and hashes in `manifest.json`.
 
-For a **personal bass, keyboard, or drum** request, `--personal` first transcribes the chosen stem and drums (needed for timing). If the chosen part is present, it avoids transcribing the remaining stems and does not generate a replacement. If absent, it transcribes the other instrumental stems for MIDI-GPT context. Personal guitar and band requests still take the full transcription path. This branch was merged through [PR #26](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/26).
+**Beat correction.** If `modules_root/beat_fix/run_song.py` is installed, the align stage uses `run_song.align_song()` to repair half/double tempo, missing beats, inconsistent bar grouping and the intro using keyboard evidence, or guitar/bass when keyboard evidence is sparse. It applies the repaired beat/bar grid to every part, with keyboard-specific note fixes. A repair that makes downbeats less consistent is reverted; an aligner failure falls back to `align.py` ([#58](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/58), [#63](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/63), [#66](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/66)). `--beat-fix off` disables it. `alignment.method` and `alignment.intro_bars` record the path and any intro bars in another meter. Deployment of the optional module must be checked on each serving PVC.
 
-`manifest.json` records input/configuration hashes, stage status, inferred parts, and run metadata. The merged pipeline branch uses pipeline contract **14**; open PR #30 advances it to **16** for the alpha model configuration. `--resume` can reuse only validated stages with matching input and configuration, so a run started under an older contract must not be resumed under the changed configuration. `full_score.mid` is the GPU stage's assembled output. `scores/score_outputs.json` is publication contract **6**: full-band and per-instrument file paths, hashes, page counts, provenance, and optional measure metadata. MP3s are synthesized from the score, not extracted source stems. Guitar and bass PDFs are rendered from GP5 with local alphaTab, preserving TAB and the explicit string-tuning label.
+**Keyboard and synth arrangement.** When the keyboard candidate is transcribed, `piano.wav` and `other.wav` are summed sample by sample into `stems/piano_other.wav`. MuScriptor receives `acoustic_piano`, `electric_piano`, `organ`, `synth_strings`, `synth_lead`, `synth_pad`, and `brass_section` hints. Labels survive the note gate and drum-synced alignment as `keyboard_raw.mid` and `keyboard_aligned.mid`. The current source uses `keyboard_arrangement/audio_chord.py`: it estimates bar chords from the combined WAV and uses a MIDI-derived chord prior when audio confidence is insufficient. It removes only brief, unsupported off-chord candidates, then scores all labels by sounding duration, local context, repeated melodic phrases, riff and cross-label evidence, and harmony. It reduces conflicts under two hands, at most five simultaneous notes per hand, and a fourteen-semitone span per hand. Acoustic/electric piano candidates are grouped; the output is a single playable GM program-0 part. `keyboard_audio_chord.mid`, `.json`, and `keyboard_chord_chart.txt` preserve the result and audit; `aligned_arranged.mid` replaces only the keyboard labels for downstream stages. An empty transcription continues through the missing-part path. This supersedes the earlier `keyboard_soft_chord` default ([#65](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/65), [#83](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/83); [module contract](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/ml/unified-pipeline/ml/pipeline/keyboard_arrangement/README.md)). The audio chord chart used for reduction is distinct from the later chord-symbol estimation used by PDF/TAB publication.
 
-### 2.5 Printed measures and score-follow contract
+**Guitar, bass, and missing parts.** For an unknown original with surviving guitar notes, the guitar-count route decides one versus two guitars before skyline splitting. Two guitars use lead/rhythm skyline; a simultaneous upper pair within nine semitones can stay together as a lead double-stop while a rhythm chord sounds ([#64](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/64)). `tuttut` 0.0.7 plus `refine_positions` selects playable string/fret positions; GP5 follows meter changes. Bass keeps a single line and receives its own TAB. A requested part absent from the source is generated with MIDI-GPT; the pipeline retains other heard parts as context but excludes unrequested parts from `full_score.mid`. In personal bass, keyboard, and drum modes, a focused probe can avoid transcribing unrelated stems when the requested part is present.
 
-Merged [PR #34](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/34) makes the CPU publication stage write optional `scores/<part>.measures.json` files, including one for the full-band PDF. Each measure contains one or more boxes `[page, x, y, width, height]` in PDF points from the **top-left** of its page; a two-guitar TAB can have a box for each track. MuseScore notation uses its exported `.mpos` coordinates, converted to PDF points. The local alphaTab renderer inserts temporary per-measure links in the PDF, reads their rectangles, then removes the link annotations. If position extraction fails, publication still succeeds and the app can use image-based barline detection. PR #34 also changes guitar and bass TAB measure numbers from red to black.
+`unified.py` currently records `pipeline_contract: 18` and hashes the keyboard arrangement modules. Its stages may resume only with matching input/configuration and validated outputs. `full_score.mid` is the assembled GPU-stage result. `scores/score_outputs.json` is the publication manifest with allowed artifact paths and optional measure data. MP3s are synthesized from score MIDI, not copied from source stems. Large separator/transcription checkpoints and user recordings are not part of the source tree; the smaller guitar-count artifacts are versioned in Git.
 
-Merged [PR #35](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/35) returns the beat times and period used by `beat_align`. The pipeline records alignment metadata in `manifest.json`; publication derives `scores/measure_times.json`, with the original recording's start time in seconds for each score measure. It is optional when alignment data is unavailable. Publication contract 6 keeps its version and adds optional `measures` paths per part plus optional `measure_times` at the result level. Open [PR #33](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/33) makes the API include these paths in `/result` and permits downloads only when a listed relative path remains inside the run directory. The current app does **not** consume `measure_times`; its result screen plays synthesized score audio.
+### 2.5 Publication, score following, and notation
 
-PR #33 also changes the app's PDF viewer. `PrintedMeasures` maps PDF-point boxes to the rendered, cropped page. It uses them only when the number of printed measures equals the MIDI measure count or exceeds it by one terminal measure; otherwise `ScoreLayout`/`MeasureLayout` fall back to barlines found in the page image. `ScorePages` renders incrementally so the first pages appear while later pages continue, and a 160 MiB LRU cache reuses rendered pages when switching instruments. The rendering cap rises from 30 to 60 pages. These app/API changes remain in an open PR even though the matching pipeline metadata is merged.
+`publish_scores.py` uses MuseScore for notation and local alphaTab for GP5-derived guitar/bass TAB. Per-part `*.measures.json` stores printed measure rectangles in PDF points; `measure_times.json` maps score measures to original-recording time when alignment data is available. Missing or mismatched printed positions fall back to image-based barline detection without failing publication. The Android viewer maps the precise boxes to rendered pages, incrementally renders pages, caches recent pages, and uses the measure clock for playback highlighting. Seeking by tapping requires exact boxes and an available MP3 ([#33](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/33), [#34](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/34), [#77](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/77)).
 
-### 2.6 Guitar-count decision and alpha design (open PRs)
+`piano_score.py` turns the arranged keyboard into a two-hand grand staff for `piano.pdf`; the same hand layout is used in `full_band.pdf` ([#56](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/56), [#74](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/74)). Guitar and bass in the band PDF are normalized to one notation voice per staff, and lower drum-voice rests are hidden without moving their timing ([#82](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/82)). These are notation transformations; the playback MIDI/MP3 is not changed by them. Chord symbols estimated for score publication appear on guitar/bass TAB, the piano score, and the topmost eligible non-drum band staff; an unavailable insertion point is skipped, and a chord-writing failure leaves the score usable ([#46](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/46), [#80](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/80)). Publication cache stamps invalidate affected score renders when these notation rules change.
 
-The earlier unknown-original route uses guitar-stem left/right correlation and balance first, then `skyline_tab.decide_split`'s unplayable-chord and wide-range ratios if stereo evidence is insufficient. In the Iteration 4 alpha design, [PR #30](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/30) changes the **new-job default** to `alpha_three_arm`. A new eligible job is assigned one frozen model with probability 1/3, and only that model is loaded and evaluated:
+### 2.6 Guitar-count model route
 
-| Arm | Classifier | Inputs |
-| --- | --- | --- |
-| `fusion_extra_trees` | ExtraTrees | Four stereo/TAB numeric scores, MuScriptor decoder summary, RoFormer guitar summary |
-| `fusion_rbf_svm` | RBF SVM | The same inputs |
-| `fusion_stem_extra_trees` | ExtraTrees | The same inputs plus four guitar-stem audio scores |
+The alpha route assigns one of three frozen classifiers to an eligible new job and records the assigned/applied model in the manifest and server ledger. Ratings do not train the models online. After alpha, the source default for **new** jobs is the bundled four-score ExtraTrees model; the richer three-source arms remain explicitly selectable to reproduce earlier assignments, and the stereo/skyline rule remains a fallback ([#30](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/30), [#75](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/75), [#76](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/76)). This avoids a second RoFormer feature pass for the release default. If required features or a selected model fail, the rule fallback and reason are recorded in `guitar_count.json`. Known original guitar counts bypass model selection. The server passes the classifier explicitly to the pipeline, and a resume must retain the manifest's original assignment. The model artifact/feature contract is frozen; no independent evaluation material is used for development selection.
 
-The model's predicted count selects the guitar TAB split and downstream one-/two-guitar routing; the old rule's thresholds do not make that decision on a successful model path. The assigned arm, artifact hash, prediction, and eligibility are written to `manifest.json`/`guitar_count.json`. Resume reuses the assignment. If the required stereo measurements are unavailable, the pipeline explicitly records a rule fallback. Model scores are not calibrated probabilities.
+### 2.7 Telemetry, retention, and operations
 
-The Git tree also bundles a four-score ExtraTrees model (`guitar_count_extra_trees_v1.json`), selected for new jobs with `--guitar-count-classifier extra_trees`. The earlier sequential rule remains selectable with `rule`. [PR #32](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/32) updates that rule's TAB thresholds, while PR #30 updates its stereo thresholds. These are rollback values, not hidden thresholds inside the three frozen classifiers. [PR #31](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/31) passes the new default from the API and records each job's model/outcome before linking a submitted star rating.
+`experiment_jobs` keeps status, failure/rejection, model assignment, decoded audio duration and stage times. The server accepts bounded, allowlisted `POST /events` batches; it filters properties that could contain identity, song titles, filenames, comments, or credentials. `request_log` stores route **templates**, status and time until response start, without a raw URL or query values. It writes asynchronously in bounded batches, so logging failure does not block a request ([#78](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/78)). These are server capabilities; event emission in the Android client is a separate integration item.
 
-**Post-alpha decision:** Compare rating distribution and submission rate with completion rate, failure rate, and total processing time. Then select one arm through a reviewed change, or switch new jobs to the bundled four-score ExtraTrees model. Keep the 1:1:1 assignment fixed during alpha; ratings do not train the models online. Already started jobs retain their manifest assignment. This is an implementation decision procedure, not an accuracy claim or a testing result.
+On GPU22, `rocky-logkeeper` periodically saves API logs with masked query-string values and Pod state transitions under `/data/logs/`. It compresses older daily files and applies a fourteen-day retention rule; Kubernetes events are optional because the workspace may deny event reads. `server/ops/beta_extract.py` exports a selected period from an in-memory SQLite backup, dropping direct account identifiers and song titles from CSV while retaining the feedback fields needed by the team's analysis policy ([#71](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/71)). A GPU05 health-check Pod checks the public `/health` route and alerts after repeated failures ([#86](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/86)). `ml/pipeline/sgs/record_deploy.sh` appends branch, commit, component, time and backup reference to the deployment log; a Git merge is not a deployment ([#84](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/84)).
 
-### 2.7 Storage and deployment
+### 2.8 Design patterns in the implementation
 
-The deployed copy under SGS `/data/pipeline`, model checkpoints/cache, API Pod code, Git branches, and Wiki are distinct artifacts. The source branches carry no training audio or model checkpoint downloads. The server's ordinary queue remains one active song unless its deployment configuration changes. Large uploaded/decoded audio and separated WAV stems are reclaimed after a completed or input-rejected job; manifest, MIDI/GP5, publication outputs, and compact job metadata remain. The alpha classifier files and four-score rollback artifact are Git-tracked in PR #30.
+#### Pattern 1 — Strategy: interchangeable job runners
 
-Live score creation requires an available API, Pod quota, and shared PVC. The deployed API is reported to create its own work Pods; the laptop is still needed for the current public network bridge. Open PR #28 records that configuration in Git. A laptop outage blocks app access but does not stop an already-started in-cluster job. Any publicly reachable API must also address the current job-ID/shared-key authorization boundary. The small server SQLite design needs a backup and multi-instance plan before scaling. Classification can still fail on ambiguous guitars or noisy live/cover recordings. A request for two guitars when no guitar is detected has a one-generated-guitar behavior in open [PR #29](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/29); it is not yet part of the merged pipeline branch.
+**Location:** [`server/rocky_server/runners.py`](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/app/my-band/server/rocky_server/runners.py), `SubprocessRunner`, `KubernetesRunner`, `make_runner`; optional `AgentRunner` in `agent_runner.py`; consumer `Worker` in `jobs.py`.
+
+**Problem and choice.** The same job lifecycle must run in SGS Kubernetes and in local development without embedding scheduler-specific commands in the job state machine. Duplicating `Worker` for each environment would duplicate cancellation, retry, and publication transitions. The runner strategy keeps those transitions in `Worker` while choosing an execution mechanism at startup.
+
+```python
+def make_runner(kind: str):
+    if kind == "agent":
+        from .agent_runner import AgentRunner
+        return AgentRunner()
+    if kind == "kubernetes":
+        return KubernetesRunner()
+    if kind == "subprocess":
+        return SubprocessRunner()
+    raise ValueError(f"unknown ROCKY_RUNNER {kind!r} (agent, kubernetes or subprocess)")
+```
+
+`Worker` calls the selected runner's `run_midi`, `run_pdf`, `run_transpose`, and cancellation operations. `KubernetesRunner` owns Pod creation, observation, log capture, and cleanup; `SubprocessRunner` owns local processes; `AgentRunner` preserves the legacy agent path. The benefit is one durable job state machine with a replaceable execution boundary. The Python implementation uses a shared method contract rather than a formal base class, so a new strategy must implement the same operations and be checked against worker tests.
+
+#### Pattern 2 — Repository: server-backed and local band data
+
+**Location:** [`BandRepository.kt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/app/my-band/app/src/main/java/com/team3/rocky/band/BandRepository.kt), [`ServerBandRepository.kt`](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/app/my-band/app/src/main/java/com/team3/rocky/band/ServerBandRepository.kt), `LocalBandRepository`, and the band screens.
+
+**Problem and choice.** The band UI needs membership and shared-score operations while production state belongs on the server and isolated/local flows need a device implementation. Binding screens directly to HTTP or SQLite would duplicate UI rules and make local testing difficult. The repository interface keeps those storage details behind the same suspend functions.
+
+```kotlin
+interface BandRepository {
+    suspend fun myBands(user: User): List<BandSummary>
+    suspend fun detail(bandId: Long): BandDetail?
+    suspend fun create(user: User, name: String, instrument: String): BandResult
+    suspend fun share(user: User, bandId: Long, work: Work): Boolean
+}
+```
+
+The snippet abbreviates the full interface; the linked source contains join/leave/rename operations too. Band screens consume `BandRepository`; `ServerBandRepository` maps REST/JSON and session identity to domain models; `LocalBandRepository` maps the same operations to the local database. This isolates presentation from storage and enables the production server and local test paths to share UI behavior. The server remains authoritative for cross-device state; the local implementation is not a second production source of truth.
 
 ## 3. Decisions, Limitations, and Integration
 
-### 3.1 Design decisions
+### 3.1 Key decisions
 
-The architecture favors a staged job over a single long HTTP request, isolates GPU inference from CPU publication, and keeps the guitar-count choice explicit and reproducible in the run manifest. The API now uses its in-cluster Pod permissions rather than a laptop agent for orchestration. This lets a started song finish while the network bridge is unavailable. The optional score-position files are additive to publication contract 6, so an older result or a failed coordinate extraction does not prevent PDF delivery.
+The pipeline publishes one playable keyboard part by first retaining all seven keyboard/synth candidate labels and then reducing notes with audio-supported harmony and playability constraints. The team chose this all-label reduction to avoid losing a meaningful riff merely because MuScriptor assigned it to another label. The audio chord prior uses the source WAV to check transcription-derived notes rather than assuming the transcription itself supplies a correct chord. The original keyboard labels and rejected-note evidence are kept in audit files for diagnosis, while the user-facing part is one GM piano track.
 
-### 3.2 Current limits
+The job/API boundary keeps long processing off the request thread and separates GPU work from CPU publication. The server's synchronized `works` and profile data make account state portable; private downloaded score files remain on each device. The in-cluster public tunnel eliminates laptop availability as a runtime dependency. ExtraTrees is the release default for guitar count because it uses the existing four-score feature path; older alpha assignments remain reproducible. Score-only notation transforms keep playback and measure timing stable.
 
-The public ingress still depends on one laptop's port-forward and SSH tunnel. If that laptop disconnects, new app requests stop until the bridge returns; already started Kubernetes work continues. The team has requested jump-host key registration to move the tunnel into the cluster, but this migration is **not complete**. Public exposure also retains the job-ID/shared-key authorization boundary described in Section 2.2. The API's SQLite database needs backup and multi-instance decisions before scaling. The app's active-job list is not reconstructed after process death, and older score bundles do not have printed-measure metadata, so they use image-based barline detection. The viewer deliberately renders at most 60 PDF pages. Ambiguous guitar mixtures and noisy live/cover recordings can still affect instrument detection.
+### 3.2 Known limits and follow-up checks
 
-### 3.3 Source branches, PRs, and deployment
+- A separate-meter intro written by `beat_fix` can disagree with the keyboard arranger's aligned-MIDI `get_downbeats()` bar segmentation; check intro timing and chord placement before treating that combination as resolved.
+- The present alignment is principally a single meter/tempo design with explicit intro exceptions; variable meter/tempo throughout a song needs further work. Printed-measure extraction can fail and then uses approximate image-based layout, which cannot support precise tap-to-seek.
+- The app's active-job list is in memory. SQLite is a single-API-Pod design and needs backup and multi-replica decisions before broader scaling. Public job/result authorization should be reviewed beyond the specific Library ownership check.
+- MP3 playback is temporary by policy; PDFs/MIDI remain. A finished result is not automatically republished when notation code changes. Cached score stamps and an explicit publication rerun are required for earlier jobs.
+- Git source, deployed Pod image/code, PVC module copy, model files, and Wiki revision may differ. In particular, optional `beat_fix`, SciPy for audio-chord arrangement, and the server/pipeline guitar-count defaults must be checked together on each serving workspace. Do not infer deployment from PR merge.
+- The server `POST /events` receiver does not establish that the Android app emits the beta event set. The event-sending path needs separate code/deployment confirmation.
 
-| Area | Source status on 2026-11-20 | Design consequence |
+### 3.3 Source integration status (2026-12-03)
+
+| Area | Source status | Deployment implication |
 | --- | --- | --- |
-| `main` | Contains guitar TAB, beat alignment, and the beat-time API from merged [#35](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/35), but not the full app/server or unified pipeline tree. | `AlignResult` can supply the beat times used to derive recording measure starts. |
-| `app/my-band` | Includes cancellation/key change [#20](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/20), server accounts/UI [#24](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/24), offline PDF recovery [#25](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/25), and UAT UI changes [#27](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/27). | Open [#33](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/33) adds the API result fields, viewer coordinate use, progressive rendering, and cache. |
-| `ml/unified-pipeline` | Includes alphaTab/tuning, input/note gates, personal focus [#26](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/26), and merged measure publication [#34](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/34). | PDF positions and recording measure times are produced here; open PRs #29 and #30 are separate. |
-| `ml/guitar-tab` | Includes guitar split recalibration [#17](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/17). | The alpha rollback threshold update is separate [#32](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/32). |
-| Public network and Pod runner | [#28](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/28) remains open. Its branch sets `ROCKY_RUNNER=kubernetes` and documents the laptop's network-only bridge. | The team reports this configuration already deployed; PR state and runtime state are separate. |
-| Open alpha change set | [#30](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/30) pipeline/model artifacts, [#31](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/31) API/rating records, [#32](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/32) TAB rule thresholds. | Review their shared feature contract, dependencies, and deployment order together. |
+| `main` | Contains the `experiments/beat-fix` prototype from [#58](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/58) and standalone modules. It is not the integrated Android/API/unified-pipeline branch. | The prototype must be installed next to `beat_align` for the optional pipeline path. |
+| `app/my-band` | Includes tunnel/API and Android changes, synchronized Library/profile, beta server telemetry, four-job configuration, guitar-count server default, score tap-to-seek, and health check through merged [#28](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/28), [#50](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/50), [#55](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/55), [#60](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/60), [#76](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/76), [#77](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/77), [#78](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/78), and [#86](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/86). | Verify the deployed API and APK independently; changing Git alone does not update either. |
+| `ml/unified-pipeline` | Includes `beat_fix` integration, stage times, audio-chord keyboard arrangement, guitar-count ExtraTrees default, chord symbols, two-hand/band notation, and deployment log through merged [#63](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/63), [#68](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/68), [#75](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/75), [#80](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/80), [#82](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/82), [#83](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/83), and [#84](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/84). | Deploy the matching code, keyboard directory and dependencies as a unit; new jobs need fresh run directories after contract changes. |
+| `ml/guitar-tab` | Includes `tuttut` 0.0.7 and skyline/fingering refinements plus double-stop and meter handling ([#17](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/17), [#64](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/64)). | TAB runtime/version must match the pipeline adapter. |
 
-The team reports the direct Pod runner and measure-position changes already installed on SGS, while PR #28 and #33 remain open. That deployment report does not merge their source branches or imply that PRs #30–#32 are deployed. Verification procedures, UAT observations, and model accuracy belong in Testing Documentation.
+For reproducible changes, record the component commit and deployed copy before rollout, run a new output directory under the current pipeline contract, inspect `manifest.json` and `scores/score_outputs.json`, and use the previous deployed component as rollback. Step-by-step test procedures, alpha/beta observations, and measured comparisons are maintained in Testing Documentation, not on this design page.
+
+Evaluation-only changes such as the live-audio evaluation set ([#45](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/45)), two-hand score benchmark ([#81](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/81)), and interview TAB comparison ([#85](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/85)) are intentionally cited through Testing Documentation rather than reproduced here as design results.
