@@ -8,6 +8,8 @@
   - [Prompt Log](AI-Collaboration-Report-Iteration-3-Prompt-Log)
 - [AI Collaboration Report – Iteration 4](AI-Collaboration-Report-Iteration-4)
   - [Prompt Log](AI-Collaboration-Report-Iteration-4-Prompt-Log)
+- [AI Collaboration Report – Iteration 5](AI-Collaboration-Report-Iteration-5)
+  - [Prompt Log](AI-Collaboration-Report-Iteration-5-Prompt-Log)
 - [Daily Standup Meeting Log](https://github.com/snuhcs-course/swpp-2026-project-team-03/wiki/Daily-Standup-Meeting-Log)
 - [Requirements & Specifications](Requirements-and-Specifications)
 - [Testing Documentation](Testing-Documentation)
