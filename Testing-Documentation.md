@@ -4,9 +4,9 @@
 - [2. Unit & Integration Testing](#2-unit--integration-testing) — [2.1 Plan](#21-plan) · [2.2 Results](#22-results)
 - [3. AI Module Testing](#3-ai-module-testing) — [3.1 Plan](#31-plan) · [3.2 Results](#32-results)
 - [4. Acceptance Testing](#4-acceptance-testing) — [4.0 Heuristic evaluation](#40-heuristic-evaluation-iteration-3) · [4.0.1 Usability improvements](#401-usability-improvements-iteration-4) · [4.1 Plan](#41-plan-iteration-3-final) · [4.2 Results](#42-results-iteration-4-uat) · [4.3 UAT cycle 2](#43-results-iteration-5-uat-cycle-2)
-- [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan-draft) · [5.2 Results](#52-results) — [Alpha](#alpha-testing-2026-11-30) · [Beta](#beta-testing-2026-12-07--12-11)
+- [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan) · [5.2 Results](#52-results) — [Alpha](#alpha-testing-2026-11-30) · [Beta](#beta-testing-2026-12-07--12-11) · [5.3 Telemetry](#53-telemetry-iteration-5)
 
-> Team 3 (ROCKY) · Last updated: 2026-12-03 (Iteration 5)
+> Team 3 (ROCKY) · Last updated: 2026-12-04 (Iteration 5)
 
 ## 0. Overview
 
@@ -16,7 +16,7 @@ In Iteration 3 the Android app is connected to the AI pipeline. The app uploads 
 
 In Iteration 4 accounts, Library and bands moved to the server database, the original-lineup input was removed (ROCKY decides from the recording), and a personal practice mode was added. The team ran the in-class UAT on 2026-11-16, decided on changes on 2026-11-18, and implemented them in PR #27 (merged into `app/my-band` on 2026-11-20) and PR #29 (pipeline, under review). This iteration adds the Iteration 4 test results (2.2), the usability changes made for the Iteration 3 heuristic evaluation (4.0.1), and the UAT scenarios, results and follow-up actions (4.1, 4.2).
 
-In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction, the TAB fingering library, the piano and synth keyboard arrangement, the two-hand keyboard score, the guitar-count models, the chord names and the rests in the band scores (3.2).
+In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. The plan for the alpha and beta tests is summarized in 5.1 and the telemetry for the beta (data, metrics and their link to the user stories) in 5.3. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction, the TAB fingering library, the piano and synth keyboard arrangement, the two-hand keyboard score, the guitar-count models, the chord names and the rests in the band scores (3.2).
 
 **System components**
 
@@ -36,7 +36,7 @@ In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alp
 | 2. Unit & Integration Testing | Iteration 2 | Iteration 5 results for all components (2.2); all targets met except Android UI (39.0%) and the new `beat_fix` module |
 | 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete; Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut, keyboard arrangement, two-hand score, guitar-count models, chord names, band-score rests) |
 | 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT cycle 1 results and follow-up actions (4.2); UAT cycle 2 results and changes (4.3, Iteration 5) |
-| 5. Alpha & Beta Testing | Iteration 5 | Plan on the [Beta Testing Plan](Beta-Testing-Plan) page; alpha results and changes (5.2); beta results after 2026-12-11 |
+| 5. Alpha & Beta Testing | Iteration 5 | Plan summarized from the [Beta Testing Plan](Beta-Testing-Plan) page, with the Iteration 4 draft and what changed (5.1); alpha results and changes (5.2); telemetry: data, metrics and user stories (5.3); beta results after 2026-12-11 |
 
 ---
 
@@ -320,6 +320,12 @@ New or changed tests (number of test functions in brackets):
 | `ml/beat_align` | 70% | 96% | **96%** (513/536) ✅ | `pytest -q --cov=.` |
 | `ml/guitar_tab` | 70% | 82% | **79%** (552/698) ✅; 85% (552/652) without `verify_gp5.py` | `pytest -q --cov=.` |
 | `beat_fix` (new) | 70% | – | **15%** (220/1495) ❌ | `pytest -q --cov=.` in `experiments/beat-fix` |
+
+Coverage reports (evidence): the merged unit + emulator JaCoCo report of the CI run on 2026-12-02, and `coverage report` for each Python component on 2026-12-03 (same omit lists as the table).
+
+![Android coverage, Iteration 5](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-03/images/iter5_android_coverage.png)
+
+![Python coverage, Iteration 5](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-03/images/iter5_python_coverage.png)
 
 Files below the target, or new in Iteration 5:
 
@@ -769,7 +775,22 @@ What we take from it:
 
 #### Iteration 5
 
-No thresholds were declared before the Iteration 5 evaluations, so they are reported as exploratory, with the decision each one led to. T1–T6 were not re-run.
+No thresholds were declared before the Iteration 5 evaluations, so they are reported as exploratory, with the decision each one led to.
+
+The full T1–T6 evaluation on band14 was not re-run in Iteration 5; the latest full results are the Iteration 4 ones above. Each Iteration 5 change was evaluated on its own, as listed below. As of 2026-12-04, the pipeline deployed on gpu22 (`/data/pipeline`) is `eeea21e` (PR #74, 2026-11-30), checked by comparing the MD5 of `unified.py`, `publish_scores.py` and `piano_score.py` with the repository; the later merges #75, #80, #82 and #83 are not deployed yet.
+
+| Evaluation | Date | Code in the repository (merge commit) |
+|---|---|---|
+| MuScriptor batch size and prelude | 2026-11-23 | Not merged (the current setting was kept); run script `/data/rwc-eval/batch-exp/rwc_batch_exp.py` on the gpu05 volume |
+| Live-audio crowd removal | 2026-11-19 – 11-22 | `6dca36d` (PR #45, `ml/eval/live_crowd_eval/`); pipeline versions per run in the report, 2.6 |
+| Beat and bar correction | 2026-11-26 – 11-29 | `12795ef` (PR #58, `main`), `4ced8ce` (PR #63, pipeline) |
+| tuttut 0.0.6 → 0.0.7 | 2026-11-12 | `640e843` (PR #17) |
+| Keyboard arrangement | 2026-11-24 – 12-03 | `323a44a` (PR #65); follow-up `21de438` (PR #83) |
+| Two-hand keyboard score | 2026-11-27 | `17b1ecb` (PR #56), `eeea21e` (PR #74); record `5b49b28` (PR #81) |
+| Guitar-count models | 2026-11-20 – 12-02 | `6605170` (PR #30); default `f27c331` (PR #75), `9541353` (PR #76) |
+| Chord names | 2026-12-02 | `77e6b85` (PR #46), `f83ebd7` (PR #80) |
+| Rests in the band scores | 2026-12-03 | `5ec2f94` (PR #82); record `7f71cef` (PR #87) |
+
 
 **MuScriptor batch size and prelude, `rwc_band12`, 2026-11-23**
 
@@ -1237,24 +1258,40 @@ PR #47 was checked by CI (build, server and `android-e2e` jobs; 163 server tests
 
 ## 5. Alpha & Beta Testing
 
-> Draft. To be finalized in Iteration 5.
+### 5.1 Plan
 
-### 5.1 Plan (draft)
+The full plan for the beta week is the [Beta Testing Plan](Beta-Testing-Plan) page (version 1.0, submitted 2026-11-29; changes are listed in its change log). This section summarizes it. The draft written in Iteration 4 is kept at the end of this section, with what changed and why.
 
-> The final plan for the beta week is on the [Beta Testing Plan](Beta-Testing-Plan) page. The draft below is kept for reference.
+**Alpha (in class, 2026-11-30)**
+- **Participants and setting:** four students from other teams, assigned by the course; in class, with the build registered on One Store and team members present.
+- **Scenarios and what is recorded:** five scenarios S1–S5 based on the UAT stories (S1 generate scores for my band: AT1; S2 a missing instrument part: AT2; S3 track generation while using the app: AT4; S4 keep and reopen my scores: AT6; S5 share scores with my band), then free use. Each tester filled in the team's alpha sheet: completion of each scenario (success unaided, success with help, failed, not tested), the System Usability Scale (SUS), five questions on processing time, score quality, the AI-generated part, the guitar count and intention to use, and free comments. The alpha test was also the rehearsal of the server-side telemetry (5.3); the alpha testers' data is not used in the beta results.
 
-**Alpha**
-- **Participants and setting:** 3–5 testers from other teams or the TAs, in person, with a team member observing.
-- **Scenarios:** user stories AT1–AT7, then free exploration. We record task completion, time taken, points of confusion, and errors.
+**Beta (in the wild, 2026-12-07 – 12-11)**
+- **Release:** the Android app on One Store (review passed on 2026-11-25), built from `app/my-band`; the update with the revised privacy notice and the app-side telemetry is released by 2026-12-06. Release used: **[TODO: version name and commit of the 12/6 One Store build]**. Server: gpu22, reached through the public HTTPS entrance, up to four songs at a time.
+- **Participants and schedule:** at least 5 and a target of 8 recruited testers outside the course (members of university band clubs who play guitar, bass, keyboard or drums and have an Android phone; first from the needs-survey respondents who left contact details, then through band-club group chats), plus the 4 in-class testers assigned by the course, reported separately. Team accounts are excluded. Testers use their own phones with no team member present. One reminder on 12/09; data extraction and analysis on 12/12.
+- **Beta questions and success criteria:** Q1 where users get stuck or give up, Q2 whether the progress display matches the processing, Q3 which errors stop users, Q4 how usable the AI results are; criteria S1–S4 with thresholds (5.3).
 
-**Beta**
-- **Release:** APK attached to a GitHub Release (tag `v1.0-beta`), with the matching commit and release date.
-- **Participants and schedule:** about 10 members of university band clubs, recruited from respondents to our needs survey who left contact details. Testing period of about one week.
+**Feedback and bug handling (alpha and beta)**
+- **Feedback:** inside the app: the star rating and optional comment on the last page of each score (score quality), and "Report a problem" from a score's ⋮ menu or My info (problems while using the app). Rating comments are grouped into themes by two members independently. For the beta, short interviews with testers are planned to interpret the usage data **[TODO: confirm; the Beta Testing Plan 6.1 says no separate survey or interviews]**.
+- **Triage:** every bug becomes a GitHub Issue (labels `beta`, severity, priority, component); one member on duty per day triages new reports, failed jobs and abandoned jobs. Severity: Critical (crash, ANR, data loss, wrong or missing output files, another user's results visible, server down), Major (a core task cannot be completed or a feature gives a wrong result), Minor (cosmetic or confusing, with a workaround). Priority: P0 every Critical bug, fix or workaround within 24 hours; P1 Major bugs in the core task, during the beta if possible; P2 the rest, before the final release if time allows.
+- **Fix verification:** a test that fails before and passes after, CI green; the steps repeated on a phone with the fixed build or server; server and pipeline fixes deployed with the team's procedure (backup, rollback, recorded with `record_deploy.sh`); app fixes shipped as a One Store update; a crash must not recur on the new app version in Crashlytics. All Critical issues are closed before the final release (2026-12-13).
 
-**Feedback and bug handling (both)**
-- Feedback is collected with a Google Form and short interviews. Bugs are filed as GitHub Issues.
-- Severity: Critical (crash, data loss, wrong output files), Major (a user story cannot be completed), Minor (cosmetic).
-- All Critical issues are fixed before the beta release and the final release. A fix is verified by re-running the related tests and the user story.
+#### Original draft (Iteration 4) and what changed
+
+| Draft (Iteration 4) | Final plan | Why |
+|---|---|---|
+| Alpha: 3–5 testers from other teams or the TAs; AT1–AT7 and free exploration | 4 students assigned by the course; scenarios S1–S5 from AT1, AT2, AT4, AT6 and sharing, plus SUS and five questions | The course assigned the alpha testers. AT7 (export) was removed from the app |
+| Beta release: APK on a GitHub Release (tag `v1.0-beta`) | One Store | The course requires One Store registration (announcement of Iteration 5) |
+| About 10 band-club members from the needs survey | At least 5, target 8, recruited first from the needs survey and then through band clubs; anyone installing from One Store is also counted | The One Store listing is public: it cannot be limited to invited testers (Beta Testing Plan 2.3) |
+| Feedback with a Google Form and short interviews; bugs as GitHub Issues | In-app rating and "Report a problem"; telemetry; bugs as GitHub Issues | A report saved next to the job records can be linked to the job, account and app version (Beta Testing Plan 6.2) |
+
+The draft as written in Iteration 4:
+
+> **Alpha** — Participants and setting: 3–5 testers from other teams or the TAs, in person, with a team member observing. Scenarios: user stories AT1–AT7, then free exploration. We record task completion, time taken, points of confusion, and errors.
+>
+> **Beta** — Release: APK attached to a GitHub Release (tag `v1.0-beta`), with the matching commit and release date. Participants and schedule: about 10 members of university band clubs, recruited from respondents to our needs survey who left contact details. Testing period of about one week.
+>
+> **Feedback and bug handling (both)** — Feedback is collected with a Google Form and short interviews. Bugs are filed as GitHub Issues. Severity: Critical (crash, data loss, wrong output files), Major (a user story cannot be completed), Minor (cosmetic). All Critical issues are fixed before the beta release and the final release. A fix is verified by re-running the related tests and the user story.
 
 ### 5.2 Results
 
@@ -1299,3 +1336,35 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 #### Beta testing (2026-12-07 – 12-11)
 
 Results are added after the beta week (data extraction on 2026-12-12). Measures and success criteria are defined on the [Beta Testing Plan](Beta-Testing-Plan) page: task completion, star ratings and comments, "Report a problem" submissions, crashes and ANRs, and response time.
+
+### 5.3 Telemetry (Iteration 5)
+
+Details, event lists and privacy handling are in the [Beta Testing Plan](Beta-Testing-Plan), Section 3; this section summarizes what we collect, what we track and how it relates to the user stories in the [Requirements and Specifications](Requirements-and-Specifications).
+
+**Usage data collected**
+
+| Source | What it records | Instrumentation | Status (2026-12-04, `app/my-band`) |
+|---|---|---|---|
+| Job records (`experiment_jobs`) | One row per job, also failed, rejected and unrated ones: account and mode, created / started / finished time, processing seconds, input audio length, start and end of each pipeline stage, failure code, rejection reason, guitar-count model and prediction | I1, I2, I6 | In place (PRs #59, #68, #69) |
+| Ratings, Library, bands (`ratings`, `works`, `bands`, `band_members`, `shared_scores`) | Star ratings and comments; each member's saved scores with mode; bands, members and shared scores, with times | – | In place (PRs #24, #55) |
+| App events (`app_events`, `POST /events`) | One event per step of the main flow (open, sign-up/login, mode, instruments, file picked or rejected, upload, progress shown, leave/cancel/retry, result opened, playback, page turn, key change, rating, Library, band features, errors shown), with account number, app version, device and OS; no email, nickname, audio or file name | I5 | Server in place (PR #78); app side in PR #88 (open) |
+| Request log (`request_log`) | Route, status code and duration of each API request | I8 | In place (PR #78) |
+| Bug reports (`bug_reports`) | "Report a problem" from the app, with screen, app version, device and job | I10 | In place (PR #67) |
+| Crashes and ANRs (Firebase Crashlytics) | Stack trace, device, OS, app version and current screen | I7 | **[TODO: status; not found in `app/my-band` on 12/04]** |
+| Server log and Pod status | API log and Pod status changes copied to the volume every minute, query values masked, kept 14 days | I3 | In place (PR #71) |
+| Health check | `GET /health` through the public entrance every 5 minutes, from gpu05, with Slack alerts | I4 | In place (PR #86); release check done on 2026-12-03 |
+| Extraction | Beta-week rows of all sources to CSV, accounts by number only | I9 | In place (PR #71) |
+
+**Metrics, success criteria and the user stories they check**
+
+| Beta question | Metrics (Beta Testing Plan 3.3) | Success criteria | User stories |
+|---|---|---|---|
+| Q1. Where do users get stuck or give up? | Funnel from app events (M1), jobs submitted (M2), job success rate (M3), input rejections (M4), users with a complete score (M5), mode and instruments (M11) | S1-a ≥ 80% of active users obtain a complete score; S1-b job success rate ≥ 90%; S1-c false rejections ≤ 5%; S1-d drop-off per step (reported) | US-01 choose mode and lineup, US-02 upload a song, US-03 get parts, US-16 practice one instrument, US-10/US-11 sign in and create an account |
+| Q2. Does the progress display match the processing? | Processing time (M8), wait time (M9), progress gap (M10), abandoned jobs (M14) | S2-a processing time for a 3-minute song, 90th percentile ≤ 10 minutes (NFR-04); S2-b, S2-c reported | US-15 track progress, US-08 retain an in-progress request |
+| Q3. Which errors stop or surprise users? | Failures by error code (M3), server availability (M15), crashes (M16), ANR rate (M17), errors shown (M18), API response time (M19) | S3-a ANR rate < 1%; S3-b every crash filed as Critical; S3-c server availability ≥ 95% | US-02 (rejections), US-15 (failure and retry), all stories (stability) |
+| Q4. How usable are the AI results? | Star ratings (M6), rating rate (M7), guitar-count decision (M21) | S4-a median rating ≥ 3; S4-b ≤ 30% rated 1–2; S4-c ≥ 10 ratings; S4-d ≥ 95% of complete jobs with valid outputs (as T4); S4-e ≥ 95% of parts playable (as T6) | US-03 get parts, US-04 read scores, US-05 TAB, US-17 rate a result |
+| Feature use (secondary) | Key change (M12), band use (M13), feature events per active user (M20) | reported | US-06 listen, US-07 reopen, US-12 form a band, US-13 share with my band |
+
+A rate criterion is judged pass or fail only on at least 20 jobs (or 20 delivered parts) or 5 active users; with fewer it is reported as indicative (Beta Testing Plan 1).
+
+**Results.** Measured values are added to 5.2 after the beta week (extraction on 2026-12-12).
