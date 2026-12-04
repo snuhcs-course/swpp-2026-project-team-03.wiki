@@ -131,6 +131,7 @@ Each objective is written as a question the beta must answer. For each question 
 | 2026-12-06 | Team installs the released build on all four members' phones and runs AT1, AT6 and AT7 once; release blocked if any Critical bug is found |
 | **2026-12-07 – 2026-12-11** | **Beta week**; one reminder message to recruited testers on 12/09 |
 | 2026-12-12 | Data extraction (I9) and analysis; results added to Testing Documentation 5.2 |
+| 2026-12-12 – 2026-12-13 | Short interviews with 3–5 testers (6.1); summary added to Testing Documentation 5.2 |
 
 The beta week (12/7–12/11) is set by the course and starts right after the Iteration 5 deadline; the final submission is on 12/13.
 
@@ -345,7 +346,7 @@ A result is analyzed as a failure if it was rated 1 or 2, fails an automated che
 
 ### 6.1 Feedback
 
-We do not run a separate survey or interviews (they are optional in the guidelines). Feedback comes from inside the app, through two channels, and testers are told which to use:
+Feedback comes from inside the app through two channels during the beta week, and from short interviews with a few testers after it (added on 2026-12-04, see the change log). Testers are told which in-app channel to use:
 
 | What | Where in the app | Stored in |
 |---|---|---|
@@ -358,6 +359,12 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 - The guide sent to recruited testers explains what to try (one band-mode song, one personal-practice song, opening a result, sharing with a band) and that the rating is on the last page of each score.
 - Testers are told the two channels above: in-class testers in the team's Slack channel, recruited testers in the guide. Because both are inside the app, users who were not recruited can use them too.
 - One reminder message to recruited testers in the middle of the beta week (12/09).
+
+**Short interviews after the beta week** (the Iteration 5 announcement asks for short interviews with beta testers to interpret the usage data):
+- **Who:** 3–5 recruited testers who agree to it, chosen after the data extraction on 12/12 so that different instruments are covered and, where possible, testers who stopped partway (Q1) or gave a low rating (Q4) are included. In-class testers may also be asked and are reported separately.
+- **When and how:** 12/12–12/13, about 10 minutes each, by call, video call or in person. Testers are asked through the contact they used when recruited; taking part is voluntary.
+- **Questions:** where they stopped or hesitated (Q1); whether the progress and the waiting time matched what they expected (Q2); errors they met (Q3); whether they could play from their score and how the AI-generated parts fit (Q4); what we should fix first. The interviewer first looks at that tester's job records (by account number, from I9) so the questions can refer to their own songs and events.
+- **Records:** notes without names or contact details, linked to the account number used in the extracted data; quotes are translated in the results. A summary goes into Testing Documentation 5.2 next to the telemetry. The interviews explain the numbers; they do not change whether a criterion S1–S4 passes.
 
 ### 6.2 Bug handling
 
@@ -404,6 +411,7 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 12/6 | Release check by all four members on their own phones | Team |
 | 12/7–12/11 | Beta week; daily triage and server duty (4.1) | Rotating member on duty |
 | 12/12 | Data extraction (I9), analysis, automated checks on outputs (5.2) | Soobin Jo (analysis), component owners for their bugs |
+| 12/12–12/13 | Short interviews with 3–5 testers (6.1) | Team; interviewers assigned on 12/12 |
 | 12/13 | Results in Testing Documentation 5.2 and the Release Readiness Report; fixes in the final release | Team |
 
 **Telemetry rehearsal at the alpha test (11/30)**
@@ -451,3 +459,4 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 2026-11-29 | 3.4, 3.6 | I3: query values masked, records compressed after a day and deleted after 14 days; I9: exported fields (PR #71) | Team decision (11/29) |
 | 2026-12-03 | 3.4, 4.1 | I4 running on gpu05; alerts in the team's own Slack workspace, naming the member on duty from the roster | Course Slack workspace at its app limit |
 | 2026-12-03 | 7 | I4 release check item done: tunnel stopped on purpose, down and recovery alerts received | Test on 12/3 |
+| 2026-12-04 | 2.2, 6.1, 7 | Short interviews with 3–5 testers after the beta week added (6.1); 6.1 no longer says that no interviews are run | The Iteration 5 announcement asks for short interviews with beta testers; matches Testing Documentation 5.1 |
