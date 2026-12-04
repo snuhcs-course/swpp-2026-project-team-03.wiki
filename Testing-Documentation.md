@@ -16,7 +16,7 @@ In Iteration 3 the Android app is connected to the AI pipeline. The app uploads 
 
 In Iteration 4 accounts, Library and bands moved to the server database, the original-lineup input was removed (ROCKY decides from the recording), and a personal practice mode was added. The team ran the in-class UAT on 2026-11-16, decided on changes on 2026-11-18, and implemented them in PR #27 (merged into `app/my-band` on 2026-11-20) and PR #29 (pipeline, under review). This iteration adds the Iteration 4 test results (2.2), the usability changes made for the Iteration 3 heuristic evaluation (4.0.1), and the UAT scenarios, results and follow-up actions (4.1, 4.2).
 
-In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction, the TAB fingering library, the piano and synth keyboard arrangement, the two-hand keyboard score, the guitar-count models and the chord names (3.2).
+In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction, the TAB fingering library, the piano and synth keyboard arrangement, the two-hand keyboard score, the guitar-count models, the chord names and the rests in the band scores (3.2).
 
 **System components**
 
@@ -34,7 +34,7 @@ In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alp
 |---|---|---|
 | 1. Test Responsibility & Schedule | Iteration 2 | Updated for Iteration 5 |
 | 2. Unit & Integration Testing | Iteration 2 | Iteration 5 results for all components (2.2); all targets met except Android UI (39.0%) and the new `beat_fix` module |
-| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete; Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut, keyboard arrangement, two-hand score, guitar-count models, chord names) |
+| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete; Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut, keyboard arrangement, two-hand score, guitar-count models, chord names, band-score rests) |
 | 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT cycle 1 results and follow-up actions (4.2); UAT cycle 2 results and changes (4.3, Iteration 5) |
 | 5. Alpha & Beta Testing | Iteration 5 | Plan on the [Beta Testing Plan](Beta-Testing-Plan) page; alpha results and changes (5.2); beta results after 2026-12-11 |
 
@@ -58,7 +58,7 @@ Iteration 2 listed the server, pipeline and script owners as TBD; they are fille
 
 **Iteration 4:** the post-UAT changes to the app and server (PR #27) were made by Chaeyeon Kim, who also updated their tests in the same PR (`FailureTest`, `LineupTest`, `AuthFlowTest`, server `test_accounts.py`, `test_ratings.py`, `test_progress.py`). The pipeline change for "no guitar heard, two requested" (PR #29) was written by Chaeyeon Kim with tests in `test_unified.py` and is under review by Jaewook Park. The UAT (Section 4) was prepared and run by the whole team.
 
-**Iteration 5:** new app, server and pipeline features came with their tests in the same PRs (listed in 2.1). Soobin Jo measured the Iteration 5 coverage (2.2) and ran the MuScriptor batching, crowd-removal and beat-correction evaluations (3.2). The keyboard arrangement and the guitar-count models were evaluated by Jaewook Park, the two-hand keyboard score and the chord names by Soonhyung Hong (3.2).
+**Iteration 5:** new app, server and pipeline features came with their tests in the same PRs (listed in 2.1). Soobin Jo measured the Iteration 5 coverage (2.2) and ran the MuScriptor batching, crowd-removal and beat-correction evaluations (3.2). The keyboard arrangement and the guitar-count models were evaluated by Jaewook Park, the two-hand keyboard score, the chord names and the band-score rests by Soonhyung Hong (3.2).
 
 ### When
 
@@ -848,7 +848,7 @@ The largest difference is guitar 1 of 한 페이지가 될 수 있게 (42 of 132
 | Sample song C, bars 2–9 (organ and synth lead) | 34 / 39 | 35 / 39 |
 
 - **Listening:** the team's listening comparison preferred this all-label, chord-scored reduction over arrangements that chose a single label and lost prominent parts, and it was adopted (`keyboard_arrangement/README.md`). The riff counts above and this listening result are exploratory and perceptual findings, not an accuracy estimate against a reference transcription.
-- **Alpha follow-up (PR #83, open):** the alpha testers found dense or wide keyboard passages and suggested using chords to correct stray notes (5.2). A development experiment then estimated chords from the combined audio, independently of MuScriptor, used the confident ones to strengthen the note ranking and fell back to the MIDI-derived chords elsewhere; the team's listening review preferred it for keeping the main melody while removing most audible stray notes. PR #83 proposes it as the pipeline default. That listening result is for the development experiment, not an end-to-end result for PR #83, whose integrated GPU run through PDF and MP3 is still to be checked.
+- **Alpha follow-up (PR #83, merged):** the alpha testers found dense or wide keyboard passages and suggested using chords to correct stray notes (5.2). A development experiment then estimated chords from the combined audio, independently of MuScriptor, used the confident ones to strengthen the note ranking and fell back to the MIDI-derived chords elsewhere; the team's listening review preferred it for keeping the main melody while removing most audible stray notes. PR #83 made it the pipeline default. That listening result is for the development experiment, not an end-to-end result for PR #83, whose integrated GPU run through PDF and MP3 is still to be checked.
 - **Limits:** there is no note-level reference transcription for these songs and no threshold was declared beforehand, so no F1 is reported; the MIDI and hand-limit checks show structural correctness, not musical fidelity. More notes are kept than before (37,442 vs 33,835 on the core songs), which is not in itself a quality gain. For an intro in its own meter (`beat_fix`), the arrangement's bar context may be shifted (known follow-up in the README).
 - **Next check:** before calling the new default validated in the app, run the integrated pipeline through MIDI, PDF and MP3, check drum alignment and riff retention, and check songs with and without an original keyboard.
 - **Documents:** `ml/pipeline/keyboard_arrangement/README.md`; PR #83; experiment code and per-round notes on branch `experiment/piano-synth-midi-20261126` (`experiments/piano-synth/`, round 19: `19_all_merge_prune/README_ko.md`).
@@ -876,17 +876,17 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
 - **Limits:** the penalties were measured on the 11/27 version and not re-measured after the PR #56 review; rhythm kept was re-measured on the merged code for the 24 MIDI files (99.4%). No player rated the scores. Triplets and swing become sixteenths; aligning chord ends shortens a held note under a moving melody.
 - **Document:** `ml/pipeline/benchmarks/2026-11-27-piano-two-hand.md` (PR #81).
 
-**Guitar-count models in the alpha test, 2026-11-20 – 12-02** (Jaewook Park; PR #30; PRs #75, #76 open)
+**Guitar-count models in the alpha test, 2026-11-20 – 12-02** (Jaewook Park; PRs #30, #75, #76)
 
 - **Question:** for a song whose original guitar count is unknown, which of three frozen models (two ExtraTrees and one RBF SVM, using the four existing guitar-count scores plus MuScriptor and RoFormer summaries, one also guitar-stem audio scores) should decide one or two guitars?
 - **Setup:** during the alpha test each new job was assigned one model at random (probability 1/3), stored in the job's manifest and in the server's `experiment_jobs` table and kept on resume, to compare the star ratings per model. The candidate models were developed with folds grouped by artist on the development data; the independent test songs were not used to choose the default, tune settings or inspect errors. If a model step fails, the job falls back to the earlier stereo-then-skyline rule.
 - **Checks:** an isolated GPU run completed through `full_score.mid` with all three models producing a count; this verifies the code path, not accuracy (`GUITAR_COUNT_MODELS.md`).
 - **Result:** only one star rating was submitted during the alpha test, so the ratings cannot separate the three models. In the development cross-validation grouped by artist, the best of the three models was ahead by only one correctly classified case.
-- **Decision (PRs #75, #76, open):** use the four-score ExtraTrees model as the default for new jobs; the small difference does not justify the second RoFormer pass and extra dependencies. This is a deployment choice under sparse alpha feedback, not a new accuracy result; the alpha assignment is kept on resume and the rule stays as the fallback. Merging the PRs alone does not verify or deploy the model on the beta server.
+- **Decision (PRs #75, #76, merged):** use the four-score ExtraTrees model as the default for new jobs; the small difference does not justify the second RoFormer pass and extra dependencies. This is a deployment choice under sparse alpha feedback, not a new accuracy result; the alpha assignment is kept on resume and the rule stays as the fallback. Merging the PRs alone does not verify or deploy the model on the beta server.
 - **Limits:** no independent accuracy is reported for any of the models. Songs chosen by users have no known guitar count, so beta ratings or comments cannot show classifier accuracy by themselves.
 - **Next check:** in the beta deployment, check the pipeline and server paths together, including resume and the fallback to the rule; beta job records show the assigned model, predicted count and any fallback.
 
-**Chord names on the scores, 2026-11-23 – 12-03** (Soonhyung Hong; PR #46; PR #80 open)
+**Chord names on the scores, 2026-11-23 – 12-03** (Soonhyung Hong; PRs #46, #80)
 
 - **What:** one chord per bar or half bar is estimated from the final score MIDI by matching pitch-class templates (major, minor, power chord, 7, maj7, m7). A window whose notes do not clearly fit one chord stays blank, since a wrong chord is worse for a band than none. PR #46 writes the names above the guitar and bass TAB; PR #80 also writes them above the two-hand piano score and once above the full-band score, and keeps them on TAB parts that end before the score.
 - **Checks** (2026-12-02, gpu22 experiment Pod, on the 16 latest app results with 47 guitar and bass TAB parts; section 5 of `ml/pipeline/benchmarks/2026-11-27-piano-two-hand.md`, PR #81):
@@ -895,6 +895,28 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
   - Bar alignment: on bass TAB the chord root was among the bar's bass notes for 85% of chords on newly drawn parts and 83% on parts that had chords before; shifting the chords by one bar lowers this to 26%.
   - One `piano.pdf` (N.Flying, "Flashback") was drawn with MuseScore 3.2.3 and checked page by page: the chord names sit above the right-hand staff on their beats.
 - **Limits:** these checks show that chords land on the right bars and beats, not that the chord names are correct; no song was checked against reference chords, for PR #46 or PR #80. The full-band score with chord names has not yet been drawn with MuseScore; it is checked by unit tests only.
+
+**Fewer rests in the full-band and drum scores, 2026-12-03** (Soonhyung Hong; PR #82)
+
+- **Question:** feedback said the full-band score has too many rests. MuseScore splits a guitar or bass staff into several voices when the notes of one chord end at different times, and fills each voice with rests and ties; in the drum score most rests belong to the lower voice (bass drum, pedal hi-hat). Can the scores show fewer rests without moving any note? (The app's guitar and bass screens use TAB and are not affected.)
+- **Method:** guitar and bass tracks are turned into one voice before MuseScore draws them (snapped to the sixteenth grid, one chord with one length per onset, cut at the next onset, gaps shorter than an eighth note filled); in the drum score only the rests of the lower voice are hidden, keeping their length. Only the PDFs change: `band.mid`, the MP3 and the measure positions stay the same, and if one step fails only that part is drawn the old way.
+- **Setup:** 5 server runs drawn again with MuseScore 3.2.3 (as on the server) in a gpu22 experiment Pod, output in an experiment folder only.
+
+| Guitar and bass staves | Before | After |
+|---|---|---|
+| Bars split into two voices | 155 | **0** |
+| Voice rests | 216 | **0** |
+| All rests | 1,202 | **789** |
+| Rests of a sixteenth or shorter | 96 | 27 |
+| Ties | 1,778 | 1,475 |
+| Notes lost | | 0 |
+
+| Drums | Before | After |
+|---|---|---|
+| Visible rests | 1,429 | **359** |
+
+- **Limits:** 5 runs only, and no player was asked whether the scores are easier to read. The server does not redraw finished songs; each song needs `publish_scores.py` again after deployment.
+- **Document:** `ml/pipeline/benchmarks/2026-12-03-band-rests.md` (PR #87), with before and after images.
 
 #### Written interviews, round 2 (final pipeline, in progress, Iteration 5)
 
@@ -962,7 +984,7 @@ The table follows up every issue from the heuristic evaluation in 4.0, in order 
 | No indication of which bar is playing (visibility of system status, 2) | Score following: the bar being played is highlighted and pages turn with the audio (`MeasureClock`, `MeasureLayout`; `MeasureTest`, 11 tests, 99.6% coverage). Page indicator "2 / 3". | Not raised by the UAT testers. In the team meeting of 2026-11-18 two problems were found: in the full-score view the highlighted bar is one bar off the audio, and personal mode moves line by line instead of bar by bar. | Resolved in Iteration 5: the bar offset and personal-mode following were fixed (PRs #33–#35, merged 2026-11-20), and a tapped bar starts playback from that bar (PR #77). |
 | Crowded result screen, small score area (aesthetic and minimalist design, 2) | New layout: instrument choices at the top in fixed positions (full band / piano, drums / bass, guitar; instruments not in the song are grey), the score in the middle, swiped page by page, and the playback bar at the bottom, also in full screen. The save button and export were removed; band sharing, key change, follow mode and full screen are in the ⋮ menu. Instrument cells were made thinner (about 26 dp high) to give the score more room. | In the UAT one tester rated finding the AI-generated piano 3/5 because the piano chip needed scrolling; the fixed grid shows every instrument without scrolling. | Resolved. |
 | Misleading error, developer exception text (help users recover from errors, 2) | Failure messages rewritten in plain language with the cause and the next step. After the UAT, "Retry" is offered only for connection problems; other server failures show a pop-up with the reason and "Make a new one", and the song leaves the list. | UAT S3-2 (retry) and S3-3 (rejected input) accepted by both testers, 5/5 each. Tests: `FailureTest`, `test_failure_messages.py`. | Resolved. |
-| "기타" also reads as "other"; no chord symbols; unnatural phrasing (match with the real world, 1) | Phrasing reviewed (e.g., "당신의 밴드" removed); Korean/English language setting added (`I18n.kt`); each instrument chip has an icon. | No language problems were reported in the UAT; the TA asked for Korean button names, which the Korean setting now uses. | Partly resolved. Since Iteration 5, guitar and bass TAB show a chord name per bar (PR #46); chord names above the piano and full-band scores are in PR #80 (open; 3.2). |
+| "기타" also reads as "other"; no chord symbols; unnatural phrasing (match with the real world, 1) | Phrasing reviewed (e.g., "당신의 밴드" removed); Korean/English language setting added (`I18n.kt`); each instrument chip has an icon. | No language problems were reported in the UAT; the TA asked for Korean button names, which the Korean setting now uses. | Partly resolved. Since Iteration 5, guitar and bass TAB show a chord name per bar (PR #46); chord names above the piano and full-band scores were added in PR #80 (3.2). |
 | Users must remember the original lineup (recognition rather than recall, 1) | The original-lineup screen was removed (2026-11-13). ROCKY decides from the recording which parts are transcribed and which are generated. | UAT S1-1: the app does not ask for the original lineup; accepted by both testers, 5/5. | Resolved. |
 | A deleted score cannot be restored; Back returns to the New tab (user control and freedom, 1) | Not changed. Deleting still asks for confirmation first. | — | Open, low priority: the UAT findings (4.2) were handled first. |
 | No playback speed, section repeat or zoom (flexibility and efficiency, 1) | Pinch zoom (up to 4×), full-screen score and key change were added. | — | Partly resolved. Playback speed and A–B repeat are not planned for this release. |
@@ -1128,7 +1150,7 @@ The TA reviewed the draft sheet with a demonstration of the app and asked for ch
 
 #### Key findings and changes made
 
-The team discussed the results on 2026-11-18. The changes were implemented in PR #27 (app and server, merged into `app/my-band` on 2026-11-20, CI passed) and PR #29 (pipeline, open).
+The team discussed the results on 2026-11-18. The changes were implemented in PR #27 (app and server, merged into `app/my-band` on 2026-11-20, CI passed) and PR #29 (pipeline, merged into `ml/unified-pipeline`).
 
 | UAT finding | Source | Change | Status |
 |---|---|---|---|
@@ -1264,9 +1286,9 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 
 | Finding | Source | Change |
 |---|---|---|
-| Some piano passages are hard to play with two hands (wide spreads, many notes at once); extracting the chords first could correct wrong notes | Tester 2 (S1, Q2), tester 1 (Q2) | Keyboard notes are ranked against chords estimated from the audio, with the MIDI-derived chords where the audio is unclear (Jaewook Park, PR #83, open; checked by listening in a development experiment only, 3.2). The keyboard score is written as one two-hand grand staff, at most 4 notes in the right hand and 3 in the left: on a sample song, clef changes 71 → 0 and bars with several voices 97 → 0 (PRs #56, #74). The same clean-up of rests and playability is applied to guitar and bass |
-| Tap a place on the score to move playback there | Tester 3 (S2) | Tapping a bar starts playback from that bar, keeping the play or pause state (PR #77, open) |
-| Guitar-count model | Alpha job records (`experiment_jobs`) | During the alpha period each song used one of three guitar-count models; the four-score ExtraTrees model is proposed as the default for new jobs (PRs #75, #76, open; 3.2) |
+| Some piano passages are hard to play with two hands (wide spreads, many notes at once); extracting the chords first could correct wrong notes | Tester 2 (S1, Q2), tester 1 (Q2) | Keyboard notes are ranked against chords estimated from the audio, with the MIDI-derived chords where the audio is unclear (Jaewook Park, PR #83, merged; checked by listening in a development experiment, 3.2). The keyboard score is written as one two-hand grand staff, at most 4 notes in the right hand and 3 in the left: on a sample song, clef changes 71 → 0 and bars with several voices 97 → 0 (PRs #56, #74). The same clean-up of rests and playability is applied to guitar and bass |
+| Tap a place on the score to move playback there | Tester 3 (S2) | Tapping a bar starts playback from that bar, keeping the play or pause state (PR #77) |
+| Guitar-count model | Alpha job records (`experiment_jobs`) | During the alpha period each song used one of three guitar-count models; the four-score ExtraTrees model is now the default for new jobs (PRs #75, #76; 3.2) |
 | Processing feels slow | Testers 2 and 3 (Q1) | Up to four songs run at once on gpu22 (PR #50). Stage times and song length are recorded for every beta job (PRs #68, #69) to report waiting and processing time separately |
 | Scores are usually read on a tablet or paper; PDF export would help | Tester 4 | Not changed for the beta. The two-page view on wide screens (PR #52) covers Fold phones and tablets; export was removed on 2026-11-13 and stays out of scope |
 | "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Open: wording to be reviewed with the beta feedback |
