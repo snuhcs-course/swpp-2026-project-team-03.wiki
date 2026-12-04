@@ -1334,6 +1334,17 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 | "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Open: wording to be reviewed with the beta feedback |
 | One network error at the start of S3 although data was on | Tester 3 | Connection loss now cancels the job at once with a clear message (4.3); the event is recorded in the beta telemetry to check how often it happens |
 
+**Usage data recorded in the alpha test.** The alpha test was the rehearsal of the server-side telemetry (5.1). On 2026-12-04 the job records of 2026-11-30 were read from a read-only copy of the server database (`experiment_jobs`):
+
+| Check | Result |
+|---|---|
+| Jobs created on 2026-11-30 (14:02–16:26 KST) | 16: 15 complete, 1 cancelled, none failed |
+| State, start and end time, processing seconds, input audio length, start and end of each pipeline stage, account, mode (PRs #68, #69) | Recorded for 16 of 16 jobs |
+| Guitar-count model and prediction | Prediction recorded for the 11 jobs that ran the guitar-count stage; the other 5 (4 complete jobs without that stage and the cancelled job) have none |
+| "Report a problem" submissions (PR #67) | 0 that day |
+
+App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlytics (I7) were not in place at the alpha test, so they were not checked there (status in 5.3).
+
 #### Beta testing (2026-12-07 – 12-11)
 
 Results are added after the beta week (data extraction on 2026-12-12). Measures and success criteria are defined on the [Beta Testing Plan](Beta-Testing-Plan) page: task completion, star ratings and comments, "Report a problem" submissions, crashes and ANRs, and response time.
