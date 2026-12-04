@@ -1181,6 +1181,8 @@ The changes in PR #27 were checked by the CI suites (2.2: 104 unit, 24 emulator 
 
 ### 4.3 Results (Iteration 5, UAT cycle 2)
 
+> The submitted analysis report for this cycle (acceptance rate, comments and plans for release) is on the page [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
+
 #### Sessions and testers
 
 | Session | Date | Tester | Device |
