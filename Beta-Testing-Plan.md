@@ -156,7 +156,7 @@ ROCKY passed the One Store review on 2026-11-25 and is installed from One Store 
 | Server DB `works` | Each member's Library: job ID, personal or band mode, time saved. Completed jobs are saved automatically, so this links each completed job to its account | Exists (PR #55) |
 | Server log | Job cancellations because the app stopped asking for progress; key-change jobs | Exists; kept on the volume during the beta (I3) |
 | **Pod status changes** | Phase, failure reason (for example out of memory), exit code, scheduling messages and restarts of the API and pipeline Pods | **To add (I3)** |
-| **Firebase Crashlytics** | App crashes (stack trace, device model, OS version, app version, last screen) and ANRs | **To add (I7)** |
+| **Firebase Crashlytics** | App crashes (stack trace, device model, OS version, app version, last screen) and ANRs | Added (I7, PR #89) |
 | **Server DB `app_events`** | App events (3.2), sent by the app in batches; kept on the phone and sent later if offline | **To add (I5)** |
 | **Server DB `request_log`** | One row per API request: route, status code, duration in ms | **To add (I8)** |
 
@@ -234,7 +234,7 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 | I4 | Health check every 5 minutes, results to a log file, alert to the team (4.1); running on gpu05 since 2026-12-03 | 12/6 | Soobin Jo |
 | I5 | `POST /events` and the `app_events` table; event calls in the app (3.2) | 12/6 | Chaeyeon Kim (server), Soonhyung Hong (app) |
 | I6 | Start and end time of each pipeline stage per job, saved with the job record | 11/30 | Jaewook Park |
-| I7 | Firebase Crashlytics in the app, with the screen name as a custom key | 12/6 | Soonhyung Hong |
+| I7 | Firebase Crashlytics in the app, with the screen name as a custom key; merged in PR #89 (12/4): collection starts only after the terms are accepted, and release builds fail without `app/google-services.json` | 12/6 | Soonhyung Hong |
 | I8 | Request-timing middleware and the `request_log` table | 12/6 | Chaeyeon Kim |
 | I9 | Data extraction script: copies the beta-week rows of all sources into CSV files with account numbers only: no email, nickname, password hash, song title or bug-report contact (3.6) | 11/30 | Soobin Jo |
 | I10 | Report a problem in the app (score ⋮ menu and My info), `POST /bug-reports` and the `bug_reports` table (6.1, 6.2); implemented in PR #67 | 12/6 | Chaeyeon Kim |
@@ -421,7 +421,7 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 
 **Telemetry check at the release check (12/6)**, for the instrumentation added after the alpha test
 - [ ] A bug report sent from a team phone appears in `bug_reports` (I10).
-- [ ] A test crash sent from a team phone appears in Crashlytics with the screen name (I7).
+- [x] A test crash sent from a team phone appears in Crashlytics with the screen name (I7). Done 12/4 with a debug build of `app/my-band` cd42930 (the test button exists only in debug builds): crashes from an emulator and a Galaxy S23 Ultra reached the console, with `screen = account`.
 - [ ] The funnel and feature events of the team's test run appear in `app_events` (I5).
 - [ ] `request_log` has rows for the requests of the test run (I8).
 - [x] The health check has been running and alerts the team when the server is stopped on purpose (I4). Checked 2026-12-03: `rocky-tunnel` deleted on gpu22 at 14:45, down alert in Slack after two failed checks, recovery alert after the Pod was recreated from `server/k8s/ws2/tunnel-pod.yaml` (4.2 step 3).
@@ -460,3 +460,4 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 2026-12-03 | 3.4, 4.1 | I4 running on gpu05; alerts in the team's own Slack workspace, naming the member on duty from the roster | Course Slack workspace at its app limit |
 | 2026-12-03 | 7 | I4 release check item done: tunnel stopped on purpose, down and recovery alerts received | Test on 12/3 |
 | 2026-12-04 | 2.2, 6.1, 7 | Short interviews with 3–5 testers after the beta week added (6.1); 6.1 no longer says that no interviews are run | The Iteration 5 announcement asks for short interviews with beta testers; matches Testing Documentation 5.1 |
+| 2026-12-04 | 3.1, 3.4, 7 | I7 merged (PR #89) and checked: test crashes from an emulator and a phone reached Crashlytics with the screen name; collection starts only after the terms are accepted; release builds require `app/google-services.json` | I7 done |
