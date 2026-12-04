@@ -1,6 +1,6 @@
 # ROCKY — AI-Powered Band Scores
 
-Team 03 · 영양실조 \| Version 0.4 \| November 20, 2026
+Team 03 · 영양실조 \| Version 0.5 \| December 4, 2026
 
 ## 1. Document Revision History
 
@@ -10,10 +10,11 @@ Team 03 · 영양실조 \| Version 0.4 \| November 20, 2026
 | 0.2 | 2026-10-23 | Narrowed the scope from re-arranging any song for any lineup to band songs only: parts in the original are transcribed as recorded, and only selected instruments absent from the original are generated. Rewrote US-03 and NFR-02 accordingly; added US-11 (sign-up and sign-out), US-12 (form a team), US-13 (share a song with my team), labeling of AI-generated parts, and NFR-10 (per-user results, except songs shared with the owner's team); reordered US-01/US-02 so the lineup is chosen before upload, as in the app; added a survey-findings section (48 respondents) mapped to requirements; added Iteration 2 implementation status and planned improvements (multi-song upload, per-song progress, browsing while processing, background processing, key change); updated the wireframe, scope boundaries, and validation plan. Removed the 4/4-only input restriction, which came from the dropped arrangement model. |
 | 0.3 | 2026-11-06 | Connected the requirements to the working app, server, and final pipeline. Added US-14 (enter the original lineup) and US-15 (track progress while using the app, from PL-02 and PL-03). Added one or two guitars to US-01 and two-guitar handling to US-03. Rewrote US-07 and US-10 for server-side accounts and results; rewrote US-09 to cover sharing and saving PDF and MIDI files; replaced team member lookup with invite codes in US-12 and made one shared library per band the target of US-13. Fixed the input to MP3 and WAV, replaced the band-song restriction with a notice on the upload screen, set the latency target, redefined lineup fidelity for guitar counts, and revised the access-control and device requirements. Added PL-07 (cancel removes queued GPU work) and removed PL-01 (multi-song upload) and PL-05 (key change). Added live and cover versions to the scope, and moved key change, lyric alignment, and score editing out of scope. Redrew the wireframe with transition arrows and failure handling, and updated the evaluation set, musician evaluation, and scope. Selected seven user stories for UAT and linked them to the requirements. |
 | 0.4 | 2026-11-20 | Applied the results of the written musician evaluation (12 answers on three songs) and the in-class UAT (November 16). Removed the original-lineup input: ROCKY now decides from the recording which parts are transcribed and which are generated, and US-14 (enter the original lineup) and the regenerate-with-another-guitar-count option were dropped. Added a personal practice mode (US-16) next to band mode, score ratings (US-17), and key change (PL-05, now implemented). Removed exporting and saving score files to the phone (US-09). Added terms agreement and onboarding slides to US-11 and removed the email verification code and the instrument question from sign-up; members now choose one or more instruments when they create or join a band, band roles were removed, and a band has at most eight members. Completed results are now saved to the Library automatically. Server failures are reported and removed from the progress list; retry is offered for connection problems. When no guitar is found in the original and two guitars are requested, one guitar is generated with a notice. Inputs now also include FLAC and OGG, and recordings that are too short, nearly silent, or have almost no band-instrument sound are rejected. Moved the server-side account and band database and server-side cancellation to implemented; the personal Library is still kept on the phone. Added the musician-evaluation results and the changes made in response (Section 8.2), the UAT results (Section 8.3), updated the UAT wording with the reasons for each change, and replaced the wireframe with numbered screens of the current app and a description of the transitions and failure handling. |
+| 0.5 | 2026-12-04 | Applied the results of the second UAT cycle (November 23), the alpha test (November 30), and the Iteration 5 AI evaluations, and prepared the requirements for the beta week (December 7–11). The app now reaches the server over a public HTTPS address without USB or a laptop, so this limitation was removed. The Library and the profile settings now follow the account to another phone (AC-07-3 met), and an account can be signed in on one phone at a time (AC-10-3). Sign-up again requires an email verification code (removed in v0.4, restored because accounts could be made with addresses that do not exist), and password reset (AC-10-4) and account deletion (AC-11-6) were added; the terms of use (version 3) now list the usage and error records collected during the beta. Added US-18 (report a problem from the app). Added the two-page view on wide and foldable screens and page jumping (AC-04-6, AC-04-7), the mid-song meter-change notice (AC-04-8), tapping a bar to play from there (AC-06-5), and the 24-hour limit on playback audio (AC-06-6). A lost connection now cancels the song at once instead of offering a retry (AC-15-4), and per-song Library actions moved to each song's ⋮ menu (AC-13-5). PL-08 (chord symbols) moved from planned to implemented. Updated NFR-03, NFR-04, NFR-05, NFR-07, and NFR-08. Separated what is merged from what is deployed on the server (Section 5.1). Added the UAT cycle 2 and alpha results with the changes made for each finding (Sections 8.3, 8.4), the Iteration 5 AI evaluations (Section 8.1), and the status of the second written interview round (Section 8.2). Updated the scope: live-audio preprocessing was evaluated and not adopted, and PDF export stays out of scope. |
 
 ## 2. Project Abstract
 
-ROCKY is an Android application that turns a recording of a band song into rehearsal-ready scores. University band clubs often spend hours transcribing parts by ear, and a member whose instrument is not in the original song usually sits out. In band mode, a user selects the band's lineup of keyboard, one or two guitars, bass, and drums and uploads a full-length recording. ROCKY decides from the recording which instruments the original uses, transcribes each selected instrument that appears in the original as recorded, and generates a fitting part, marked as AI-generated, for each selected instrument the original lacks. When guitar counts differ, it compresses two guitars into one playable part or generates a second guitar. In personal mode, a player picks one instrument and receives only that score. Users receive scores with tablature for guitar and bass, follow processing while using the app, listen to synthesized audio while reading a score, change the key, rate a result, find every completed result in their Library, and share results with their band.
+ROCKY is an Android application that turns a recording of a band song into rehearsal-ready scores. University band clubs often spend hours transcribing parts by ear, and a member whose instrument is not in the original song usually sits out. In band mode, a user selects the band's lineup of keyboard, one or two guitars, bass, and drums and uploads a full-length recording. ROCKY decides from the recording which instruments the original uses, transcribes each selected instrument that appears in the original as recorded, and generates a fitting part, marked as AI-generated, for each selected instrument the original lacks. When guitar counts differ, it compresses two guitars into one playable part or generates a second guitar. In personal mode, a player picks one instrument and receives only that score. Users receive scores with tablature for guitar and bass, a two-hand keyboard score, and chord names above the bars, follow processing while using the app, listen to synthesized audio while the score follows the playback, tap a bar to play from there, change the key, rate a result, find every completed result in their Library on any phone they sign in to, share results with their band, and report problems from the app.
 
 ## 3. Customer
 
@@ -57,7 +58,7 @@ In October 2026 the team surveyed 48 band-club members (guitar 22, drums 11, key
 
 ## 4. Competitive Landscape
 
-ROCKY combines uploaded-audio analysis with as-recorded transcription of every band part and generation of parts the original lacks, delivered as playable notation. The table summarizes the primary product emphasis of the comparable services; ROCKY entries describe functionality in the Iteration 4 app.
+ROCKY combines uploaded-audio analysis with as-recorded transcription of every band part and generation of parts the original lacks, delivered as playable notation. The table summarizes the primary product emphasis of the comparable services; ROCKY entries describe functionality in the Iteration 5 app.
 
 | Capability | Moises | Guitar2Tabs | Songsterr | ROCKY |
 |---|---|---|---|---|
@@ -73,7 +74,7 @@ Unlike transcription-only tools, ROCKY also writes new parts for instruments the
 
 ## 5. Functional Requirements
 
-The following user stories describe the mandatory release scope. Every story has a testable Given–When–Then acceptance scenario. Acceptance criteria check that the right parts are delivered in the right form; transcription accuracy and the musical quality of generated parts are assessed separately (Section 8). Section 5.1 reports what the Iteration 4 app implements.
+The following user stories describe the mandatory release scope. Every story has a testable Given–When–Then acceptance scenario. Acceptance criteria check that the right parts are delivered in the right form; transcription accuracy and the musical quality of generated parts are assessed separately (Section 8). Section 5.1 reports what the Iteration 5 app and server implement and what is deployed.
 
 ### US-01 Choose the Practice Mode and Lineup
 
@@ -109,7 +110,7 @@ As a band member, I want ROCKY to transcribe the parts that are in the original 
 >
 > **AC-03-3:** Given the original contains an instrument that I did not select, when the job completes successfully, then no part for that instrument is delivered and the other delivered parts are not re-arranged to cover it.
 >
-> **AC-03-4:** Given the server cannot complete the request, when the job fails, then the app shows the failure reason in a pop-up and removes the song from the progress list, so that I can start a new request; it never shows a misleading completed result. Connection failures between the app and the server offer a retry instead (AC-15-4).
+> **AC-03-4:** Given the server cannot complete the request, when the job fails, then the app shows the failure reason in a pop-up and removes the song from the progress list, so that I can start a new request; it never shows a misleading completed result. A lost connection between the app and the server cancels the song instead (AC-15-4).
 >
 > **AC-03-5:** Given ROCKY found two guitars in the original and my lineup has two guitars, when the job completes successfully, then the guitars are delivered as two separated parts, Guitar 1 and Guitar 2, each with its own score.
 >
@@ -131,7 +132,13 @@ As an instrumentalist, I want to switch between my instrument score and the comp
 >
 > **AC-04-4:** Given a completed result is open, when the score screen appears, then the instrument choices are at the top in a fixed grid, with instruments that have no part greyed out, the score is in the middle, and the playback controls are at the bottom; all instrument choices are visible without scrolling.
 >
-> **AC-04-5:** Given I open a result for the first time, when the score screen appears, then a five-page guide explains the instrument choices, the AI-generated mark, and the other controls; I can skip it and reopen it later from the ⋮ menu.
+> **AC-04-5:** Given I open a result for the first time after installing the app, when the score screen appears, then a five-page guide explains the instrument choices, the AI-generated mark, and the other controls; I can skip it or choose not to see it again, and reopen it later from the ⋮ menu.
+>
+> **AC-04-6:** Given the screen is wide (the inner screen of a foldable phone or a tablet), when a score is displayed, then two pages are shown side by side, and I can switch between one page and two pages; when I fold or unfold the phone, the app stays on the same screen, part, page, and playback state.
+>
+> **AC-04-7:** Given a long score is displayed, when I tap the page number, then I can jump to a page; when I press and slide, the pages flip quickly.
+>
+> **AC-04-8:** Given a completed result is open, when the score screen appears, then a notice says that scores can be inaccurate for songs not played by band instruments and for songs whose time signature changes mid-song.
 
 ### US-05 View Guitar and Bass Tablature
 
@@ -152,6 +159,10 @@ As a band member, I want to play synthesized audio of the delivered parts while 
 > **AC-06-3:** Given audio is playing, when I switch between the full band and an instrument, then playback continues from the same position and the score follows the playback position bar by bar.
 >
 > **AC-06-4:** Given a personal-mode result is open, when I press Play, then the app plays the synthesized audio of the chosen instrument only, not the original recording.
+>
+> **AC-06-5 (new in v0.5):** Given a score whose bar positions are known exactly and whose audio is available, when I tap a bar, then playback moves to the start of that bar and keeps its playing or paused state. When the bar positions are only approximate, a tap does not move playback.
+>
+> **AC-06-6 (new in v0.5):** Given a result was completed more than 24 hours ago, when I open it, then the playback controls are hidden and the scores remain available; the first time I open a playable result, a tip explains this limit.
 
 ### US-07 Find and Reopen a Result
 
@@ -163,7 +174,7 @@ As a registered user, I want every completed result to be kept in my Library, so
 >
 > **AC-07-3:** Given a result is in my Library, when I sign out and sign back in with the same account, including on another device, then the same result opens from my Library.
 >
-> **AC-07-4:** Given a result is in my Library, when I rename or delete it, then the Library shows the new title or no longer lists it.
+> **AC-07-4:** Given a result is in my Library, when I rename or delete it, including on another phone signed in to the same account, then the Library shows the new title or no longer lists it. A change made without a connection is sent when the server can be reached again.
 
 ### US-08 Retain an In-Progress Request
 
@@ -184,20 +195,28 @@ As a registered user, I want to sign in to my account, so that my results remain
 > **AC-10-1:** Given valid account credentials are provided, when I sign in, then the app opens with my account and my account-linked Library is available.
 >
 > **AC-10-2:** Given authentication fails, when I try to sign in, then the app shows an error without revealing another user's results.
+>
+> **AC-10-3 (new in v0.5):** Given my account is signed in on another phone, when I try to sign in on this phone, then the app asks me to sign out on the other phone first and does not sign me in. Signing in again on the same phone (for example, after reinstalling) is allowed, and a phone that has not used the server for 14 days does not block a new sign-in.
+>
+> **AC-10-4 (new in v0.5):** Given I forgot my password, when I choose "Forgot your password?", enter my email and the code sent to it, and set a new password, then I can sign in with the new password and every phone signed in to the account is signed out. The answer does not reveal whether an email is registered.
+>
+> **AC-10-5 (new in v0.5):** Given I change my profile photo, nickname, instruments, dark mode, or language on one phone, when I use the app on another phone signed in to the same account, then the same settings are shown.
 
 ### US-11 Create an Account and Sign Out
 
-As a new user, I want to create an account with a nickname, and to sign out when I am done, so that my results are kept under my own account.
+As a new user, I want to create an account with a nickname, to sign out when I am done, and to delete my account when I stop using ROCKY, so that my results are kept under my own account and my data does not stay behind.
 
-> **AC-11-1:** Given I enter a valid email, password, password confirmation, and nickname, and agree to the required terms, when I submit the sign-up form, then my account is created and I am signed in.
+> **AC-11-1:** Given I enter a valid email, verify it with the six-digit code sent to it, and enter a password, password confirmation, and nickname, and agree to the required terms, when I submit the sign-up form, then my account is created and I am signed in.
 >
-> **AC-11-2:** Given the email or nickname is already registered, or a field is invalid, when I submit the sign-up form, then the app shows an error on that field and does not create an account.
+> **AC-11-2:** Given the email or nickname is already registered, a field is invalid, or the email is not verified, when I submit the sign-up form, then the app shows an error on that field and does not create an account. A wrong or expired code (valid for 10 minutes) can be requested again after 60 seconds.
 >
 > **AC-11-3:** Given I am signed in, when I sign out, then the app returns to the sign-in screen and my Library is not accessible until I sign in again.
 >
-> **AC-11-4:** Given I open the app for the first time, when the terms of use are shown, then I must agree to continue; if I do not agree, the app closes.
+> **AC-11-4:** Given I open the app for the first time, or the terms of use have changed since I last agreed, when the terms are shown, then I must agree to continue; if I do not agree, the app closes. The terms and the privacy notice list the data collected, including usage and error records, and which data is sent outside ROCKY.
 >
 > **AC-11-5:** Given I agreed to the terms, when the onboarding slides are shown, then I can page through them, skip them, or choose not to see them again, and I can reopen them later from the home screen.
+>
+> **AC-11-6 (new in v0.5):** Given I am signed in, when I choose "Delete account" in My Info, read what will be deleted and what stays, and confirm with my password, then my account, sessions, Library songs and their files, profile photo, and songs in progress are deleted and the app returns to the sign-in screen. Scores I shared stay in the band, band ownership passes to the earliest remaining member, and I can sign up again with the same email.
 
 ### US-12 Form a Band
 
@@ -225,7 +244,7 @@ As a band member, I want to share selected results with my band's shared library
 >
 > **AC-13-4:** Given a result was made in personal mode, when I try to share it with a band, then the app does not allow it.
 >
-> **AC-13-5:** Given I am in the Library, when I select one or more songs, then I can share them with my band or delete them; the menu of each song offers renaming.
+> **AC-13-5:** Given I am in the Library, when I select one or more songs, then I can share them with my band or delete them; the ⋮ menu of each song offers Rename, Delete (with a confirmation), and Share with band (greyed out for personal-mode results).
 
 ### US-14 Enter the Original Lineup (removed in v0.4)
 
@@ -235,13 +254,13 @@ Removed by a team decision on November 13. In the heuristic evaluation, the orig
 
 As a band member, I want to see each song's progress while I use other screens, so that I know when each result will be ready and can continue using the app.
 
-> **AC-15-1:** Given a song is processing, when I open the progress tab, then the song is listed with its current stage and percentage.
+> **AC-15-1:** Given a song is processing, when I open the progress tab, then the song is listed with its current stage, percentage, and time left, and the percentage keeps rising while I am on other tabs.
 >
 > **AC-15-2:** Given a song is processing, when I move to another tab, then processing continues and I can use that tab.
 >
 > **AC-15-3:** Given a song is waiting for the GPU or for another song, when I open the progress tab, then the app shows "waiting" and the number of songs ahead of it.
 >
-> **AC-15-4:** Given a song failed because of a connection problem between the app and the server, when I choose retry, then the app sends the request again.
+> **AC-15-4 (changed in v0.5):** Given a song is processing, when the phone loses its connection, then the app cancels the song at once and tells me to make it again from Home; it does not keep showing rising progress. The server stops the song's GPU work when the app reconnects, or after 180 seconds without a request from the app.
 >
 > **AC-15-5:** Given the app is not on screen, when a song completes or fails, then the app shows a notification.
 
@@ -265,35 +284,46 @@ As a user, I want to rate a result after reading it, so that the team learns whi
 >
 > **AC-17-2:** Given I chose a rating, when I submit it, optionally with a comment, then the rating is saved on the server and the rating page no longer appears for that result; until I submit, I can change it.
 
-### 5.1 Iteration 4 Implementation Status
+### US-18 Report a Problem (new in v0.5)
 
-The Iteration 4 Android app ([`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band)) uploads real songs to the ROCKY server, which processes them on a GPU through the final pipeline. Accounts, bands, songs shared with a band, and ratings are stored in the server database; the personal Library list and the downloaded result files are kept on the phone. The demo song and demo results were removed. Live processing still needs the phone to be connected to a laptop over USB, and that laptop must stay connected to the server; a public address that works without USB is on the [`deploy/public-access`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/deploy/public-access) branch, which is not merged, and the laptop must still stay on.
+As a user, I want to report a problem from inside the app, so that the team can fix it without me having to find another channel.
 
-"Changed after UAT" marks behavior the team decided on November 18 after the in-class UAT. These changes were merged into `app/my-band` on November 20 (PR #27). Their server-side parts (profile photos, several instruments per member, rating comments, and the one-guitar notice) go live when the server is deployed again, and the pipeline change for AC-03-8 is in [PR #29](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/29), which is not merged yet (as of November 20).
+> **AC-18-1:** Given I am on a score screen or in My Info, when I choose "Report a problem", describe what happened (required), and optionally what I was doing and a contact, and send it, then the report is saved on the server with the app version, phone model, and Android version, and the dialog closes with a confirmation. A report sent from a score screen also carries that song's job number.
+>
+> **AC-18-2:** Given the report cannot be sent, when I press Send, then the dialog stays open with my text so that I can send it again.
+>
+> **AC-18-3:** Given I want to rate a score rather than report a problem, when I open the dialog, then it points me to the rating page after the last score page (US-17).
 
-| Story | Status in Iteration 4 |
+### 5.1 Iteration 5 Implementation Status
+
+The Iteration 5 Android app ([`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band)) is distributed through One Store (review passed on November 25). It reaches the ROCKY server on the gpu22 workspace over the public address `https://team3.swpp-2026-b.snu.ac.kr`, through a tunnel Pod inside the cluster, so neither USB nor a laptop is needed any more (PRs #28, #38, #49, #60). The server processes up to four songs at a time (PR #50). Accounts, bands, shared songs, ratings, the Library list, profile settings, and problem reports are stored in the server database; downloaded result files are cached on each phone.
+
+A merged pull request is not a deployment. As of December 4, the gpu22 server runs the code merged up to November 30 (pipeline `eeea21e`, PR #74); changes merged after that are not deployed yet, except the receiver for app events (`POST /events`, PR #78), which was already answering on December 2. In the table, "not deployed" marks those changes. App changes reach testers only through a new One Store build.
+
+| Story | Status in Iteration 5 |
 |---|---|
-| US-01 | Implemented, including the mode choice and one or two guitars. |
-| US-02 | Implemented, including title editing and rejection of short, silent, and non-band inputs. Changed after UAT: corrupted, non-audio, and 30-second-or-shorter files are rejected in the app before uploading. |
-| US-03 | Implemented, including automatic detection of the original instruments and separate Guitar 1 and Guitar 2 scores. Changed after UAT: server failures are removed from the list with a pop-up (AC-03-4), and one guitar is generated with a notice instead of failing (AC-03-8; app done, pipeline in PR #29, not merged). |
-| US-04 | Implemented for full-band and per-instrument PDF scores. Changed after UAT: page swiping and the fixed instrument grid (AC-04-3, AC-04-4). |
-| US-05 | Implemented in guitar and bass PDF scores. There is no separate TAB screen. |
-| US-06 | Implemented for full-band and per-instrument synthesized audio, including position-preserving part changes. Score following is partly done: in the full-score view the highlighted bar is one bar off the audio, and personal mode follows line by line instead of bar by bar (fix in progress). Changed after UAT: personal mode plays the chosen instrument instead of the original recording. |
-| US-07 | Partial. Reopening, renaming, and deleting work on the same phone; the Library list is kept on the phone, so AC-07-3 on another device is not met. Changed after UAT: automatic saving on completion (AC-07-1); until then, a result had to be saved from the score screen menu. |
-| US-08 | Implemented for an app that stays in the background. Changed after UAT: the warning when signing out during processing (Screen 20). Keeping in-progress songs after signing out is not implemented. |
+| US-01 | Implemented. |
+| US-02 | Implemented, including the checks in the app before uploading (corrupted, non-audio, and 30-second-or-shorter files). |
+| US-03 | Implemented, including one generated guitar with a notice when the original has none (AC-03-8, PR #29). New jobs choose the original guitar count with one model (four-score ExtraTrees, PRs #75, #76; not deployed); the alpha test compared three models (Section 8.1). |
+| US-04 | Implemented. New in Iteration 5: two pages on wide and foldable screens with state kept on folding (AC-04-6, PR #52), page jump and fast flipping (AC-04-7, PR #47), and the meter-change notice (AC-04-8, PR #57). The keyboard is written as one two-hand grand staff (PRs #56, #74); the full-band and drum scores show fewer rests (PR #82, not deployed). |
+| US-05 | Implemented in guitar and bass PDF scores, with chord names above the bars (PL-08) and lead double-stops (PR #64). There is no separate TAB screen. |
+| US-06 | Implemented, including bar-by-bar score following in band and personal mode (PRs #33, #34) and the 24-hour audio limit (AC-06-6, PR #54). Tap a bar to play from there (AC-06-5, PR #77) is merged in the app and must reach testers in a new app build. |
+| US-07 | Implemented. The Library is stored on the server, so it follows the account to another phone (AC-07-3, PR #55). |
+| US-08 | Implemented for an app that stays in the background, with the warning when signing out during processing. Keeping in-progress songs after signing out is not implemented. |
 | US-09 | Removed. |
-| US-10 | Implemented with the server database. |
-| US-11 | Implemented with the server database, including terms agreement and onboarding slides; the email verification code was removed. Changed after UAT: sign-up no longer asks for an instrument. |
-| US-12 | Implemented with the server database, including the eight-member limit. Changed after UAT: several instruments per member (including vocals) instead of one band role, preselection of my instrument in shared songs, and profile photos in the member list (server side pending deployment). |
-| US-13 | Implemented with the server database, including the block on personal-mode results. Changed after UAT: selection mode in the Library (AC-13-5); sharing was previously only in the score screen menu. |
+| US-10 | Implemented, including one phone per account (AC-10-3, PR #55), password reset (AC-10-4, PR #73), and profile sync (AC-10-5, PR #70). |
+| US-11 | Implemented, including the email verification code (PR #73), terms version 3 (PR #61), and account deletion (AC-11-6, PR #72). Accounts made before the verification code are kept and not asked to verify. |
+| US-12 | Implemented, including several instruments per member and profile photos. |
+| US-13 | Implemented. Changed after UAT cycle 2: each Library song's ⋮ menu (AC-13-5, PR #47). |
 | US-14 | Removed. |
-| US-15 | Implemented, including notifications. Changed after UAT: retry only for connection problems (AC-15-4), and queued songs show "waiting". |
-| US-16 | Implemented. Changed after UAT: removal of the instrument choices and of the original-recording playback (AC-16-2, AC-06-4), and the "{song title}_{instrument}" name. |
-| US-17 | Implemented with the server rating API. Changed after UAT: the rating page after the last score page and the optional comment (server side pending deployment). |
+| US-15 | Implemented, including notifications. Changed after UAT cycle 2: cancellation on a lost connection and server-side cleanup of abandoned songs (AC-15-4, PR #47), and progress that keeps rising on other tabs. |
+| US-16 | Implemented. Generated personal-mode parts are labeled on the result screen and in the Library (PR #47). |
+| US-17 | Implemented. |
+| US-18 | Implemented (PR #67). |
 
 ### 5.2 Planned Improvements (Not Mandatory)
 
-The team plans the following improvements. They are not part of the mandatory release scope above and may change. PL-05 (key change) returned in this version because it was implemented.
+The team plans the following improvements. They are not part of the mandatory release scope above and may change. All four are now implemented.
 
 **PL-04 Process in the Background.** As a band member, I want processing to continue while the app is in the background, so that I can use other apps while I wait. *Status: implemented (see US-08).*
 
@@ -307,9 +337,9 @@ The team plans the following improvements. They are not part of the mandatory re
 
 > **AC-PL-07-1:** Given a song is queued or processing, when I cancel it, then the server removes it from the queue or stops its GPU work.
 
-**PL-08 Chord Symbols.** As a guitarist or keyboardist, I want chord names above each bar, so that I can see the harmony at a glance. *Status: planned, not implemented. Four answers in the written evaluation asked for it (Section 8.2), and a heuristic evaluator also suggested it.*
+**PL-08 Chord Symbols.** As a guitarist or keyboardist, I want chord names above each bar, so that I can see the harmony at a glance. *Status: implemented. Four answers in the written evaluation asked for it (Section 8.2), and a heuristic evaluator also suggested it. Guitar and bass TAB (PR #46) is deployed; the piano score and the full-band score (PR #80) are merged and not deployed.*
 
-> **AC-PL-08-1:** Given a completed result is open, when I open a guitar or keyboard score, then each bar shows the chord name above it.
+> **AC-PL-08-1:** Given a completed result is open, when I open a guitar, bass, or keyboard score or the full-band score, then chord names appear above the bars, one per bar or half bar. Where the notes do not clearly fit one chord, no name is written, because a wrong chord is worse for a band than none.
 
 ## 6. Non-functional Requirements
 
@@ -319,34 +349,35 @@ Requirements below are testable where possible.
 |---|---|---|
 | NFR-01 | Input scope | Accept decodable MP3, WAV, FLAC, and OGG audio of full-length songs, including live and cover versions. ROCKY is designed for band songs, i.e., songs whose instrumental parts are played by keyboard, guitar, bass, and/or drums; songs played only by these instruments, such as a piano or guitar solo, are processed. Recordings shorter than 30 seconds, nearly silent recordings, and recordings with almost no band-instrument sound (for example, speech or everyday noise) are rejected right after source separation, with the reason, so that they do not occupy the GPU. |
 | NFR-02 | Lineup fidelity | Functional tests shall verify all 23 possible non-empty band-mode lineups (keyboard, bass, and drums each on or off, with zero to two guitars) and the five personal-mode choices (keyboard, bass, drums, one guitar, two guitars). Delivered parts must match the requested lineup, selected instruments found in the original must be transcribed, and selected instruments not found in the original must be generated and labeled AI-generated. The guitar cases 2→2, 2→1, 1→1, 1→2, 0→1, and 0→2 (one generated guitar with a notice) shall each be verified, where the first number is the guitar count ROCKY found in the original. |
-| NFR-03 | Processing robustness | Accepted jobs persist server-side if the Android app closes; successful outputs can be recovered through the user account. A PDF-stage failure is retried by the server up to three times before it is reported. |
-| NFR-04 | Performance | A 3-minute song shall complete within 10 minutes, measured from the start of processing with a GPU available. Time spent waiting for a free GPU is reported separately. Record median, 90th-percentile, and failure rates for complete song processing. In the survey, 31 of 48 respondents would wait 10 minutes or more, and 5 would wait 5 minutes or less. |
-| NFR-05 | Musical usability | Transcription is evaluated against reference MIDI. After TAB and keyboard processing, delivered parts, including generated parts, shall contain no onsets one player cannot play and no notes outside the instrument range, and their notes shall lie on the same beat grid as the transcribed parts. Scores must be evaluated for physical playability, rhythmic legibility, musical fit, and rehearsal readiness using a consistent musician evaluation protocol. |
+| NFR-03 | Processing robustness | Accepted jobs persist server-side if the Android app closes; successful outputs can be recovered through the user account. A PDF-stage failure is retried by the server up to three times before it is reported. Up to four songs are processed at a time; further songs wait in a queue and are shown as waiting. A song that no app has asked about for 180 seconds is cancelled so that it does not hold the GPU. The public address must work without a laptop, and a health check alerts the team when it stops answering. |
+| NFR-04 | Performance | A 3-minute song shall complete within 10 minutes, measured from the start of processing with a GPU available. Time spent waiting for a free GPU is reported separately. Record median, 90th-percentile, and failure rates for complete song processing, using the stage start and end times and the decoded audio length the server records for every job. In the survey, 31 of 48 respondents would wait 10 minutes or more, and 5 would wait 5 minutes or less. |
+| NFR-05 | Musical usability | Transcription is evaluated against reference MIDI. After TAB and keyboard processing, delivered parts, including generated parts, shall contain no onsets one player cannot play and no notes outside the instrument range, and their notes shall lie on the same beat grid as the transcribed parts. The keyboard part is written as one two-hand grand staff. Notation changes made for readability (hand split, fewer rests, chord names) must not move, add, or drop notes in the playback audio. Scores must be evaluated for physical playability, rhythmic legibility, musical fit, and rehearsal readiness using a consistent musician evaluation protocol. |
 | NFR-06 | Output integrity | Generated PDF documents must open and contain parts for the intended instrument(s); audio must correspond to the saved result. |
-| NFR-07 | Access control | Only the account owner and, for shared songs, members of the owner's band may open a saved result in the app; account and band requests to the server require the user to be signed in. Passwords are never stored in plain text. After a job completes, the server deletes the uploaded audio and separated stems and keeps only the result files. Results of a deleted Library entry must also be removed from the server. |
-| NFR-08 | Device compatibility | Core workflows shall be tested on Android 13 on the team's Galaxy phones (Galaxy S22 and S23 Ultra were used in the UAT). The app supports Android 8 (API 26) and later. Text and controls must not be cut off on these screens. |
+| NFR-07 | Access control | Only the account owner and, for shared songs, members of the owner's band may open a saved result in the app; account and band requests to the server require the user to be signed in. Passwords, login tokens, and email codes are never stored in plain text, and the device identifier used for one-phone sign-in is stored as a hash. Sign-up requires a verified email. After a job completes, the server deletes the uploaded audio and separated stems and keeps only the result files; the playback MP3 is deleted 24 hours after completion, while PDF, MIDI, and TAB files stay. Results of a deleted Library entry must also be removed from the server, and deleting an account removes its personal data (AC-11-6). Usage records collected for the beta (app events, request logs, job records) must not contain email addresses, nicknames, song titles, file names, or audio, and are analyzed only as statistics; the data collected and any data sent outside ROCKY are listed in the terms the user agrees to (AC-11-4). |
+| NFR-08 | Device compatibility | Core workflows shall be tested on Android 13 or later on Galaxy phones (Galaxy S22, S23, and S23 Ultra were used in the UATs). The app supports Android 8 (API 26) and later. Text and controls must not be cut off on these screens, including the outer and inner screens of foldable phones, and folding or unfolding must not reset the screen. |
 | NFR-09 | Resource reuse | Opening a saved result does not trigger new AI inference; repeat-request caching, if provided, must distinguish source audio and lineup settings. |
 | NFR-10 | Per-user results | Each user's results are stored separately. A result generated for one user is never reused or shown for another user, even when the same song and lineup are requested, unless the owner has shared that song with their band (US-13). |
 
-**Changes from v0.3 and current gaps**
+**Changes from v0.4 and current gaps**
 
-| ID | Change from v0.3 | Reason and current gap |
+| ID | Change from v0.4 | Reason and current gap |
 |---|---|---|
-| NFR-01 | Added FLAC and OGG, and rejection of short, silent, and non-band recordings. | The team accepts FLAC and OGG in addition to MP3 and WAV; M4A is not accepted. Non-band input was the only major (severity 3) issue in the heuristic evaluation. Rejecting it right after separation ends the job in about 20 seconds and frees the GPU. |
-| NFR-02 | Added personal-mode choices; the original guitar count now comes from ROCKY's detection; 0→2 now generates one guitar. | The original-lineup input was removed (US-14), so the user can no longer be blocked before processing when the original has no guitar (AC-03-8). |
-| NFR-03 | Added the automatic PDF retry. | PDF failures in deployment tests came from network errors while installing the PDF tools; the tools are now installed from files kept on the server volume, and the server retries. |
-| NFR-04 | Unchanged target. | On the Iteration 4 pipeline a song takes about 5 minutes when the GPU is free; the median and 90th percentile required here have not been measured yet. In the UAT, two testers submitted songs at the same time and one found the wait long, because the second song waits for the GPU. |
-| NFR-05 | Generated parts must also meet the playability limit and lie on the beat grid. | Generated parts skipped beat alignment and the two-hand limit; the generated piano of Sweet Child O' Mine had up to 12 notes starting together (Section 8.2). |
-| NFR-07 | Account and band requests now require signing in. | Accounts and bands are now on the server, and deleting a Library entry also deletes its server files. In the UAT, a tester could not see results of a band they had not joined. The app shows only the user's own and band results, but the server's job and result requests are checked by job ID and the app key, not by account (Design Documentation); this must change before any public deployment. |
-| NFR-08 | Added the no-cut-off condition. | UAT testers found text cut off on the Galaxy S22 and S23 Ultra. |
+| NFR-01 | Unchanged. | Crowd-noise removal for live recordings was evaluated on 84 recordings and not adopted (Section 8.1), so live and cover versions are accepted without preprocessing. |
+| NFR-03 | Added the four-song limit, the cleanup of abandoned songs, and the laptop-free public address with a health check. | In UAT cycle 2, a song kept running on the GPU after the phone went into airplane mode (Section 8.3). Since November 21 the app reaches the server without USB, and since November 28 the tunnel runs as a Pod in the cluster. The health check was tested on December 3 by deleting the tunnel Pod: the team received the alert and restored the Pod from the repository manifest. |
+| NFR-04 | Named the data used to measure it. | The target is unchanged. In the alpha test, results took about 5 to 10 minutes; two of four testers found this slow, and two found it acceptable because the progress and time left were shown (Section 8.4). On the 15 songs completed on the server during the alpha test (November 30; songs of about 2 to 4 minutes judged by the length of the score MIDI, up to four at a time), the time from the first pipeline stage to the finished PDF and MP3 files had a median of 5.0 minutes, a 90th percentile of 8.6 minutes, and a maximum of 9.1 minutes, so every song met the 10-minute target; the seven songs of 2.5 to 3.5 minutes took 1.6 to 6.7 minutes. These times come from the stage times in each run's manifest and the time the score files were written; they exclude uploading and waiting for a free GPU, and the failure rate is not included because only completed runs were counted. The beta job records will give the waiting time, the failure rate, and the decoded song length. |
+| NFR-05 | Added the two-hand keyboard staff and the condition that notation changes do not change the playback. | Musicians and alpha testers found the keyboard score hard to read and play (Sections 8.2, 8.4). On the team's songs the two-hand split lowered a per-bar readability penalty from 5.36 to 1.08 while keeping 97.6% of the source notes; one-voice guitar and bass in the full-band score removed all 216 voice rests without losing a note (Section 8.1). No player has rated the new scores yet (written interviews, round 2, in progress). |
+| NFR-07 | Added hashed device identifiers and email codes, email verification, MP3 deletion after 24 hours, account deletion, and rules for beta usage records. | Accounts could be created with email addresses that do not exist; the beta collects usage and error records, which the terms (version 3) now list. Remaining gap: the server's job and result requests are still checked by job ID and the app key, not by account (checked in the `app/my-band` server code on December 4; Design Documentation 3.2). The app shows only the user's own and band results, and job IDs are random, but this check must move to the account; until then it is a known limitation (Section 9). |
+| NFR-08 | Added foldable screens and keeping the screen when folding. | Fold phones and tablets are common for reading scores (alpha tester 4). Before the change, unfolding the phone during playback sent the user back to Home; this was checked on foldable-phone emulators (PR #52). |
 
 ## 7. User Interface Requirements
 
-The Android UI must make the path from choosing a mode to scores clear. Screens and transitions must specify both valid user actions and recoverable failures. The bottom tabs are Home, In Progress, Library (the Storage tab in the Design Documentation), and My Band. Figure 1 shows the screens of the current app; the transitions and failure handling are described in Section 7.2.
+The Android UI must make the path from choosing a mode to scores clear. Screens and transitions must specify both valid user actions and recoverable failures. The bottom tabs are Home, In Progress, Library (the Storage tab in the Design Documentation), and My Band. Figure 1 shows the screens of the Iteration 4 app, which are still current except for the changes listed below the figure; the transitions and failure handling are described in Section 7.2.
 
 **Figure 1. Screens of the Iteration 4 app (numbered 01–20)**
 
 ![ROCKY Iteration 4 screens](https://raw.githubusercontent.com/wiki/snuhcs-course/swpp-2026-project-team-03/images/ROCKY-screens-v0.4.png)
+
+Screens added or changed in Iteration 5, not shown in Figure 1: the email code on sign-up and the password reset screen, "Delete account" in My Info, the "Report a problem" dialog, the two-page score view on wide screens, chord names on the scores, the ⋮ menu of each Library song, and the connection-lost message in In Progress. These screens are specified in Sections 7.1 and 7.2.
 
 The numbers in parentheses below refer to the screens in Figure 1.
 
@@ -354,26 +385,30 @@ The numbers in parentheses below refer to the screens in Figure 1.
 
 | Screen | Key actions | Validation / failure handling |
 |---|---|---|
-| Terms of use (first launch) | Agree to the terms to continue. | Without agreement the app closes. |
+| Terms of use (first launch, or after the terms change) | Agree to the terms to continue. | Without agreement the app closes. |
 | Onboarding slides (19) | Page through four slides; skip; do not show again. Reopened from the home screen. | — |
-| Sign-in / sign-up / profile (15, 20) | Sign in; sign up with email, password, nickname, and the required terms; edit nickname and photo; sign out (with a warning if a song is still processing). | Sign-in errors; sign-up field errors and duplicate email/nickname. |
+| Sign-in / sign-up / password reset / My Info (15, 20) | Sign in; sign up with email and its six-digit code, password, nickname, and the required terms; reset a forgotten password with an email code; edit nickname, photo, instruments, dark mode, and language (kept for the account); sign out (with a warning if a song is still processing); report a problem; delete the account with the password. | Sign-in errors; account already signed in on another phone; sign-up field errors, duplicate email/nickname, unverified email, wrong or expired code (resend after 60 s); wrong password when deleting the account. |
 | Home (18) | Choose personal mode or band mode; expand "How ROCKY makes scores" (the expanded text scrolls into view). | — |
 | Personal instrument choice (17) | Choose one instrument in a 2×2 grid; set one or two guitars. | Choosing another instrument replaces the previous one; two or more instrument types lead to band mode. |
 | Band lineup selection (16) | Toggle keyboard, drums, bass, and guitar; set one or two guitars; continue to upload. | Block empty selection; Guitar 2 cannot be chosen without Guitar 1; the guitar notice and check marks must stay visible. |
 | Upload (07, 08) | Select an MP3, WAV, FLAC, or OGG file; edit the title; start. | Corrupted, non-audio, or 30-second-or-shorter file: the reason is shown and another file can be chosen. A notice warns that songs not played by band instruments may give poor results. |
-| In Progress (09, 10) | View waiting, running, and completed songs with stage, percentage, and time left; open a result; cancel. | Server failure: a pop-up with the reason, and the song leaves the list. Connection failure: retry. Notifications when the app is not on screen. |
-| Score viewer (01–06) | Choose full band (band mode only) or a part in a fixed grid at the top; swipe through pages and pinch to zoom in the middle; play, pause, and follow the score at the bottom; open the menu for band sharing, key change, follow mode, and full screen; rate on the page after the last page. Generated parts carry an AI-generated label. | Indicate unavailable audio or files; personal-mode results cannot be shared; notice when only one guitar was generated (AC-03-8). |
-| Library (11, 12) | List all completed results; reopen; rename from each song's menu; tap Select or long-press to select several songs and share them with the band or delete them. | Empty Library state. |
+| In Progress (09, 10) | View waiting, running, and completed songs with stage, percentage, and time left; open a result; cancel. Completed cards leave the list after 24 hours (the result stays in the Library). | Server failure: a pop-up with the reason, and the song leaves the list. Lost connection: the song is cancelled with a message to make it again from Home. Notifications when the app is not on screen. |
+| Score viewer (01–06) | Choose full band (band mode only) or a part in a fixed grid at the top; swipe through pages, tap the page number to jump, and pinch to zoom in the middle; two pages side by side on wide screens; play, pause, and follow the score at the bottom; tap a bar to play from there; open the menu for band sharing, key change, follow mode, full screen, the guide, and "Report a problem"; rate on the page after the last page. Generated parts carry an AI-generated label; chord names appear above the bars. | Indicate unavailable audio or files; hide playback 24 hours after completion; personal-mode results cannot be shared; notices for non-band songs, mid-song meter changes, and when only one guitar was generated (AC-03-8). |
+| Library (11, 12) | List all completed results of the account; reopen; ⋮ on each song for Rename, Delete, and Share with band; tap Select or long-press to select several songs and share them with the band or delete them. | Empty Library state; delete asks for confirmation; Share is greyed out for personal-mode results; changes made offline are sent later. |
+| Report a problem (new) | Describe the problem (required), what I was doing and a contact (optional); send. | The app version and phone model are attached and shown; on failure the dialog stays open with the text. |
 | My Band (13, 14) | Create or join a band by invite code and choose the instruments I play in it (piano, drums, bass, guitar, vocals); copy the code; view members with their instruments and profile photos; open the band's shared library; leave. | Invalid invite code; full band (eight members); sharing without a band prompts to create or join one. |
 
 ### 7.2 Transitions and Failure Handling
 
-- **First launch:** terms of use → onboarding slides (19; Skip or Next, "do not show again") → sign-in. Without agreeing to the terms, the app closes.
+- **First launch:** terms of use → onboarding slides (19; Skip or Next, "do not show again") → sign-in. Without agreeing to the terms, the app closes. When the terms change (version 3 for the beta), the terms screen appears once more on the next launch.
+- **Sign-up and sign-in:** sign-up → enter the email → "Get code" → enter the six-digit code (checked as soon as six digits are entered) → password, nickname, terms → Sign up. Changing the email after verification starts again. Sign-in → "Forgot your password?" → email → code and new password → back to sign-in. If the account is signed in on another phone, sign-in stops with a message to sign out there first.
+- **Account deletion:** My Info → Delete account → a dialog lists what is deleted and what stays → password → sign-in screen.
 - **Creating a score:** Home (18) → Personal practice → instrument choice (17), or Band → lineup selection (16) → Next → song upload (step 2 of 2) → Start → In Progress (09). The Next button stays disabled until an instrument is chosen; Guitar 2 cannot be chosen before Guitar 1; choosing a second instrument type in personal mode replaces the first.
 - **Upload failures:** a corrupted or non-audio file (07) or a recording of 30 seconds or less (08) opens a dialog with the reason; "Choose another song" returns to the file picker, and nothing is uploaded.
-- **Processing:** In Progress (09) shows the stage, percentage, and time left, or "waiting" with the number of songs ahead. When a song completes, its card shows that it was saved to the Library. If the server cannot make the score, a dialog (10) explains the reason and the song leaves the list; "Make a new one" starts a new request. A connection failure offers Retry.
-- **Reading a result:** score viewer (01–04) → choose an instrument chip at the top, swipe pages, play at the bottom; ⋮ opens band sharing, key change, follow mode, and full screen. The first time, a guide (06) explains these controls; ⋮ "How to use" reopens it. After the last page, the rating page (05) appears; after the stars, an optional comment and Submit, then it disappears. Notices on the result screen: songs that are not band songs may give inaccurate scores (01); only one guitar was generated (03).
-- **Library:** list (12) → tap to open, ⋮ to rename; Select or long-press → selection mode (11) → Delete from Library or Share with band. Personal-practice results cannot be shared.
+- **Processing:** In Progress (09) shows the stage, percentage, and time left, or "waiting" with the number of songs ahead. When a song completes, its card shows that it was saved to the Library. If the server cannot make the score, a dialog (10) explains the reason and the song leaves the list; "Make a new one" starts a new request. If the phone loses its connection, the song is cancelled at once with a message to make it again from Home.
+- **Reading a result:** score viewer (01–04) → choose an instrument chip at the top, swipe pages or tap the page number to jump, play at the bottom, tap a bar to play from there; ⋮ opens band sharing, key change, follow mode, full screen, and "Report a problem". On a wide screen, two pages are shown; folding or unfolding keeps the page and playback. The first time after installing, a guide (06) explains these controls; ⋮ "How to use" reopens it. The first time a playable result is opened, a tip says that audio is available for 24 hours after completion. After the last page, the rating page (05) appears; after the stars, an optional comment and Submit, then it disappears. Notices on the result screen: songs that are not band songs may give inaccurate scores (01); quality may be lower if the time signature changes mid-song; only one guitar was generated (03).
+- **Library:** list (12) → tap to open, ⋮ for Rename, Delete (with confirmation), or Share with band; Select or long-press → selection mode (11) → Delete from Library or Share with band. Personal-practice results cannot be shared. The list is the same on every phone signed in to the account.
+- **Report a problem:** score viewer ⋮ or My Info → "Report a problem" → description (required), what I was doing and a contact (optional) → Send → a confirmation, and the dialog closes. If sending fails, the dialog stays open.
 - **Band:** My Band → New band or Join with code (13) → choose my instruments → Join. An invalid code or a full band (eight members) shows an error and the user does not join. The band page (14) shows the invite code (Copy), members, and shared scores.
 - **Sign-out:** if a song is still processing, a warning (20) asks to confirm; Cancel keeps the user signed in.
 
@@ -391,6 +426,19 @@ The team declared the evaluation set and thresholds on 2026-11-03, before the ru
 | T4 | Valid output on 14 band songs | 100% of songs |
 | T5 | GPU stage time for a 3-minute song | 10 minutes or less |
 | T6 | Unplayable onsets and out-of-range notes | 0 |
+
+**Iteration 5 evaluations.** T1–T6 were not re-run. No thresholds were declared before the Iteration 5 evaluations, so they are exploratory; each led to a decision that affects a requirement. Details are in Section 3.2 of the [Testing Documentation](Testing-Documentation).
+
+| Evaluation | Main result | Decision | Requirement |
+|---|---|---|---|
+| MuScriptor batch decoding (12 RWC band songs) | Batch 4 cut transcription time by 65%, but needs the prelude turned off, which lowered guitar onset F1 on 8 of 12 songs | Kept the current setting: missing notes are worse than wrong notes | NFR-04, NFR-05 |
+| Crowd-noise removal for live audio (84 recordings) | Original audio judged better in 5 of 8 windows; removing notes in crowd-only seconds removed real playing in 38 of 76 checked cases | No live-audio preprocessing | NFR-01, Section 9 |
+| Beat and bar correction (`beat_fix`, 35 development songs) | Downbeats on the first beat of a bar: 79% → 92% and 85% → 96%; no song worse | Adopted (deployed November 29) | NFR-05 |
+| Keyboard: piano and synth transcribed together | Synth riffs that were missing are kept (747 of 770 notes in one sample passage); hand limits hold on every output | Adopted (PR #65); chords from the audio added after the alpha test (PR #83, not deployed) | US-03, NFR-05 |
+| Two-hand keyboard staff (7 songs, 24 MIDI files) | Readability penalty per bar 5.36 → 1.08 and 8.37 → 1.54; 97.6% and 99.4% of the source notes kept | Adopted (PRs #56, #74) | US-04, NFR-05 |
+| Guitar-count models in the alpha test | Only one star rating was submitted, so the three models could not be compared | Four-score ExtraTrees as the default (PRs #75, #76, not deployed); no new accuracy claim | US-03, NFR-02 |
+| Chord names (16 app results, 47 TAB parts; 5 full-band scores) | Chord names on 47 of 47 TAB parts; the chord root is among the bar's bass notes for 83–85% of chords. On 5 server runs drawn again with MuseScore 3.2.3 (as on the server, December 4), all full-band PDFs rendered and 717 of 718 estimated chords were written, above the top guitar staff or, where the guitar has no note, the next staff down | Adopted (PL-08); the chord names themselves were not checked against reference chords | PL-08 |
+| Fewer rests (5 server runs) | Guitar and bass voice rests 216 → 0, all rests 1,202 → 789, no note lost; drum rests shown 1,429 → 359 | Adopted (PR #82, not deployed) | NFR-05 |
 
 ### 8.2 Musician Evaluation (Written Interviews)
 
@@ -429,18 +477,20 @@ The team declared the evaluation set and thresholds on 2026-11-03, before the ru
 | Off-beat connections moved onto the beat | 한 페이지가 될 수 있게 bass | Drum synchronization now moves a note only when that brings it closer to the beat grid. In synthetic tests, syncopated notes pulled onto the beat fell from 20 of 23 to 1 (PR #18). | NFR-05 |
 | Notes of one instrument in another part (bass in guitar, piano melody in guitar, repeated keyboard notes in drums) | Sweet Child O' Mine bass, 한 페이지가 될 수 있게 keyboard (2), 우연을 믿어요 keyboard | Separation changed from Demucs to BS-RoFormer. | US-03 |
 | Notes not in the original in rests and riffs | 우연을 믿어요 guitar, 한 페이지가 될 수 있게 keyboard (1) | Notes in silent stretches of a separated track are removed (deployed November 9). | NFR-05 |
-| Odd rest positions, uneven bar layout, no rhythm marks in TAB, broken header text | Two keyboardists, drums, 한 페이지가 될 수 있게 bass and guitar | PDFs are now drawn with alphaTab instead of Tabtify. Being finished. | NFR-06 |
-| Half-step-down tuning not shown | Sweet Child O' Mine bass | The tuning is detected and written into the guitar and bass files. Whether the PDF shows it must be confirmed. | US-05 |
-| Chord symbols above bars | Four answers (guitar and keyboard) | Planned (PL-08). | PL-08 |
+| Odd rest positions, uneven bar layout, no rhythm marks in TAB, broken header text | Two keyboardists, drums, 한 페이지가 될 수 있게 bass and guitar | TAB PDFs are drawn with alphaTab instead of Tabtify. In Iteration 5 the keyboard became one two-hand grand staff (PRs #56, #74), and the full-band and drum scores show fewer rests (PR #82, not deployed). | NFR-05, NFR-06 |
+| Half-step-down tuning not shown | Sweet Child O' Mine bass | The tuning is detected and written into the guitar and bass files, and the TAB PDFs show it under the title (for example, "String tuning (top to bottom): Eb · Bb · Gb · Db · Ab · Eb"; checked on an alpha-test song detected as half step down). | US-05 |
+| Chord symbols above bars | Four answers (guitar and keyboard) | Implemented in Iteration 5 on TAB, the piano score, and the full-band score (PL-08; PRs #46, #80). | PL-08 |
 | Guitar 1 and Guitar 2 split | 한 페이지가 될 수 있게 guitar | Felt natural; supports separate Guitar 1 and Guitar 2 scores (AC-03-5). | US-03 |
 | Drum notation: hi-hat pedal marks, ride not distinguished from hi-hat, unidentified marks and toms | Both drummers | Not addressed; no owner yet. | Section 9 |
 | Open and closed hi-hat alternating; half-time played as four beats | 한 페이지가 될 수 있게 drums | Not addressed (drum transcription). | Section 9 |
-| Generated piano too sparse (a single repeated note) | Sweet Child O' Mine keyboard | Not decided: the default style of generated parts. | Section 9 |
+| Generated piano too sparse (a single repeated note) | Sweet Child O' Mine keyboard | Not decided: the default style of generated parts. An alpha tester also found a generated part "fits fairly well but a bit simple" (Section 8.4). | Section 9 |
 | Bar count differs from another release of the song | Sweet Child O' Mine bass | Not decided: whether to show which recording the score was made from. | Section 9 |
 | Palm mutes, the original artist's chord shapes, solo fingering | 우연을 믿어요 guitar | Hard to solve with rules; known limitation. | Section 9 |
 | Lyrics in the score | Sweet Child O' Mine drums (optional) | Dropped for copyright reasons. | Section 9 |
 
 One musician (the 한 페이지가 될 수 있게 guitarist) commented on the two-guitar split and found the division into Guitar 1 and Guitar 2 natural. The musicians did not evaluate whether ROCKY detects the number of guitars in the original correctly.
+
+**Round 2 (in progress).** To see whether the changes above help, five parts of two songs were made again with the final pipeline and sent to players: the keyboard of 한 페이지가 될 수 있게 (two players) and the guitar, bass, and drums of Sweet Child O' Mine (one player each). Each player receives the full-band score and audio and the score and audio of their own part. The answers will be compared with the round 1 answers for the same parts in the Testing Documentation.
 
 ### 8.3 User Acceptance Test
 
@@ -451,7 +501,7 @@ The seven user stories below are the key stories for UAT. They were fixed at the
 | AT1 | Choose a mode and the instruments (personal mode) or the band lineup (band mode), upload a song, and receive scores | US-01, US-02, US-03, US-16, NFR-04 | The original-lineup step was removed (US-14), and personal mode was added. Pass conditions are unchanged: a score for every selected part, and a 3-minute song within 10 minutes. |
 | AT2 | Receive a part for an instrument in our lineup that the original lacks | US-03, US-16 | Unchanged. In personal mode, the chosen instrument is generated if the original lacks it. |
 | AT3 | Receive parts for a band with two guitars | US-01, US-03 | The original guitar count is now decided by ROCKY, not entered. The regenerate option tested in the November 16 UAT was removed afterwards (US-14). |
-| AT4 | Follow progress while using other screens; on failure, see the reason and retry or start again | US-03, US-15 | Retry is offered only when it can succeed; otherwise the app offers a new request. |
+| AT4 | Follow progress while using other screens; on failure, see the reason and start again | US-03, US-15 | Retry is offered only when it can succeed; otherwise the app offers a new request. Changed after UAT cycle 2: a lost connection cancels the song at once (AC-15-4), so the AT4 wording no longer includes retry. |
 | AT5 | Listen to the audio while reading the score | US-04, US-06 | Unchanged. |
 | AT6 | Reopen a saved score later | US-07, US-10 | Unchanged; now works on other devices through the server database. |
 | AT7 | Share a score with band members: members open the same score in the app on their own phones | US-12, US-13 | Replaces "export scores", because exporting was removed (US-09). |
@@ -469,11 +519,43 @@ The seven user stories below are the key stories for UAT. They were fixed at the
 | Text cut off on the S22 and S23 Ultra | Fix the layouts | NFR-08 |
 | Processing felt slow with two testers at once | Measure again (NFR-04) | NFR-04 |
 
+**Results of cycle 2 (November 23, 2026).** A student from another team (Galaxy S23) and the course TA (Galaxy S22) ran a revised sheet of 22 steps that covers AT1–AT7, including AT5, which was missing in cycle 1. 42 of 44 steps were accepted, none failed, and the two steps not tested depended on one personal-mode song the TA did not make. All 42 ratings were 5 (cycle 1: mean 4.67, five ratings of 3 or lower). Every step that checks a cycle 1 change was accepted and rated 5 by both testers, including automatic saving to the Library, which had the lowest rating in cycle 1. The full report is the [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
+
+| UAT cycle 2 finding | Change | Requirement |
+|---|---|---|
+| In airplane mode the song kept going and the progress kept rising; Retry was not needed (both testers) | A lost connection cancels the song at once; the server cancels songs nobody has asked about for 180 seconds (PR #47) | AC-15-4, NFR-03 |
+| A Library song's ⋮ menu should offer Rename, Delete, and Share (tester 1) | ⋮ on each Library song with the three actions (PR #47) | AC-13-5 |
+| Progress rose only when the user returned to the In Progress tab (team) | Progress keeps rising on every tab (PR #47) | AC-15-1 |
+| Long scores are slow to page through (team) | Tap the page number to jump; press and slide to flip quickly (PR #47) | AC-04-7 |
+| Whether a personal-mode part was generated was not shown (team) | AI-generated label on the result screen and in the Library (PR #47) | AC-16-3 |
+| The result guide reopened every time a song was opened (team) | The guide opens once after installing, with "Don't show again" (PR #51) | AC-04-5 |
+| Testers told their results apart only by file name, because both used the same songs (TA note) | In the release check, each phone uses its own account and song titles | Section 8.5 |
+
+### 8.4 Alpha Test
+
+**Setting (November 30, 2026).** Four students from other teams, assigned by the course, tested the One Store build in class with the gpu22 server processing up to four songs at a time. Each tester ran five scenarios based on AT1–AT7, filled in the System Usability Scale (SUS) and five questions, and left comments. Details are in Section 5.2 of the [Testing Documentation](Testing-Documentation).
+
+**Results.** 19 of 20 scenarios were completed without help and none failed; one was not tested because there was no test song without a keyboard. The mean SUS score was 83.8 (77.5, 87.5, 80.0, 90.0). Testers rated the accuracy of their own instrument's score 4, 4, and 5 (one answered "mostly well transcribed"), and the fit of the generated part 5 and 3 (one answered "fits fairly well but a bit simple"). The three testers who checked the guitar count found it matched the recording. All four would use ROCKY instead of their current method, at least for songs without published scores.
+
+| Alpha finding | Change | Requirement |
+|---|---|---|
+| Some piano passages are hard to play with two hands; chords could be used to correct wrong notes (testers 1, 2) | Keyboard notes are ranked against chords estimated from the audio (PR #83, not deployed); one two-hand grand staff (PRs #56, #74) | NFR-05, US-04 |
+| Tap a place on the score to move playback there (tester 3) | Tap a bar to play from there (PR #77) | AC-06-5 |
+| Processing feels slow (testers 2, 3) | Four songs at a time (PR #50); stage times recorded for every job (PRs #68, #69) to report waiting and processing time separately | NFR-04 |
+| Scores are usually read on a tablet or paper; PDF export would help (tester 4) | Two pages on wide screens (PR #52). Export stays out of scope | AC-04-6, Section 9 |
+| "Personal practice → keyboard" could be read as an accompaniment score for the whole song (tester 4) | Open; to be reviewed with the beta feedback | Section 9 |
+| One network error at the start of a scenario although data was on (tester 3) | A lost connection cancels the song with a clear message (AC-15-4); the event is recorded in the beta telemetry | AC-15-4 |
+| The star ratings could not compare the three guitar-count models (one rating) | One default model for new jobs (PRs #75, #76, not deployed) | US-03 |
+
+### 8.5 Beta Test (Planned)
+
+The beta runs from December 7 to 11 with recruited university band-club members (target 8, minimum 5) and four in-class testers, using the One Store build and the gpu22 server. Before the release (December 6), all four team members install the store build and run AT1, AT6, and AT7 on their own phones, each with their own account and song titles; any Critical bug blocks the release. The beta measures task completion through the flow, progress against the actual stage times (NFR-04), errors and abandoned songs, ratings and comments (US-17), problem reports (US-18), crashes, and server response time. The questions, metrics, and privacy rules are on the [Beta Testing Plan](Beta-Testing-Plan) page; results will be added to the Testing Documentation on December 12.
+
 ## 9. Scope Boundaries and Pending Decisions
 
 | Confirmed for initial release | Still to decide / refine |
 |---|---|
-| Full-length MP3, WAV, FLAC, and OGG inputs, including live and cover versions; rejection of recordings that are too short, nearly silent, or have almost no band-instrument sound; a notice that songs not played by band instruments may give poor results; personal mode (one instrument) and band mode (keyboard, bass, drums, and one or two guitars); automatic detection of the original instruments; as-recorded transcription for selected instruments found in the original; generated parts, labeled AI-generated, for selected instruments the original lacks; two-guitar separation, compression, and second-guitar generation; one generated guitar when the original has none and two are requested; individual and ensemble scores; TAB for guitar/bass; synthesized audio playback; progress tracking, notifications, failure reasons, and retry after connection failures; background processing and retention of in-progress requests while the app stays in the background; terms agreement and onboarding; sign-up, sign-in, and sign-out; a Library that keeps every completed result; bands of up to eight members with invite codes, several instruments per member, and one shared library per band; per-user results; key change; result ratings; server-side cancellation; Korean and English interface. Planned, not mandatory: chord symbols (PL-08). | Server access without a running laptop, and distribution of the APK; several users sharing one GPU per workspace; keeping in-progress songs after signing out; a Library that follows the account to another phone; default style of generated parts (simpler or richer); drum notation (hi-hat pedal, ride, toms) and its owner; showing which recording a score was made from; preprocessing for live and cover recordings (crowd-noise removal models are being reviewed); whether the owner can stop sharing a song. |
-| Out of scope: re-arranging a song for a smaller lineup, except compressing two original guitars for a one-guitar band (other instruments of the original that the band lacks are not redistributed to other parts); entering the original lineup or regenerating with another guitar count; exporting score files or saving them to the phone; uploading several songs in one request; lyric alignment in the score; score editing; difficulty adjustment; source-separation backing tracks; band roles per member. | Known limitations: songs not played by band instruments can give poor results; automatic guitar-count detection can be wrong, and there is no way to correct it in the app; synthesizer sounds can be separated into the "other" track and then not transcribed; palm mutes, the original artist's chord shapes, and solo fingering are not reproduced; parts can still switch between instruments mid-song; the timing stage assumes a single tempo and meter for the whole song; the Library list is kept on the phone. |
+| Full-length MP3, WAV, FLAC, and OGG inputs, including live and cover versions; rejection of recordings that are too short, nearly silent, or have almost no band-instrument sound; a notice that songs not played by band instruments may give poor results; personal mode (one instrument) and band mode (keyboard, bass, drums, and one or two guitars); automatic detection of the original instruments; as-recorded transcription for selected instruments found in the original; generated parts, labeled AI-generated, for selected instruments the original lacks; two-guitar separation, compression, and second-guitar generation; one generated guitar when the original has none and two are requested; individual and ensemble scores; TAB for guitar/bass; synthesized audio playback; progress tracking, notifications, failure reasons, and cancellation with a clear message when the connection is lost; background processing and retention of in-progress requests while the app stays in the background; terms agreement and onboarding; sign-up, sign-in, and sign-out; a Library that keeps every completed result; bands of up to eight members with invite codes, several instruments per member, and one shared library per band; per-user results; key change; result ratings; server-side cancellation; Korean and English interface. Added in Iteration 5: access through a public HTTPS address without USB or a laptop, distribution through One Store; up to four songs at a time; a Library and profile settings that follow the account, with one phone per account; email verification, password reset, and account deletion; in-app problem reports; two-page view on wide and foldable screens; tap a bar to play from there; chord symbols (PL-08); a two-hand keyboard score; playback audio kept for 24 hours. | Default style of generated parts (simpler or richer; also raised in the alpha test); drum notation (hi-hat pedal, ride, toms) and its owner; showing which recording a score was made from; whether the owner can stop sharing a song; keeping in-progress songs after signing out; the wording of "Personal practice → keyboard" (alpha tester 4); undo after deleting a score; account-based checks on the server's job and result requests (NFR-07). |
+| Out of scope: re-arranging a song for a smaller lineup, except compressing two original guitars for a one-guitar band (other instruments of the original that the band lacks are not redistributed to other parts); entering the original lineup or regenerating with another guitar count; exporting score files or saving them to the phone (requested again in the alpha test, kept out of scope for the beta); uploading several songs in one request; lyric alignment in the score; score editing; difficulty adjustment; source-separation backing tracks; band roles per member; preprocessing for live recordings (crowd-noise removal evaluated and not adopted, Section 8.1). | Known limitations: songs not played by band instruments can give poor results; automatic guitar-count detection can be wrong, and there is no way to correct it in the app; palm mutes, the original artist's chord shapes, and solo fingering are not reproduced; parts can still switch between instruments mid-song; the timing stage assumes one tempo and meter for the whole song (except an intro in its own meter), and the result screen warns about this; chord names are not checked against reference chords; processing takes about 5 to 10 minutes per song; playback audio is deleted 24 hours after completion; results completed before a notation change keep their old PDFs unless they are published again; the server checks job and result requests by job ID and the app key, not by account (NFR-07). |
 
-Development context (not a user-facing requirement): the app sends the mode and the requested lineup to a server. The server separates the recording into instrument tracks, rejects unsuitable input, decides which requested instruments are in the original, transcribes the tracks, aligns notes to beats and bars, prepares playable guitar, bass, and keyboard parts, generates parts the original lacks and aligns them to the same beats, and publishes PDF, MIDI, and MP3 files. The earlier M2M arrangement approach was dropped because it altered the original riffs and fills. Technical details are in the [Design Documentation](Design-Documentation), and evaluation details are in the [Testing Documentation](Testing-Documentation).
+Development context (not a user-facing requirement): the app sends the mode and the requested lineup to a server. The server separates the recording into instrument tracks, rejects unsuitable input, decides which requested instruments are in the original, transcribes the tracks, corrects the beat and bar grid and aligns notes to it, prepares playable guitar, bass, and keyboard parts, generates parts the original lacks and aligns them to the same beats, and publishes PDF, MIDI, and MP3 files with chord names. The earlier M2M arrangement approach was dropped because it altered the original riffs and fills. Technical details are in the [Design Documentation](Design-Documentation), and evaluation details are in the [Testing Documentation](Testing-Documentation).
