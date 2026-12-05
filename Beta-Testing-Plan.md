@@ -270,15 +270,15 @@ Only processing time has a threshold (NFR-04); the others are reported, and the 
 - The health check (I4) runs on gpu05 (Pod `rocky-healthcheck`), not on gpu22, so that it still reports when gpu22 is down as a whole. It calls `GET /health` through the public entrance every 5 minutes, writes one line per check to `/data/logs/healthcheck/` on gpu05, and posts to the alert channel of the team's own Slack workspace (the course workspace had reached its app limit): after two failures in a row, every 60 minutes while the server stays down, and once when it answers again, with the downtime.
 - Each down alert names the member on duty and the backup for that day, read from `duty.json` in the same ConfigMap as the script (Slack member IDs, so they are mentioned). A day without an entry asks whoever sees the alert first. The roster below is copied into `duty.json` once it is fixed; the file is read at each alert, so a change needs no restart.
 - The member on duty also checks failed jobs (M3) and abandoned jobs (M14) once a day.
-- **Duty roster.** One member per day, fixed before the release check on 12/6:
+- **Duty roster.** One member per day, fixed by the team on 2026-12-05:
 
 | Date | On duty | Backup |
 |---|---|---|
-| 12/7 (Mon) | TBD | TBD |
-| 12/8 (Tue) | TBD | TBD |
-| 12/9 (Wed) | TBD | TBD |
-| 12/10 (Thu) | TBD | TBD |
-| 12/11 (Fri) | TBD | TBD |
+| 12/7 (Mon) | Soonhyung Hong | Jaewook Park |
+| 12/8 (Tue) | Soonhyung Hong | Chaeyeon Kim |
+| 12/9 (Wed) | Soobin Jo | Chaeyeon Kim |
+| 12/10 (Thu) | Jaewook Park | Soobin Jo |
+| 12/11 (Fri) | Chaeyeon Kim | Soobin Jo |
 
 - **Access.** Every member on the roster must be able to reach the gpu22 workspace and run 4.2. Chaeyeon Kim and Soobin Jo confirmed on 11/29; Jaewook Park and Soonhyung Hong check before 12/6.
 
@@ -461,3 +461,4 @@ Rating comments are grouped into themes (the six aspects in 5.2) by two team mem
 | 2026-12-03 | 7 | I4 release check item done: tunnel stopped on purpose, down and recovery alerts received | Test on 12/3 |
 | 2026-12-04 | 2.2, 6.1, 7 | Short interviews with 3–5 testers after the beta week added (6.1); 6.1 no longer says that no interviews are run | The Iteration 5 announcement asks for short interviews with beta testers; matches Testing Documentation 5.1 |
 | 2026-12-04 | 3.1, 3.4, 7 | I7 merged (PR #89) and checked: test crashes from an emulator and a phone reached Crashlytics with the screen name; collection starts only after the terms are accepted; release builds require `app/google-services.json` | I7 done |
+| 2026-12-05 | 4.1 | Duty roster filled (12/7–12/11) | Team decision (12/5) |
