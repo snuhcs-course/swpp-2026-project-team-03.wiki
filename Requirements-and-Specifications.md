@@ -474,7 +474,7 @@ The team declared the evaluation set and thresholds on 2026-11-03, before the ru
 
 **Weakest areas.** The lowest-rated parts were the keyboard (1) and guitar (1–2) of "우연을 믿어요". Problems that recurred across answers were the timing and playability of transcribed keyboard parts and source separation (one instrument's notes ending up in another part). For guitar and bass TAB, the basics were usable, but the string choice was often unnatural.
 
-**Changes made in response.** The table maps each finding to the change and the requirement it affects. The team listened to the flagged passages again on the updated pipeline while making each change; the musicians have not re-rated the new results.
+**Changes made in response.** The table maps each finding to the change and the requirement it affects. The team listened to the flagged passages again on the updated pipeline while making each change; round 2 of the written interviews (below) rated six of these parts again on the final pipeline.
 
 | Finding | From | Change | Requirement |
 |---|---|---|---|
@@ -499,18 +499,18 @@ The team declared the evaluation set and thresholds on 2026-11-03, before the ru
 
 One musician (the 한 페이지가 될 수 있게 guitarist) commented on the two-guitar split and found the division into Guitar 1 and Guitar 2 natural. The musicians did not evaluate whether ROCKY detects the number of guitars in the original correctly.
 
-**Round 2 (December 5–10).** To see whether the changes above help, the parts of two songs were made again with the final pipeline and sent to players: the keyboard of 한 페이지가 될 수 있게 (two players) and the keyboard (AI-generated), guitar, bass, and drums of Sweet Child O' Mine (one player each). Each player received the full-band score and audio and the score and audio of their own part. The mean rating of these six parts rose from 3.5 in round 1 to 4.7, and no part was rated lower than before.
+**Round 2 (December 5–10).** To see whether the changes above help, the parts of two songs were made again with the final pipeline and sent to players: the keyboard of 한 페이지가 될 수 있게 (two players) and the guitar, bass, and drums of Sweet Child O' Mine (one player each); both keyboard players also rated the AI-generated keyboard of Sweet Child O' Mine, so 5 players gave 7 answers. Each player received the full-band score and audio and the score and audio of their own part. Every answer was 4.5–5. The mean rating of the six parts below rose from 3.5 in round 1 to 4.7, and no part was rated lower than before.
 
 | Song | Part | Round 1 score | Round 2 score | Time to fix before rehearsal (round 1 → round 2) |
 |---|---|---|---|---|
 | 한 페이지가 될 수 있게 | Keyboard (player A) | 3 | 4.5 | Over 30 min → under 10 min |
 | 한 페이지가 될 수 있게 | Keyboard (player B) | 3 | 4.9 | Over 30 min → under 10 min |
-| Sweet Child O' Mine | Keyboard (AI-generated) | 5 | 5.0 | Under 10 min → under 10 min |
+| Sweet Child O' Mine | Keyboard (AI-generated; both keyboard players in round 2) | 5 | 5.0 | Under 10 min → under 10 min |
 | Sweet Child O' Mine | Guitar | 4 | 4.5 | None → none |
 | Sweet Child O' Mine | Bass | 3 | 4.7 | 10–30 min → under 10 min |
 | Sweet Child O' Mine | Drums | 3 | 4.5 | 10–30 min → about 10 min |
 
-The largest gains are on the keyboard, where the two-hand limit, the two-hand staff, and the change of separator applied (rows above). Round 1 used the October 29 pipeline and round 2 the final one, so the comparison covers all changes together, and each part was rated by one player. The next question is how well generated parts fit the song, which only one part in round 2 tested.
+The largest gains are on the keyboard, where the two-hand limit, the two-hand staff, and the change of separator applied (rows above). Round 1 used the October 29 pipeline and round 2 the final one, so the comparison covers all changes together; each part was rated by one or two players, on two songs the team chose. The next question is how well generated parts fit the song, which only one part in round 2 tested.
 
 ### 8.3 User Acceptance Test
 
@@ -539,7 +539,7 @@ The seven user stories below are the key stories for UAT. They were fixed at the
 | Text cut off on the S22 and S23 Ultra | Fix the layouts | NFR-08 |
 | Processing felt slow with two testers at once | Measure again (NFR-04) | NFR-04 |
 
-**Results of cycle 2 (November 23, 2026).** A student from another team (Galaxy S23) and the course TA (Galaxy S22) ran a revised sheet of 22 steps that covers AT1–AT7, including AT5, which was missing in cycle 1. 42 of 44 steps were accepted, none failed, and the two steps not tested depended on one personal-mode song the TA did not make. All 42 ratings were 5 (cycle 1: mean 4.67, five ratings of 3 or lower). Every step that checks a cycle 1 change was accepted and rated 5 by both testers, including automatic saving to the Library, which had the lowest rating in cycle 1. The full report is the [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
+**Results of cycle 2 (November 23, 2026).** A student from another team (Galaxy S23) and the course TA (Galaxy S22) ran a revised sheet of 22 steps that covers AT1–AT7, including AT5, which was missing in cycle 1. 42 of 44 steps were accepted, none failed, and the two steps not tested depended on one personal-mode song the TA did not make. All 42 ratings were 5 (cycle 1, counting the TA's review session on November 18 as well as the two in-class testers: 43 of 54 steps accepted, mean 4.67, five ratings of 3 or lower). Every step that checks a cycle 1 change was accepted and rated 5 by both testers, including automatic saving to the Library, which had the lowest rating in cycle 1. The full report is the [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
 
 | UAT cycle 2 finding | Change | Requirement |
 |---|---|---|
@@ -585,7 +585,7 @@ The beta ran from December 7 to 11 with One Store release v1.11 and the gpu22 se
 | Ratings and problem reports | 2 ratings, both 5 stars; 0 problem reports | ≥ 10 ratings: not met |
 | Leaving during processing | 3 users left the app 14 times while a song was running; every song finished and was saved to the Library (AC-08-2) | – |
 
-One Major bug was found: a score shared to a band opened blank for the other members. It was fixed and deployed on December 8 (PR #111, AC-13-1). The two unmet criteria lead to the two conditions for a non-beta release in the Release Readiness Report: ask for a rating where users will see it, and guide the step from choosing instruments to choosing a file. The progress bar fell behind during transcription and caught up at the end (AC-15-1); the stage weights are to be adjusted from the beta stage times. The short interviews with 3–5 testers are reported in the Testing Documentation.
+One Major bug was found: a score shared to a band opened blank for the other members. It was fixed and deployed on December 8 (PR #111, AC-13-1). The two unmet criteria lead to the two conditions for a non-beta release in the Release Readiness Report: ask for a rating where users will see it, and guide the step from choosing instruments to choosing a file. The progress bar fell behind during transcription and caught up at the end (AC-15-1); the stage weights are to be adjusted from the beta stage times. The short interviews with 3–5 beta testers planned for December 12–13 were not held; the team replaced them with round 2 of the written interviews on the final pipeline (Section 8.2), so the drop before choosing a file and the low number of ratings are not explained by the testers themselves.
 
 ## 9. Scope Boundaries and Pending Decisions
 
