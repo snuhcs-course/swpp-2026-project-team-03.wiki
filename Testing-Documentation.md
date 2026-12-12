@@ -6,7 +6,7 @@
 - [4. Acceptance Testing](#4-acceptance-testing) — [4.0 Heuristic evaluation](#40-heuristic-evaluation-iteration-3) · [4.0.1 Usability improvements](#401-usability-improvements-iteration-4) · [4.1 Plan](#41-plan-iteration-3-final) · [4.2 Results](#42-results-iteration-4-uat) · [4.3 UAT cycle 2](#43-results-iteration-5-uat-cycle-2)
 - [5. Alpha & Beta Testing](#5-alpha--beta-testing) — [5.1 Plan](#51-plan) · [5.2 Results](#52-results) — [Alpha](#alpha-testing-2026-11-30) · [Beta](#beta-testing-2026-12-07--12-11) · [5.3 Telemetry](#53-telemetry-iteration-5)
 
-> Team 3 (ROCKY) · Last updated: 2026-12-04 (Iteration 5)
+> Team 3 (ROCKY) · Last updated: 2026-12-11 (Iteration 5, final)
 
 ## 0. Overview
 
@@ -17,6 +17,24 @@ In Iteration 3 the Android app is connected to the AI pipeline. The app uploads 
 In Iteration 4 accounts, Library and bands moved to the server database, the original-lineup input was removed (ROCKY decides from the recording), and a personal practice mode was added. The team ran the in-class UAT on 2026-11-16, decided on changes on 2026-11-18, and implemented them in PR #27 (merged into `app/my-band` on 2026-11-20) and PR #29 (pipeline, under review). This iteration adds the Iteration 4 test results (2.2), the usability changes made for the Iteration 3 heuristic evaluation (4.0.1), and the UAT scenarios, results and follow-up actions (4.1, 4.2).
 
 In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alpha test on 2026-11-30 with the One Store build (5.2). Each round's findings were turned into changes before the next round; the tables below list each finding with the change made. The plan for the alpha and beta tests is summarized in 5.1 and the telemetry for the beta (data, metrics and their link to the user stories) in 5.3. This iteration also adds the Iteration 5 unit and integration results (2.2) and the Iteration 5 AI evaluations: MuScriptor batching, live-audio crowd removal, beat and bar correction, the TAB fingering library, the piano and synth keyboard arrangement, the two-hand keyboard score, the guitar-count models, the chord names and the rests in the band scores (3.2).
+
+**Final summary (2026-12-11).** Every declared target is met except two beta participation criteria (S1-a, S4-c).
+
+| Area | Target (declared in advance) | Final result | Where |
+|---|---|---|---|
+| Unit and integration coverage | Android data and logic 80%, Android UI 40%, server 80%, pipeline and modules 70% | ✅ All met. Android UI 57.0%, data and logic 82.2%, `beat_fix` 78% (tests added 2026-12-11) | 2.2 |
+| AI module, accuracy | T1–T3, T1'–T3' on `rwc_band12` | ✅ All pass (Iteration 3) | 3.2 |
+| AI module, valid output, time, playability | T4–T6 on `band14` | ✅ All pass (Iteration 4) | 3.2 |
+| AI module, final pipeline on RWC-P | – (exploratory) | Onset F1 over MuScriptor alone: keyboard 0.161 → 0.477, guitar 0.287 → 0.360; bass 0.685 → 0.669 and downbeat F 0.976 → 0.941 lower | 3.2 |
+| Musicians | – | Round 2 on the final pipeline: all 7 answers 4.5–5 (round 1, same parts: 3–5) | 3.2 |
+| Acceptance (UAT) | Acceptance criteria per story (4.1) | Cycle 1: 43/54 accepted; cycle 2: 42/44; 0 failed in both | 4.2, 4.3 |
+| Alpha | – | 19/20 scenarios completed unaided, 0 failed; SUS 83.8 | 5.2 |
+| Beta | S1–S4 (Beta Testing Plan) | ✅ 22/22 songs complete, 6.5 min (p90, 3-min song), availability 99.9%, 0 crashes and ANRs, outputs 22/22 valid, parts 56/56 playable. ❌ S1-a 67%, S4-c 2 ratings | 5.2 |
+
+**Known limitations in the final release**
+- Generated parts and keyboard and guitar fingering: the first improvements named in the round 2 interviews.
+- Drum notation: open hi-hat marks.
+- 'Report a problem' failed-send case (AC-18-2): no UI test.
 
 **System components**
 
@@ -33,10 +51,10 @@ In Iteration 5 the team ran UAT cycle 2 on 2026-11-23 (4.3) and the in-class alp
 | Section | First required | Status |
 |---|---|---|
 | 1. Test Responsibility & Schedule | Iteration 2 | Updated for Iteration 5 |
-| 2. Unit & Integration Testing | Iteration 2 | Iteration 5 results for all components (2.2); all targets met except Android UI (39.0%) and the new `beat_fix` module |
-| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete; Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut, keyboard arrangement, two-hand score, guitar-count models, chord names, band-score rests) |
+| 2. Unit & Integration Testing | Iteration 2 | Iteration 5 results for all components (2.2); all targets met on 2026-12-11 after UI tests (Android UI 57.0%) and `beat_fix` rule tests (78%) were added |
+| 3. AI Module Testing | Iteration 3 | All thresholds pass: T1–T3 and T1'–T3' (Iteration 3), T4–T6 (Iteration 4); written interviews complete (round 1, Iteration 4; round 2 on the final pipeline, Iteration 5); Iteration 5 evaluations without thresholds (batching, crowd removal, beat correction, tuttut, keyboard arrangement, two-hand score, guitar-count models, chord names, band-score rests, final pipeline on RWC-P) |
 | 4. Acceptance Testing | Iteration 3 (plan) / 4 (results) | Usability changes (4.0.1); UAT wording updated for the Iteration 4 app (4.1); UAT cycle 1 results and follow-up actions (4.2); UAT cycle 2 results and changes (4.3, Iteration 5) |
-| 5. Alpha & Beta Testing | Iteration 5 | Plan summarized from the [Beta Testing Plan](Beta-Testing-Plan) page, with the Iteration 4 draft and what changed (5.1); alpha results and changes (5.2); telemetry: data, metrics and user stories (5.3); beta results after 2026-12-11 |
+| 5. Alpha & Beta Testing | Iteration 5 | Plan summarized from the [Beta Testing Plan](Beta-Testing-Plan) page, with the Iteration 4 draft and what changed (5.1); alpha results and changes (5.2); beta results (5.2); telemetry: data, metrics and user stories (5.3) |
 
 ---
 
@@ -376,6 +394,20 @@ Files below the target, or new in Iteration 5:
 - **Android UI is below target (39.0%; 42.6% in Iteration 4).** The counted UI grew from 3,149 to 3,796 lines in Iteration 5 while the UI tests did not: the band and lineup screens (`BandScreens.kt`, `BandStage.kt`, `PersonalPick.kt`) are still at 0%, and the new "Report a problem" dialog (`BugReportDialog.kt`) has no test. The lineup and band UI flow test planned since Iteration 3 is still open; it and a test for the dialog are the next tests to add.
 - **Android data and logic passes (82.0%) but `ProfileSync.kt` (16.2%) and `AuthRepository.kt` (40.4%) are low.** Profile sync is checked only for its JSON (`ProfileSyncJsonTest`), not for the upload and download.
 - **Pipeline and module tests are still not in CI**; they were run by hand as above.
+
+**Final status (2026-12-11).** All targets are met after tests were added on 2026-12-11.
+
+| Component | Before | Final | Target |
+|---|---|---|---|
+| Android UI | 39.0% | **57.0%** (2276/3991) ✅ | 40% |
+| Android data and logic | 82.0% | **82.2%** (2110/2566) ✅ | 80% |
+| `beat_fix` | 15% | **78%** (1166/1495) ✅ | 70% |
+
+- **Android (PR #113, reviewed by Chaeyeon Kim).** 15 UI tests for the screens that had none: `BandScreensTest` (8), `LineupScreensTest` (4), `BugReportDialogTest` (3). `BandScreens.kt` 0% → 84.4%, `BandStage.kt` 0% → 99.0%, `PersonalPick.kt` 0% → 100%, `BugReportDialog.kt` 0% → 77.6%. CI on `9fb93e6`: 57 instrumented tests, 0 failed, 0 skipped; merged unit + emulator report, UI = files with a `@Composable` function.
+  - *CI fix in the same PR:* since PR #31 (2026-11-21) the CI server had not started (its `ROCKY_MIDI_CMD` lacked `{guitar_count}`), so 8 server tests were skipped. They run again.
+  - *Not covered:* the failed send of 'Report a problem' (AC-18-2). Its toast runs on the IO thread in the Compose test and crashes it; testing it would need a change to the dialog, left as is before the release.
+- **`beat_fix` (PR #112, reviewed by Jaewook Park).** 36 tests (5 before): each beat and note fix on an input that needs it and one that does not; one run with every option on a synthetic song with three planted Beat This! errors; `--compound-as-4` on a 6/8 and a 4/4 song.
+- **Not re-measured:** the server, pipeline and module results above (2026-12-03). Later logic changes came with their own tests (e.g. PR #111: `test_share_job_id.py`, 5 tests).
 
 #### Iteration 4
 
@@ -777,7 +809,7 @@ What we take from it:
 
 No thresholds were declared before the Iteration 5 evaluations, so they are reported as exploratory, with the decision each one led to.
 
-The full T1–T6 evaluation on band14 was not re-run in Iteration 5; the latest full results are the Iteration 4 ones above. Each Iteration 5 change was evaluated on its own, as listed below. As of 2026-12-04, the pipeline deployed on gpu22 (`/data/pipeline`) is `eeea21e` (PR #74, 2026-11-30), checked by comparing the MD5 of `unified.py`, `publish_scores.py` and `piano_score.py` with the repository; the later merges #75, #80, #82 and #83 are not deployed yet.
+The full T1–T6 evaluation on band14 was not re-run in Iteration 5; the latest full results are the Iteration 4 ones above. Each Iteration 5 change was evaluated on its own, as listed below. As of 2026-12-04, the pipeline deployed on gpu22 (`/data/pipeline`) is `eeea21e` (PR #74, 2026-11-30), checked by comparing the MD5 of `unified.py`, `publish_scores.py` and `piano_score.py` with the repository; the later merges #75, #80, #82 and #83 are not deployed yet. **Update (2026-12-11):** the deployment log on gpu22 (`/data/pipeline/DEPLOYED_COMMITS.txt`) records `7f71cef` on 2026-12-04 (PRs #75, #80, #82, #83), `05e56cd` on 12-05 (PRs #94, #96: chord names on the top staff of the band score, fewer crowded chord names), `5377605` on 12-05 (PRs #100, #102: one clef per guitar and bass staff, harmony for the generated piano) and `354f26c` on 12-06 (PR #110: generated parts rest in bars where the band is quiet). The beta and the final release run `354f26c`; on 2026-12-11 the MD5 of `unified.py`, `publish_scores.py` and `piano_score.py` on gpu22 matched `origin/ml/unified-pipeline` at that commit.
 
 | Evaluation | Date | Code in the repository (merge commit) |
 |---|---|---|
@@ -790,6 +822,8 @@ The full T1–T6 evaluation on band14 was not re-run in Iteration 5; the latest 
 | Guitar-count models | 2026-11-20 – 12-02 | `6605170` (PR #30); default `f27c331` (PR #75), `9541353` (PR #76) |
 | Chord names | 2026-12-02 | `77e6b85` (PR #46), `f83ebd7` (PR #80) |
 | Rests in the band scores | 2026-12-03 | `5ec2f94` (PR #82); record `7f71cef` (PR #87) |
+| Final pipeline end to end on RWC-P (89 songs) | 2026-12-05 – 12-06 | Pipeline `7f71cef` (PR #87); run and scoring scripts outside the repository (below) |
+| GPU use per pipeline stage (F6) | 2026-12-11 | Pipeline `354f26c` (PR #110, release); measurement script outside the repository (below) |
 
 
 **MuScriptor batch size and prelude, `rwc_band12`, 2026-11-23**
@@ -940,20 +974,99 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
 - **Limits:** 5 runs only, and no player was asked whether the scores are easier to read. The server does not redraw finished songs; each song needs `publish_scores.py` again after deployment.
 - **Document:** `ml/pipeline/benchmarks/2026-12-03-band-rests.md` (PR #87), with before and after images.
 
-#### Written interviews, round 2 (final pipeline, in progress, Iteration 5)
+**Final pipeline end to end on RWC-P, 89 songs, 2026-12-05 – 12-06** (Soobin Jo)
 
-The first round (below) was answered on scores from an earlier pipeline (Demucs separation, before the rule gates, the two-hand keyboard score and the TAB changes). To see whether the changes made since then help, five parts of two songs were made with the final pipeline and sent again:
+- **Result:** ROCKY's transcription beats MuScriptor alone on keyboard (onset F1 0.161 → 0.477, 73 of 78 songs higher) and guitar (0.287 → 0.360); bass and downbeat F are slightly lower. Exploratory: no threshold was declared.
+- **Question:** how does the whole final pipeline compare with MuScriptor alone on the full mix?
+- **Setup:** 89 RWC-P songs with drums; references: RWC aligned MIDI (3.1.2) and `rwc-annotations` downbeats (`0a1a6c3`). Pipeline `7f71cef` (PR #87), `beat_fix` `12795ef`, `guitar_tab` `e180948`; band request with two guitars, `--no-publish`; gpu05. Baseline: MuScriptor large on the full mix.
+- **Measures:** F1 (3.1.2) on ROCKY's transcription `stems_merged.mid` (separation, per-stem MuScriptor, rule gates; before alignment, TAB and arrangement; no generated parts), families by General MIDI program. Downbeat F before and after `beat_fix`. On the final `full_score.mid`: out-of-range notes and keyboard-score readability.
+
+| Measure (mean over songs) | Songs | MuScriptor alone | ROCKY transcription | Songs where ROCKY is higher |
+|---|---|---|---|---|
+| Keyboard onset F1 | 78 (with keyboard in the reference) | 0.161 | **0.477** | 73 |
+| Guitar onset F1 | 84 (with guitar in the reference) | 0.287 | **0.360** | 57 |
+| Bass onset F1 | 89 | **0.685** | 0.669 | 36 |
+| Drum onset F1 | 89 | 0.441 | **0.459** | 60 |
+| Multi F1, four instruments | 89 | 0.222 | **0.255** | 61 |
+| Multi F1, all instruments | 89 | 0.191 | **0.220** | 62 |
+
+| Other measure | Before | After |
+|---|---|---|
+| Downbeat F, Beat This! alone → after `beat_fix` (89 songs) | **0.976** | 0.941 (18 songs higher, 60 within ±0.005, 11 lower) |
+| Notes outside the range of the tuning written on the TAB (guitar and bass: open strings to fret 20; keyboard: 88 keys) | MuScriptor alone, standard tuning: 3,700 of 350,157 (1.06%; guitar 301, bass 3,399) | ROCKY: 0 of 460,578 |
+| Keyboard score, 88 songs with a keyboard part: MuseScore's MIDI import → two-hand grand staff | penalty 9.17, clef changes 6,260, bars with several voices 7,241 | penalty **1.66**, clef changes 55, bars with several voices 0; rhythm kept 99.3% |
+
+- **Reading the results:**
+  - The keyboard gain comes from separation and per-stem transcription. Bass is lower on 53 of 89 songs.
+  - Downbeat F is lower after `beat_fix`, but Beat This! was trained on RWC, so its score here is optimistic; on the team's development songs `beat_fix` raised downbeat agreement (beat and bar correction above).
+  - Out-of-range notes are 0 by construction (TAB uses the detected tuning). Against standard tuning only, 702 notes (0.15%) are below the range: drop-D or half-step-down parts.
+- **Limits:** F1 covers transcription only (no generated parts; later steps are checked by the downbeat, range and readability measures). The release pipeline `354f26c` changed only chord names, clefs and generated parts, which F1 does not measure. Notes labelled with other programs (e.g. synthesizers) are not scored. Guitar count cannot be scored on RWC.
+- **Decision:** no change; these numbers are the ones on the final poster.
+- **Reproduction:** scripts and per-song results in `/work/rwc-iter5` on the gpu05 `rocky-work` volume (not committed).
+
+**GPU use per pipeline stage, 3 RWC-P songs, 2026-12-11** (Soobin Jo; follow-up F6 in 4.2)
+
+- **Result:** MuScriptor is the bottleneck: 60–86% of each song's time, GPU 86–90% busy, up to 22.3 GB. All three songs are within NFR-04 (5.1–7.9 min for a 3-minute song, without export).
+- **Setup:** release pipeline `354f26c` on gpu05 (A100 80 GB), one song at a time, band request with two guitars, default two MuScriptor processes, `--no-publish`. `nvidia-smi` every 0.5 s, assigned to stages by the times in `manifest.json`.
+
+| Stage | Seconds (P001 / P007 / P054) | GPU utilization, mean % | GPU utilization, max % | GPU memory, max (MiB) |
+|---|---|---|---|---|
+| BS-RoFormer separation | 36.6 / 80.7 / 52.6 | 11–18 | 94 | 5,461 |
+| MuScriptor transcription (two processes) | 293.3 / 462.9 / 504.8 | 86–90 | 100 | 22,343 |
+| MIDI-GPT (only P007 had a part to generate) | – / 193.6 / – | 9.5 | 75 | 2,329 |
+| Beat This!, alignment, keyboard chords, guitar count, TAB, rests, assembly | each under 6 s | 0–20 | 59 | 931 |
+
+| Song | Audio | Time to the score MIDI/GP5 | Normalized to a 3-minute song |
+|---|---|---|---|
+| RWC_P001 | 207 s | 349 s | 5.1 min |
+| RWC_P007 | 297 s | 766 s (including 194 s of MIDI-GPT) | 7.7 min |
+| RWC_P054 | 221 s | 585 s | 7.9 min |
+
+- **Reading the results:** separation and MIDI-GPT use the GPU in short bursts; the other stages run on the CPU. PDF and MP3 export (CPU) is not included.
+- **Server capacity:** on gpu22 each song gets its own GPU Pod with one whole GPU, and `ROCKY_PARALLEL=4` matches the 4-GPU quota. So the 22.3 GB is per GPU; the limit is the number of GPUs: four songs at once, a fifth waits. (The out-of-memory in the 2026-12-05 RWC-P run came from four songs in one Pod on one GPU, not the server's setup.)
+- **Limits:** three songs, one at a time; waiting for a free GPU is not measured here (see the beta, 5.2).
+- **Reproduction:** `f6_gpu_profile.py` and its Pod file; output in `/work/f6-gpu` on the gpu05 `rocky-work` volume (not committed).
+
+#### Written interviews, round 2 (final pipeline, Iteration 5)
+
+**Result:** on the final pipeline all 7 answers rated their part 4.5–5, and every part rated 3 in round 1 rose to 4.5–4.9 with about 10 minutes or less of fixing. One or two players per part, so these are tendencies.
+
+**Setup.** Round 1 (below) used an earlier pipeline. Parts of two songs were made with the final pipeline and sent with the same questionnaire (full-band and own-part score and audio). 7 answers from 5 players; respondents are named by instrument only.
 
 | Song | Parts sent | Players |
 |---|---|---|
-| 한 페이지가 될 수 있게 (DAY6) | keyboard | 2 |
-| Sweet Child O' Mine (Guns N' Roses) | guitar, bass, drums | 1 each |
+| 한 페이지가 될 수 있게 (DAY6) | keyboard (transcribed) | 2 |
+| Sweet Child O' Mine (Guns N' Roses) | guitar, bass, drums (transcribed); generated keyboard answered by both keyboard players | 1 each |
 
-Each player receives the full-band score and audio and the score and audio of their own part. Results will be added here and compared with the first round's answers for the same parts.
+**Ratings compared with round 1** (Q10, 1 = unusable, 5 = usable as is; Q18, time to fix before a rehearsal)
+
+| Song | Part | Round 1 rating | Round 2 rating | Round 1 time to fix | Round 2 time to fix |
+|---|---|---|---|---|---|
+| 한 페이지가 될 수 있게 | Keyboard | 3, 3 | **4.5** (player A), **4.9** (player B) | over 30 min (both) | under 10 min (both) |
+| Sweet Child O' Mine | Keyboard (generated) | 5 | 5 (player A), 4.9 (player B) | under 10 min | under 10 min (both) |
+| Sweet Child O' Mine | Guitar | 4 | 4.5 | none | not answered |
+| Sweet Child O' Mine | Bass | 3 | **4.7** | under 10 min to 10–30 min | under 10 min |
+| Sweet Child O' Mine | Drums | 3 | **4.5** | 10–30 min | about 10 min |
+
+**What the players said** (translated and summarized)
+
+| Part | Better than round 1 | Remaining problems (bars) |
+|---|---|---|
+| 한페될 keyboard A | No major timing problems; notation easy to read; no notes from other instruments; hand ranges and leaps realistic | The same note struck repeatedly (bars 12–18, 115–119, 141–143) is hard to lock with the band and would be merged into one note; the chord name in bar 109 runs into the next bar |
+| 한페될 keyboard B | Nothing sounded off; no notes from other instruments; notation easy to read | Chords one hand cannot press in 15 bars (for example 17, 42, 66, 93, 138); dropping or moving one note would fix each |
+| Sweet Child keyboard (generated) A | Easy to read; hand ranges realistic | Voicing notes beyond the chord tones sound cluttered (bars 59–60); notes outside the chord get in the way of the guitar solo (bars 81–100); the part seems to take over chord comping of the second guitar and bass, and plays the intro and the ending (bars 2–11, 150–155), unlike the original |
+| Sweet Child keyboard (generated) B | Playable with practice | The left-hand notation in bar 66 is hard to read; the intro sounds as if the keyboard took over the guitar |
+| Sweet Child guitar | Cleaner notation; chord names above the bars show the structure; the lead and rhythm split between Guitar 1 and Guitar 2 is clearer; the generated keyboard now has chords and a bass line and fits the song better | The intro sits at frets 17–20 (frets 12–15 would be easier); fast jumps between positions and strings in bars 105–106 and 132–133; would like the accompaniment density to change with the song section |
+| Sweet Child bass | More readable; the tuning is shown; ready for rehearsal | Two fingerings to change (bars 49, 84); bars 114–115 and 122–123 take too much width; the generated keyboard should be simpler and stay out of the guitar-riff intro; the MIDI audio sounds late around 0:30–0:35 |
+| Sweet Child drums | Playable; groove and fills fit the song; no notes from other instruments | The open hi-hat is written as a separate note instead of a hi-hat note with an "o" mark; a hi-hat in bars 66–68 would be more natural |
+
+**First thing to improve (Q19):** fit of the generated part (3), fingering and playability (2, plus the guitarist's fret positions), readability (1). Players said ROCKY saves finding or writing a score (the guitarist: about an hour of collecting chords before); the remaining work is simplifying parts.
+
+**Outcome.** Round 1 problems not raised again: missing tuning and chord names, hard-to-read rests, and, in transcribed parts, notes from other instruments. Still open and not changed before the release: one-hand chords in some keyboard bars, generated-keyboard style, fret positions, repeated keyboard notes, hi-hat notation (known limitations in the final summary at the top).
 
 #### Written interviews, round 1 (final, Iteration 4)
 
-All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. A second round on the final pipeline is in progress (above). The early observations recorded on 2026-11-06 are kept below.
+All answers arrived after the Iteration 3 deadline: 12 valid answers covering 11 of the 12 song–instrument parts (no answer for the drums of "우연을 믿어요"; the keyboard of "한 페이지가 될 수 있게" was answered twice). Ratings (Q10, 1–5) ranged from 1 to 5; most transcribed parts were rated 3 (usable after editing). The weakest areas were generated keyboard parts (timing and playability) and separation (notes of one instrument in another part). The full table, and the change made for each finding, are in Section 8.2 of the [Requirements and Specifications](Requirements-and-Specifications); the musicians have not re-rated the results of the updated pipeline. The second round on the final pipeline is reported above. The early observations recorded on 2026-11-06 are kept below.
 
 #### Written interviews, round 1 (early observations, 2026-11-06)
 
@@ -1189,17 +1302,17 @@ The changes in PR #27 were checked by the CI suites (2.2: 104 unit, 24 emulator 
 
 #### Follow-up actions
 
-| ID | Action | Owner | When |
-|---|---|---|---|
-| F1 | Deploy the server from `app/my-band` to both SGS workspaces (profile photos, several instruments per member, comments and the one-guitar notice depend on it) | Chaeyeon Kim | Before the Iteration 4 demo |
-| F2 | Review and merge PR #29, deploy it to both volumes, and check it against the guitar-count detection branches (`feat/guitar-count-*`) | Jaewook Park | Iteration 5, week 1 |
-| F3 | Fix the one-bar offset in the full-score view and bar-by-bar following in personal mode | Soonhyung Hong, Jaewook Park | Iteration 5, week 1 |
-| F4 | Team check of the server-side changes and the one-guitar notice on both phones after F1 and F2 | Team | After F1–F2 |
-| F5 | Final UAT sheet: actual song and file per step, test data separated from user actions, steps for AT5, the one-guitar notice (replacing S1-5/S1-6), in-app file rejection (S1-4), automatic saving (S4-1) and Library sharing (S5-1); re-run with external testers, preferably band-club members | Team | Iteration 5 (with alpha testing) |
-| F6 | Measure NFR-04 on 3-minute songs (median, 90th percentile, failures; GPU wait reported separately) and GPU utilization and VRAM per stage for the TA | Jaewook Park, Chaeyeon Kim | Iteration 5, week 1 |
-| F7 | Add a UI test for the lineup and band screens (PR #36 already added tests for the new data and logic code) | Chaeyeon Kim, Soonhyung Hong | Iteration 5 |
-| F8 | Keep in-progress songs after signing out (needs a server-side job list per user); only the warning exists now | Chaeyeon Kim | Not scheduled |
-| F9 | Decide whether to offer a pre-generated example result | Team | Iteration 5 |
+| ID | Action | Owner | When | Final status (2026-12-11) |
+|---|---|---|---|---|
+| F1 | Deploy the server from `app/my-band` to both SGS workspaces (profile photos, several instruments per member, comments and the one-guitar notice depend on it) | Chaeyeon Kim | Before the Iteration 4 demo | Done: the `app/my-band` server ran UAT cycle 2 (4.3), the alpha and the beta on gpu22 |
+| F2 | Review and merge PR #29, deploy it to both volumes, and check it against the guitar-count detection branches (`feat/guitar-count-*`) | Jaewook Park | Iteration 5, week 1 | Done: PR #29 merged on 2026-11-21; the one-guitar notice was accepted in UAT cycle 2 (4.3) |
+| F3 | Fix the one-bar offset in the full-score view and bar-by-bar following in personal mode | Soonhyung Hong, Jaewook Park | Iteration 5, week 1 | Done: PRs #33–#35 merged on 2026-11-20 (4.0.1) |
+| F4 | Team check of the server-side changes and the one-guitar notice on both phones after F1 and F2 | Team | After F1–F2 | No separate record of this check; the one-guitar notice was then checked in UAT cycle 2 (4.3) |
+| F5 | Final UAT sheet: actual song and file per step, test data separated from user actions, steps for AT5, the one-guitar notice (replacing S1-5/S1-6), in-app file rejection (S1-4), automatic saving (S4-1) and Library sharing (S5-1); re-run with external testers, preferably band-club members | Team | Iteration 5 (with alpha testing) | Done for the sheet (4.3: 22 steps with songs, files and the new steps). Cycle 2 was run with one student of another team and the TA, not band-club members; band-club members were recruited for the beta instead (5.2) |
+| F6 | Measure NFR-04 on 3-minute songs (median, 90th percentile, failures; GPU wait reported separately) and GPU utilization and VRAM per stage for the TA | Jaewook Park, Chaeyeon Kim | Iteration 5, week 1 | Done: on the 15 songs completed in the alpha, median 5.0 min, 90th percentile 8.6 min ([Requirements and Specifications](Requirements-and-Specifications), NFR-04); GPU utilization and memory per stage measured on 2026-12-11 (3.2, Iteration 5: MuScriptor 86–90% mean, 22.3 GB peak); waiting time and failure rate come from the beta job records (5.2) |
+| F7 | Add a UI test for the lineup and band screens (PR #36 already added tests for the new data and logic code) | Chaeyeon Kim, Soonhyung Hong | Iteration 5 | Done: UI tests for the band and lineup screens and 'Report a problem' (15 tests, 2026-12-11; 2.2, final status) |
+| F8 | Keep in-progress songs after signing out (needs a server-side job list per user); only the warning exists now | Chaeyeon Kim | Not scheduled | Team decided not to do it; only the warning when signing out during processing remains. (Since PR #93, 2026-12-05, the server adds a finished song to its owner's Library itself, even if the app was closed.) |
+| F9 | Decide whether to offer a pre-generated example result | Team | Iteration 5 | Team decided not to offer one |
 
 ### 4.3 Results (Iteration 5, UAT cycle 2)
 
@@ -1268,12 +1381,12 @@ The full plan for the beta week is the [Beta Testing Plan](Beta-Testing-Plan) pa
 - **Scenarios and what is recorded:** five scenarios S1–S5 based on the UAT stories (S1 generate scores for my band: AT1; S2 a missing instrument part: AT2; S3 track generation while using the app: AT4; S4 keep and reopen my scores: AT6; S5 share scores with my band), then free use. Each tester filled in the team's alpha sheet: completion of each scenario (success unaided, success with help, failed, not tested), the System Usability Scale (SUS), five questions on processing time, score quality, the AI-generated part, the guitar count and intention to use, and free comments. The alpha test was also the rehearsal of the server-side telemetry (5.3); the alpha testers' data is not used in the beta results.
 
 **Beta (in the wild, 2026-12-07 – 12-11)**
-- **Release:** the Android app on One Store (review passed on 2026-11-25), built from `app/my-band`; the update with the revised privacy notice and the app-side telemetry is released by 2026-12-06. The version name and commit of this build will be added here after the release. Server: gpu22, reached through the public HTTPS entrance, up to four songs at a time.
+- **Release:** the Android app on One Store (review passed on 2026-11-25), built from `app/my-band`; the update with the revised privacy notice and the app-side telemetry is released by 2026-12-06. Release used in the beta: `ROCKY-v1.11-release.apk` (versionName 1.11, versionCode 12), built from `app/my-band` at `147f06b` (PR #107, 2026-12-06). Server: gpu22, reached through the public HTTPS entrance, up to four songs at a time.
 - **Participants and schedule:** at least 5 and a target of 8 recruited testers outside the course (members of university band clubs who play guitar, bass, keyboard or drums and have an Android phone; first from the needs-survey respondents who left contact details, then through band-club group chats), plus the 4 in-class testers assigned by the course, reported separately. Team accounts are excluded. Testers use their own phones with no team member present. One reminder on 12/09; data extraction and analysis on 12/12.
 - **Beta questions and success criteria:** Q1 where users get stuck or give up, Q2 whether the progress display matches the processing, Q3 which errors stop users, Q4 how usable the AI results are; criteria S1–S4 with thresholds (5.3).
 
 **Feedback and bug handling (alpha and beta)**
-- **Feedback:** inside the app: the star rating and optional comment on the last page of each score (score quality), and "Report a problem" from a score's ⋮ menu or My info (problems while using the app). Rating comments are grouped into themes by two members independently. After the beta week (12/12–12/13), short interviews with 3–5 testers are held to interpret the usage data, as the Iteration 5 announcement asks (Beta Testing Plan 6.1, updated on 2026-12-04).
+- **Feedback:** inside the app: the star rating and optional comment on the last page of each score (score quality), and "Report a problem" from a score's ⋮ menu or My info (problems while using the app). Rating comments are grouped into themes by two members independently. After the beta week (12/12–12/13), short interviews with 3–5 testers are held to interpret the usage data, as the Iteration 5 announcement asks (Beta Testing Plan 6.1, updated on 2026-12-04). *Changed after the beta:* these interviews were not held; the second round of written interviews on the final pipeline (3.2) is used for feedback on score quality (5.2).
 - **Triage:** every bug becomes a GitHub Issue (labels `beta`, severity, priority, component); one member on duty per day triages new reports, failed jobs and abandoned jobs. Severity: Critical (crash, ANR, data loss, wrong or missing output files, another user's results visible, server down), Major (a core task cannot be completed or a feature gives a wrong result), Minor (cosmetic or confusing, with a workaround). Priority: P0 every Critical bug, fix or workaround within 24 hours; P1 Major bugs in the core task, during the beta if possible; P2 the rest, before the final release if time allows.
 - **Fix verification:** a test that fails before and passes after, CI green; the steps repeated on a phone with the fixed build or server; server and pipeline fixes deployed with the team's procedure (backup, rollback, recorded with `record_deploy.sh`); app fixes shipped as a One Store update; a crash must not recur on the new app version in Crashlytics. All Critical issues are closed before the final release (2026-12-13).
 
@@ -1298,7 +1411,7 @@ The draft as written in Iteration 4:
 
 #### Alpha testing (2026-11-30)
 
-**Setting.** In-class alpha test with the build registered on One Store. Four students from other teams, assigned by the course, tested the app. Each tester filled in the team's alpha sheet: five scenarios (S1–S5, based on AT1–AT7), the System Usability Scale (SUS), five additional questions and free comments. The team's server on gpu22 processed up to four songs at a time.
+**Setting.** In-class alpha test with the build registered on One Store. Four students from other teams, assigned by the course, tested the app. Each tester filled in the team's alpha sheet: five scenarios (S1–S5: AT1, AT2, AT4 and AT6 from the UAT stories, and band sharing, US-13, which has no UAT story), the System Usability Scale (SUS), five additional questions and free comments. The team's server on gpu22 processed up to four songs at a time.
 
 | Scenario | Tester 1 | Tester 2 | Tester 3 | Tester 4 |
 |---|---|---|---|---|
@@ -1331,7 +1444,7 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 | Guitar-count model | Alpha job records (`experiment_jobs`) | During the alpha period each song used one of three guitar-count models; the four-score ExtraTrees model is now the default for new jobs (PRs #75, #76; 3.2) |
 | Processing feels slow | Testers 2 and 3 (Q1) | Up to four songs run at once on gpu22 (PR #50). Stage times and song length are recorded for every beta job (PRs #68, #69) to report waiting and processing time separately |
 | Scores are usually read on a tablet or paper; PDF export would help | Tester 4 | Not changed for the beta. The two-page view on wide screens (PR #52) covers Fold phones and tablets; export was removed on 2026-11-13 and stays out of scope |
-| "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Open: wording to be reviewed with the beta feedback |
+| "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Not changed in the final release |
 | One network error at the start of S3 although data was on | Tester 3 | Connection loss now cancels the job at once with a clear message (4.3); the event is recorded in the beta telemetry to check how often it happens |
 
 **Usage data recorded in the alpha test.** The alpha test was the rehearsal of the server-side telemetry (5.1). On 2026-12-04 the job records of 2026-11-30 were read from a read-only copy of the server database (`experiment_jobs`):
@@ -1347,7 +1460,75 @@ App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlyt
 
 #### Beta testing (2026-12-07 – 12-11)
 
-Results are added after the beta week (data extraction on 2026-12-12). Measures and success criteria are defined on the [Beta Testing Plan](Beta-Testing-Plan) page: task completion, star ratings and comments, "Report a problem" submissions, crashes and ANRs, and response time.
+**Result:** the service met every reliability and output criterion (22/22 songs complete, 0 crashes and ANRs, availability 99.9%, outputs and parts 100% valid), but two participation criteria failed: 8 of 12 users got a score (S1-a, 67%) and only 2 results were rated (S4-c).
+
+- **Release:** `ROCKY-v1.11-release.apk` on One Store (1.11, versionCode 12), built from `app/my-band` `147f06b` (PR #107). Version numbers and release secrets are added only at build time, so the repository keeps 1.0 / 1. The app code at `30eb681` is the same (PR #111 changed only the server). Server on gpu22; pipeline `354f26c`.
+- **Period:** 2026-12-07 – 12-11, as planned.
+- **Data:** `server/ops/beta_extract.py` on the gpu22 database (2026-12-12; account numbers only), Firebase Crashlytics (1.11 (12)), and read-only output checks for S4-d/e (method in the [Release Readiness Report](Release-Readiness-Report), 3.2).
+- **Who is analyzed:** all 12 accounts active in the week: 10 created during it, 2 created before (26, 28). Team and in-class tester accounts could not be told apart, as no list of their numbers was kept.
+
+**Participation and flow (Q1)**
+
+| Step (app events) | Accounts that reached it (of 12) |
+|---|---|
+| Signed up (10) or signed in (2) | 12 |
+| Chose a mode | 12 |
+| Chose instruments | 11 |
+| Picked a file | 8 |
+| Upload finished | 8 |
+| Song complete | 8 |
+| Opened a result | 8 |
+| Played a score | 8 |
+| Sent a rating | 2 |
+
+The largest drop-off is before picking a file: 4 accounts never picked a song. Everyone who picked a file got, opened and played a complete score. No file was rejected.
+
+**Results against the success criteria**
+
+| ID | Criterion | Result | Verdict |
+|---|---|---|---|
+| S1-a | ≥ 80% of active users obtain a complete score | 8 of 12 (67%) | ❌ Not met |
+| S1-b | Job success rate ≥ 90% | 22 of 22 complete (100%) | ✅ Met |
+| S1-c | False rejections ≤ 5% | 0 rejections of 22 songs | ✅ Met |
+| S1-d | Drop-off per step | table above | Reported |
+| S2-a | Processing time for a 3-minute song, 90th percentile ≤ 10 min | 6.5 min (median 4.2, maximum 8.2; songs of 2.6–5.5 min, median 4.0 min) | ✅ Met |
+| S2-b | Wait before processing starts | 0 s for every job (queue time is recorded inside processing time, so S2-a includes it; [Release Readiness Report](Release-Readiness-Report) 2.7) | Reported |
+| S2-c | Jobs left while the shown progress stood still for more than 2 minutes | Not measurable as planned (`progress_shown` logs stage changes only; [Release Readiness Report](Release-Readiness-Report) 2.7). Closest: 14 "left the app" events on 10 jobs, 10 during transcription, 1 more than 2 min after the last stage change; all 10 jobs completed | Reported |
+| S3-a | ANR rate < 1% | 0 ANRs (Crashlytics, 1.11 (12), 2026-12-07 – 12-11) | ✅ Met |
+| S3-b | Crashes | 0; crash-free users and sessions 100% (Crashlytics, 1.11 (12)) | ✅ No crash |
+| S3-c | Server availability ≥ 95% of health checks | 99.9% (1,438 of 1,440 five-minute slots with a `GET /health` 200 in the request log, as in the [Release Readiness Report](Release-Readiness-Report) 2.7); no down alert | ✅ Met |
+| S4-a, S4-b | Median rating ≥ 3; ≤ 30% rated 1–2 | 2 ratings, both 5 stars | Indicative (S4-c not met) |
+| S4-c | ≥ 10 ratings | 2 (rating rate 2 of 22 complete songs, 9%) | ❌ Not met |
+| S4-d | Complete jobs whose outputs are valid ≥ 95% | 100% (22/22): 22 MIDI, 105 PDF and 34 GP5 files open; MP3 not checked (kept 24 h only) | ✅ Met |
+| S4-e | Delivered guitar, bass and keyboard parts playable by the T6 rules ≥ 95% | 100% (56/56: 23 guitar, 16 bass, 17 keyboard) | ✅ Met |
+
+**Other measures**
+
+| Measure | Result |
+|---|---|
+| Songs per account (M2) | 22 songs from 8 accounts (9, 4, 2, 2, 2, 1, 1, 1), every day of the week |
+| Mode and instruments (M11) | band 16 (two guitars in 7), personal 6 (drums 4, bass 1, keyboard 1) |
+| Guitar count (M21) | ExtraTrees model on 15 of the 16 band songs: 2 guitars 9, 1 guitar 6 |
+| Band use (M13) | 3 bands created, 2 members joined, 6 scores shared, by 5 accounts |
+| Feature use (M20) | Library opened by 9 accounts, the guide by 11, part switching and page turning by 6; key change was not used |
+| Errors shown (M18) | 2, one account: an upload cut by a connection reset, then a failed score download |
+| API (M19) | 6,235 requests, 0 server errors (5xx), 41 client errors; median 2 ms, 90th percentile 8 ms |
+| "Report a problem" (US-18) | 0 reports |
+
+**Feedback.** One rating comment: the score display is clear (translated). The planned post-beta interviews were not held; the round 2 written interviews on the final pipeline (3.2: 7 answers, all 4.5–5) serve as the score-quality feedback.
+
+**Reading the results.**
+- **Reliable:** every song finished within NFR-04, with no server error, crash or ANR, and every output passed the automated checks. These checks cover file validity and playability rules, not accuracy or player satisfaction.
+- **Participation is the gap:** 4 of 12 accounts stopped before picking a song, and 2 ratings are too few to judge score quality; the written interviews remain the evidence for it.
+- **Next to look at:** the step before picking a file (Beta Testing Plan, Q1). The data does not show why users stopped there.
+
+**Bugs found during the beta**
+
+| Bug | Found | Severity | Fix |
+|---|---|---|---|
+| A shared score showed blank to other members when the sharer's phone had not opened it yet (no job number on the shared entry, after PR #93) | 2026-12-08 | Major (wrong result) | Server fills the job number from the sharer's Library and repairs old entries ([PR #111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111), merged 2026-12-08; 5 tests) |
+
+No other bug was found or reported, and no Critical issue.
 
 ### 5.3 Telemetry (Iteration 5)
 
@@ -1379,4 +1560,4 @@ Details, event lists and privacy handling are in the [Beta Testing Plan](Beta-Te
 
 A rate criterion is judged pass or fail only on at least 20 jobs (or 20 delivered parts) or 5 active users; with fewer it is reported as indicative (Beta Testing Plan 1).
 
-**Results.** Measured values are added to 5.2 after the beta week (extraction on 2026-12-12).
+**Results.** In 5.2 (beta testing): met: S1-b, S1-c, S2-a (22 jobs, no failure or rejection, 90th percentile 6.5 minutes for a 3-minute song), S3-a and S3-b (no ANR or crash), S3-c (99.9% of 5-minute slots), S4-d (22/22 jobs with valid outputs) and S4-e (56/56 playable parts); not met: S1-a (67%) and S4-c (2 ratings); S4-a and S4-b are indicative.
