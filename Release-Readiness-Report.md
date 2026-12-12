@@ -21,7 +21,7 @@
 | Server | `app/my-band` `d196b3d` (deployed 2026-12-05), then `30eb681` from 2026-12-08 19:34 KST (PR #111, bug B1 in 4.1). Server on gpu22, reached through the public HTTPS entrance. |
 | AI pipeline | `ml/unified-pipeline` `354f26c` (PR #110, deployed 2026-12-06 21:57 KST). Not changed during the beta week, as the plan requires (Beta Testing Plan 5.2 item 5). |
 | Beta period | 2026-12-07 00:00 – 2026-12-11 24:00 KST (5 days). The One Store listing was public; testers used their own phones with no team member present. |
-| Testers | **12 active accounts** (at least one app event in the week). 10 of them signed up during the week. No team accounts were active. The in-class and out-of-class testers could not be told apart (2.7), so they are reported together. |
+| Testers | **12 active accounts** (at least one app event in the week): 4 in-class testers assigned by the course and 8 out-of-class testers. Each of the 4 in-class testers also gave the team individual feedback. 10 accounts signed up during the week; no team accounts were active. Telemetry is reported for all 12 together because the account events did not retain the tester-group label (2.7). |
 
 ### 1.2 Key findings
 
@@ -57,7 +57,7 @@ The remaining conditions and how to verify them are in [5.2](#52-prioritized-act
 
 ### 2.1 Data sources and definitions
 
-All metrics follow the definitions in Beta Testing Plan 3.3. Data were read on 2026-12-12 from a read-only connection to the server database: `experiment_jobs`, `app_events`, `request_log`, `ratings`, `works`, `bands`, `band_members`, `shared_scores` and `bug_reports`. Accounts appear only as numbers; no email, nickname, song title or audio was read. Crash and ANR figures come from the Firebase Crashlytics console (version 1.11 (12), 2026-12-07 – 12-11).
+All metrics follow the definitions in Beta Testing Plan 3.3. Data were read on 2026-12-12 from a read-only connection to the server database: `experiment_jobs`, `app_events`, `request_log`, `ratings`, `works`, `bands`, `band_members`, `shared_scores` and `bug_reports`. Accounts appear only as numbers; no email, nickname, song title or audio was read. The team provided the in-class and out-of-class participant counts and confirmed the individual in-class feedback; these group labels were not stored in app events. Crash and ANR figures come from the Firebase Crashlytics console (version 1.11 (12), 2026-12-07 – 12-11).
 
 - **Active user:** an account with at least one app event in the week. The plan used `app_open`, but that event is sent only when the app returns to the foreground, so 5 of 12 users who clearly used the app have none; any event is therefore used instead (2.7).
 - **Small-sample rule (from the plan):** a rate criterion is judged only if it rests on ≥ 20 jobs, ≥ 20 parts or ≥ 5 active users; otherwise it is marked *indicative*.
@@ -137,7 +137,7 @@ All metrics follow the definitions in Beta Testing Plan 3.3. Data were read on 2
 
 | Measure | Value |
 |---|---|
-| Crashes / ANRs (Crashlytics, 1.11 (12)) | 0 / 0; crash-free users 100% |
+| Crashes / ANRs (Firebase Crashlytics console, 12/7–12/11, version 1.11 (12)) | 0 crashes; 0 ANRs; crash-free users 100%; crash-free sessions 100% |
 | Errors shown in the app (M18) | 2 (one user: one on the progress screen, one in the Library) |
 | Upload failures | 1 (`ConnectionResetException` after 3.2 s; the user's next upload succeeded) |
 | Bug reports in the app | 0 |
@@ -147,6 +147,8 @@ All metrics follow the definitions in Beta Testing Plan 3.3. Data were read on 2
 | Upload time in the app | median 1.9 s, 90th percentile 7.5 s (22 uploads) |
 | Tap to first score page | median 104 ms, 90th percentile 2.1 s (77 openings) |
 | Availability (M15) | 99.9%. One 10-minute window with no requests (12/11 13:36–13:46 KST) |
+
+Server app-event records for the same period show 12 users on version 1.11 (12). This server count is separate from Crashlytics' crash-free user and session measures.
 
 The 2.1 s at the 90th percentile for the first page happens when a score is opened before its files have been downloaded. It is the largest response time a user sees, outside processing.
 
@@ -169,7 +171,7 @@ The 2.1 s at the 90th percentile for the first page happens when a score is open
 
 | Planned | What happened | Effect |
 |---|---|---|
-| 5–8 recruited out-of-class testers and 4 in-class testers, reported separately | 12 active accounts, but the team could not match accounts to the two groups | Results are for all testers together |
+| 5–8 recruited out-of-class testers and 4 in-class testers, reported separately | 8 out-of-class and 4 in-class testers participated; all 4 in-class testers gave individual feedback to the team. The app events did not retain group labels | Group counts and the in-class feedback are known; quantitative telemetry is reported for all 12 together |
 | Active users from `app_open` | `app_open` is sent only when the app returns to the foreground; 5 users have none | Any event used instead (2.1) |
 | Wait time = `started_at − created_at` (S2-b) | The server sets `started_at` when the job is accepted, not when the GPU starts | Queue time is inside processing time; S2-a is therefore conservative |
 | S2-c and M10 from every percentage shown | The app logs only stage changes | S2-c not computed; M10 only at stage changes |
@@ -223,7 +225,7 @@ Full results are in Testing Documentation 3.2. All thresholds declared before th
 These checks establish structural validity and rule-defined playability. They do not measure pitch or rhythm accuracy against the original recording, or whether musicians would choose to rehearse from the score.
 
 **Representative successes.**
-- Every song finished and produced scores, including 10 songs over 4 minutes and the 10-song peak on 12/11.
+- Every submitted job finished and produced scores, including 10 jobs whose input audio exceeded 4 minutes and the 10-job peak on 12/11.
 - Users opened and played their results, switched parts 91 times and turned pages 56 times. This suggests the scores were read, not just generated.
 
 **Failure modes.** No AI failure was reported in the beta. The known failure modes come from the controlled evaluation and the alpha test:
