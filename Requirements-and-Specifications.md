@@ -580,12 +580,12 @@ The beta ran from December 7 to 11 with One Store release v1.11 and the gpu22 se
 | Jobs | 22 (16 band mode, 6 personal mode); all completed, none failed, rejected, or cancelled | ≥ 90% success: met |
 | Processing time, normalized to a 3-minute song | Median 4.2 min, 90th percentile 6.5 min (NFR-04) | ≤ 10 min: met |
 | Valid outputs and playable parts | 22 of 22 complete jobs with valid MIDI, PDF, and GP5 files; 56 of 56 guitar, bass, and keyboard parts playable by the T6 rules | ≥ 95%: met |
-| Server | 6,235 API requests with no server error (5xx); health check answered in 99.9% of 5-minute slots | ≥ 95% availability: met |
+| Server | 6,233 API requests with no server error (5xx); health check answered in 99.9% of 5-minute slots | ≥ 95% availability: met |
 | App crashes and ANRs | 0 and 0 | – |
 | Ratings and problem reports | 2 ratings, both 5 stars; 0 problem reports | ≥ 10 ratings: not met |
 | Leaving during processing | 3 users left the app 14 times while a song was running; every song finished and was saved to the Library (AC-08-2) | – |
 
-One Major bug was found: a score shared to a band opened blank for the other members. It was fixed and deployed on December 8 (PR #111, AC-13-1). The two unmet criteria lead to the two conditions for a non-beta release in the Release Readiness Report: ask for a rating where users will see it, and guide the step from choosing instruments to choosing a file. The progress bar fell behind during transcription and caught up at the end (AC-15-1); the stage weights are to be adjusted from the beta stage times. The short interviews with 3–5 beta testers planned for December 12–13 were not held; the team replaced them with round 2 of the written interviews on the final pipeline (Section 8.2), so the drop before choosing a file and the low number of ratings are not explained by the testers themselves.
+One Major bug was found: a score shared to a band opened blank for the other members. It was fixed and deployed on December 8 (PR #111, AC-13-1). The two unmet criteria lead to the two conditions for a non-beta release in the Release Readiness Report: ask for a rating where users will see it, and guide the step from choosing instruments to choosing a file. The progress bar fell behind during transcription and caught up at the end (AC-15-1); the stage weights are to be adjusted from the beta stage times.
 
 ## 9. Scope Boundaries and Pending Decisions
 
