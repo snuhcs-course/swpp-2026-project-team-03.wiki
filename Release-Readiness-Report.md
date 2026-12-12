@@ -28,7 +28,7 @@
 - **Reliability was strong.** All 22 submitted jobs finished (0 failed, 0 rejected, 0 cancelled). Crashlytics reported 0 crashes and 0 ANRs. The server answered 6,235 API requests with no 5xx response, and the health check succeeded in 99.9% of 5-minute slots.
 - **Speed meets the requirement.** Processing time, normalized to a 3-minute song, was 6.5 minutes at the 90th percentile (NFR-04 limit: 10 minutes).
 - **Not every user reached a score.** 8 of 12 active users (67%) obtained a complete score; the target was 80% (S1-a). The 4 who did not all stopped before choosing a file.
-- **Automated output checks passed; subjective quality evidence remains thin.** S4-d found valid outputs for 22/22 complete jobs, and S4-e found 56/56 delivered guitar, bass and keyboard parts playable by the planned rules. Only 2 results were rated (both 5 stars), against the planned minimum of 10 ratings. The controlled evaluation (T1–T6) also passed its thresholds, but used an earlier pipeline.
+- **Automated output checks passed; subjective quality evidence remains thin.** S4-d found valid outputs for 22/22 complete jobs, and S4-e found 56/56 delivered guitar, bass and keyboard parts playable by the planned rules. Only 2 results were rated (both 5 stars), against the planned minimum of 10 ratings. The second round of written interviews, on the final pipeline, rated all 7 answers 4.5–5 of 5 (round 1: mostly 3), but on 2 songs the team chose. The controlled evaluation (T1–T6) also passed its thresholds, but used an earlier pipeline.
 - **One Major bug was found and fixed during the beta.** A score shared to a band opened blank for the other members (B1). The server fix and a data repair were deployed on 12/8 (PR #111), with 4 regression tests.
 
 ### 1.3 Decision: Conditional Go
@@ -111,7 +111,7 @@ All metrics follow the definitions in Beta Testing Plan 3.3. Data were read on 2
   - Two signed up on 12/8, reached the upload screen once and left.
   - One opened the app 10 times and returned to the lineup and upload screens four times without picking a file.
   - One only browsed the home, Library and band screens.
-- All four also opened the guide, so the guide alone did not get them past this step. Users may also lack a band song as an audio file on their phone; the planned interviews should check this.
+- All four also opened the guide, so the guide alone did not get them past this step. Users may also lack a band song as an audio file on their phone. No beta testers were interviewed after the beta (2.7), so this stays a hypothesis for a follow-up interview.
 - Every user who picked a file got a complete score and played it. Once a song is uploaded, the flow works.
 - **Ratings are the weakest step.** Only 2 of 8 users who opened a result rated it. The rating appears only on the last page of the score, and few users read that far.
 
@@ -173,10 +173,10 @@ The 2.1 s at the 90th percentile for the first page happens when a score is open
 | Active users from `app_open` | `app_open` is sent only when the app returns to the foreground; 5 users have none | Any event used instead (2.1) |
 | Wait time = `started_at − created_at` (S2-b) | The server sets `started_at` when the job is accepted, not when the GPU starts | Queue time is inside processing time; S2-a is therefore conservative |
 | S2-c and M10 from every percentage shown | The app logs only stage changes | S2-c not computed; M10 only at stage changes |
-| Availability from the health-check log (I4) | The log on gpu05 could not be read with the analyst's access | Computed from the health-check requests in `request_log` (a 5-minute slot counts as up if a `GET /health` returned 200). A server down to the outside but logging requests would not be caught |
+| Availability from the health-check log (I4) | Computed from the health-check requests in `request_log` (a 5-minute slot counts as up if a `GET /health` returned 200), and cross-checked with the health-check log on gpu05 | Same conclusion: the gpu05 log for 12/7 00:04 – 12/11 23:47 has 1,437 checks with 2 failures, never two in a row, so no down alert was sent |
 | Every bug as a GitHub Issue with labels `beta`, severity, priority | B1 was tracked in its pull request (PR #111) with the report, cause and fix | Traceable, but no issue labels |
 | Automated checks on beta outputs (S4-d, S4-e) on 12/12 | Completed after the first draft on 12/12 using read-only result files | Both met ≥ 95%; method and counts in 3.2 |
-| Interviews with 3–5 testers on 12/12–13 | Not yet held at the time of writing | The funnel and rating findings are not yet explained by testers |
+| Short interviews with 3–5 beta testers on 12/12–13 | Not held. The team replaced them with the second round of written interviews on the final pipeline (Testing Documentation 3.2, 5.1, 5.2) | Score quality on the final pipeline is covered by musicians' answers (3.1), but the funnel and rating findings (2.3) are not explained by the beta testers themselves |
 
 **General limits.** Five days and 12 users; 13 of the 22 jobs came from one afternoon (12/11), and one user submitted 9 of them. Usage was concentrated, so percentages per user move a lot with one person. ANRs are counted only on Android 11 or later, but all users were on Android 13–17, so none were excluded.
 
@@ -197,8 +197,9 @@ Full results are in Testing Documentation 3.2. All thresholds declared before th
 | T5 | Processing time ≤ 10 min | ✅ |
 | T6 | Playability (guitar, bass, keyboard) | 0 unplayable onsets ✅ |
 
-- **Interviews.** The written interviews with 12 band musicians, on an earlier pipeline, rated most transcribed parts 3 of 5: usable after about 30 minutes of editing. The weakest areas were generated keyboard parts and separation.
-- **Changes since the interviews.** Iteration 5 changed the pipeline in these areas, each evaluated on its own (Testing Documentation 3.2, Iteration 5):
+- **Written interviews, round 1 (earlier pipeline).** 12 band musicians rated most transcribed parts 3 of 5: usable after about 30 minutes of editing. The weakest areas were generated keyboard parts and separation.
+- **Written interviews, round 2 (final pipeline).** The same kind of written interview was repeated on scores made with the final pipeline: the keyboard of 한 페이지가 될 수 있게 (DAY6, 2 players) and the guitar, bass and drums of Sweet Child O' Mine (1 player each); both keyboard players also rated the generated keyboard of Sweet Child O' Mine. 5 players gave 7 answers, all rated **4.5–5** of 5. Parts rated 3 in round 1 rose to 4.5–4.9, and all 6 answers that gave an editing time said about 10 minutes or less (round 1: 30 minutes or more). This round replaced the short post-beta interviews (2.7). Details in Testing Documentation 3.2.
+- **Changes between the two rounds.** Iteration 5 changed the pipeline in these areas, each evaluated on its own (Testing Documentation 3.2, Iteration 5):
   - two-hand keyboard score: readability penalty 5.36 → 1.08;
   - beat and bar correction: downbeat agreement 79% → 92%;
   - fewer rests in band scores: voice rests 216 → 0;
@@ -236,7 +237,7 @@ The beta cannot confirm or rule these out, because so few ratings came back.
 ### 3.3 Is the AI reliable enough for release?
 
 - **Operationally, yes.** All 22 beta jobs completed, and S4-d confirmed that their published MIDI, PDF and applicable GP5 files opened. S4-e found every delivered guitar, bass and keyboard part playable by the declared rules.
-- **For score quality, the evidence supports only the claim the app already makes.** Scores are a starting point that a musician edits, and AI-generated parts are marked ✨. The controlled tests show measured gains from separation. The beta output checks establish validity and playability, but only 2 beta ratings exist and the interviews used an older pipeline.
+- **For score quality, the evidence supports only the claim the app already makes.** Scores are a starting point that a musician edits, and AI-generated parts are marked ✨. The controlled tests show measured gains from separation. The beta output checks establish validity and playability, and the second round of written interviews on the final pipeline rated every part 4.5–5 of 5. But only 2 beta ratings exist, and the interviews cover 2 songs chosen by the team, not songs users chose.
 - Before the app claims more than that, condition C2 must be met.
 
 ---
@@ -297,7 +298,7 @@ Every coverage target is now met; Android UI and `beat_fix` were the two misses 
 | Usability / onboarding | **Medium** | S1-a 67%; 27% lost before picking a file; 75% of readers never reach the rating | New users without a ready audio file, or unsure of the next step |
 | Stability | High | 0 crashes, 0 ANRs, 0 5xx, 99.9% availability | 12 users and 5 days; one 10-minute unexplained gap |
 | Performance | High | 90th percentile 6.5 min for 3 minutes of audio, including a 9-song peak | More users would queue: four songs at a time on one shared GPU workspace |
-| AI quality | **Medium** | T1–T6 pass on earlier material; beta S4-d 22/22 and S4-e 56/56 pass | 2 ratings; no beta reference-note accuracy measure; interviews on an older pipeline |
+| AI quality | **Medium** | T1–T6 pass on earlier material; beta S4-d 22/22 and S4-e 56/56 pass | 2 ratings; no beta reference-note accuracy measure; final-pipeline interviews cover only 2 team-chosen songs (7 answers) |
 | Privacy / security | Medium-high | Terms v3 consent before telemetry; no email, nickname or audio in telemetry; uploaded audio deleted after each job, MP3s after 24 h; one account per phone | Course cluster and one SSH tunnel key held by one member; no external security review |
 | Deployment and operations | Medium | Backup-and-record deployment; daily DB backup (PR #99); health check with alerts; recovery steps tested 12/3 | Depends on the course GPU cluster, which ends with the course; no fallback server (Beta Testing Plan 4.2 step 5) |
 
@@ -307,14 +308,14 @@ This assumes the team continues toward a real public release after the course. T
 
 | Priority | Action | Why this priority | Verified when |
 |---|---|---|---|
-| **P1 — C2** | Ask for the rating when the user leaves a result they have played (not only on the last page), and hold the planned interviews | Score quality, the product goal, has almost no beta evidence | ≥ 10 ratings in a follow-up week; median ≥ 3 and ≤ 30% at 1–2 stars; interview summary in Testing Documentation 5.2 |
+| **P1 — C2** | Ask for the rating when the user leaves a result they have played (not only on the last page) | Score quality on users' own songs has almost no beta evidence; the written interviews cover only 2 songs the team chose | ≥ 10 ratings in a follow-up week; median ≥ 3 and ≤ 30% at 1–2 stars |
 | **P1 — C3** | On the upload screen, say which files work and where to find them (phone storage, downloads), and offer a short sample song for a first try | Largest drop-off (27%) and the only failed criterion with enough data | S1-a ≥ 80% with ≥ 5 new users; drop-off at "file picked" < 15% |
 | P2 — A4 | Re-weight the transcription stage in `progress.py` using the 22 beta stage times (transcription ≈ 70% of the time) | Users already left the app 14 times during processing; a lagging bar makes jobs look stuck | Shown percentage within 10 points of the elapsed share at every stage change on the next 20 jobs |
 | P2 — A5 | Reword "personal practice → keyboard"; log the error code with `error_shown` | Open alpha finding; beta errors could not be diagnosed without the code | Wording reviewed in the next usability session; `error_shown` events carry a code |
 | P2 — A6 | Retry an upload once automatically after a connection reset | One failed upload in 22; cheap to fix | Upload failures retried in tests with a dropped connection |
 | P2 — A7 | Separate queue time from processing time (`started_at` when the GPU starts) and log progress every 10% | Needed to measure S2-b and S2-c as planned | Next beta export shows non-zero waits under load and computable S2-c |
 | P3 — A8 | Plan hosting after the course (a GPU server with a public entrance and DB backup), and move the tunnel key off one personal account | The course cluster will not stay available; required before any real public release | A rehearsal of 4.2 recovery on the new host, end to end, from a phone |
-| P3 — A9 | Re-run T1–T6 and the written interviews on the final pipeline | Controlled results predate the Iteration 5 changes | T1–T6 pass on the frozen set; interview ratings compared with round 1 |
+| P3 — A9 | Re-run T1–T6 on the final pipeline (the written interviews were already repeated on it) | The controlled accuracy results predate the Iteration 5 changes | T1–T6 pass on the frozen set |
 | P3 — A10 | Put the pipeline and module tests in CI | They now run only by hand | Pipeline, `beat_align`, `guitar_tab` and `beat_fix` suites run on every PR |
 
 **Overall.** ROCKY works reliably for the users who reach an upload, and it does so fast enough. C1 is complete: the beta outputs passed the planned validity and playability checks. What it lacks for a full public release is stronger evidence that users like the scores, and a smoother first step. Conditions C2–C3 address those gaps and can be verified with the existing telemetry.
