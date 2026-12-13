@@ -2,7 +2,17 @@
 
 Team 03 · 영양실조 \| Version 1.0 (final) \| December 12, 2026
 
+**At a glance**
+- **Scope:** 16 user stories in the release (US-09 and US-14 were removed), 4 planned improvements, 10 non-functional requirements.
+- **Status:** all 16 stories and all 4 improvements are implemented in the merged source; US-08 does not keep in-progress songs after signing out (5.1).
+- **Validation:** T1–T6 passed; musicians rated every round 2 part 4.5–5; UAT cycle 2 accepted 42 of 44 steps; alpha 19 of 20 scenarios unaided; beta: all 22 songs completed, but 8 of 12 users obtained a score, so the release decision is Conditional Go (Section 8).
+
 ## 1. Document Revision History
+
+**Current version: 1.0 (final, 2026-12-12).** Six versions since 2026-10-09.
+
+<details>
+<summary>Revision history (v0.1–v1.0)</summary>
 
 | Version | Date | Major changes |
 |---|---|---|
@@ -12,6 +22,8 @@ Team 03 · 영양실조 \| Version 1.0 (final) \| December 12, 2026
 | 0.4 | 2026-11-20 | Applied the results of the written musician evaluation (12 answers on three songs) and the in-class UAT (November 16). Removed the original-lineup input: ROCKY now decides from the recording which parts are transcribed and which are generated, and US-14 (enter the original lineup) and the regenerate-with-another-guitar-count option were dropped. Added a personal practice mode (US-16) next to band mode, score ratings (US-17), and key change (PL-05, now implemented). Removed exporting and saving score files to the phone (US-09). Added terms agreement and onboarding slides to US-11 and removed the email verification code and the instrument question from sign-up; members now choose one or more instruments when they create or join a band, band roles were removed, and a band has at most eight members. Completed results are now saved to the Library automatically. Server failures are reported and removed from the progress list; retry is offered for connection problems. When no guitar is found in the original and two guitars are requested, one guitar is generated with a notice. Inputs now also include FLAC and OGG, and recordings that are too short, nearly silent, or have almost no band-instrument sound are rejected. Moved the server-side account and band database and server-side cancellation to implemented; the personal Library is still kept on the phone. Added the musician-evaluation results and the changes made in response (Section 8.2), the UAT results (Section 8.3), updated the UAT wording with the reasons for each change, and replaced the wireframe with numbered screens of the current app and a description of the transitions and failure handling. |
 | 0.5 | 2026-12-04 | Applied the results of the second UAT cycle (November 23), the alpha test (November 30), and the Iteration 5 AI evaluations, and prepared the requirements for the beta week (December 7–11). The app now reaches the server over a public HTTPS address without USB or a laptop, so this limitation was removed. The Library and the profile settings now follow the account to another phone (AC-07-3 met), and an account can be signed in on one phone at a time (AC-10-3). Sign-up again requires an email verification code (removed in v0.4, restored because accounts could be made with addresses that do not exist), and password reset (AC-10-4) and account deletion (AC-11-6) were added; the terms of use (version 3) now list the usage and error records collected during the beta. Added US-18 (report a problem from the app). Added the two-page view on wide and foldable screens and page jumping (AC-04-6, AC-04-7), the mid-song meter-change notice (AC-04-8), tapping a bar to play from there (AC-06-5), and the 24-hour limit on playback audio (AC-06-6). A lost connection now cancels the song at once instead of offering a retry (AC-15-4), and per-song Library actions moved to each song's ⋮ menu (AC-13-5). PL-08 (chord symbols) moved from planned to implemented. Updated NFR-03, NFR-04, NFR-05, NFR-07, and NFR-08. Section 5.1 reports the status of the merged source on `app/my-band` and `ml/unified-pipeline`. Added the UAT cycle 2 and alpha results with the changes made for each finding (Sections 8.3, 8.4), the Iteration 5 AI evaluations (Section 8.1), and the status of the second written interview round (Section 8.2). Updated the scope: live-audio preprocessing was evaluated and not adopted, and PDF export stays out of scope. |
 | 1.0 | 2026-12-12 | Final version after the beta week (December 7–11), aligned with the Release Readiness Report and the final poster, reflecting the source merged after v0.5 and the One Store release v1.11 used in the beta. Songs now survive leaving the app: a song keeps running while the app is in the background or has been closed, and the server saves a finished song to the uploader's Library (AC-08-1, AC-15-4, NFR-03, PR #93); the same PR fixed random sign-outs under load. The first-run terms screen was removed: the terms are accepted with the required boxes on the sign-up form, usage and crash records start only after that consent, and the onboarding slides open after the first sign-in (AC-11-4, AC-11-5, NFR-07, PR #107). The score caution became a one-time pop-up (AC-04-8, PR #97). Updated Section 5.1 with the fixes merged from December 5 to 8 (playback matching the opened score and bar-tap seeking, band-score chord names and clefs, sparser generated piano, text layout, a shared-score fix, daily database backups), and NFR-08 with a fixed text scale; replaced Figure 1 with screens of the v1.11 app and aligned Section 7 with PRs #93, #97, and #107. Corrected the first-round score of the Sweet Child O' Mine guitar in Section 8.2 from 4.5 to 4, and added the second round of the written interviews (mean 3.5 → 4.7 on six parts, Section 8.2), the RWC-P evaluation of the final pipeline (Section 8.1), and the beta results (Section 8.5). |
+
+</details>
 
 ## 2. Project Abstract
 
@@ -299,6 +311,8 @@ As a user, I want to report a problem from inside the app, so that the team can 
 
 ### 5.1 Iteration 5 Implementation Status
 
+**All 16 stories in the release scope are implemented** (US-08 without keeping in-progress songs after signing out); US-09 and US-14 were removed.
+
 The Iteration 5 Android app ([`app/my-band`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/app/my-band)) is distributed through One Store (review passed on November 25). It reaches the ROCKY server on the gpu22 workspace over the public address `https://team3.swpp-2026-b.snu.ac.kr`, through a tunnel Pod inside the cluster, so neither USB nor a laptop is needed any more (PRs #28, #38, #49, #60). The server processes up to four songs at a time (PR #50). Accounts, bands, shared songs, ratings, the Library list, profile settings, and problem reports are stored in the server database; downloaded result files are cached on each phone.
 
 The status below is that of the merged source on `app/my-band` (30eb681) and `ml/unified-pipeline` as of December 11. The beta used One Store release v1.11 (built from 147f06b, PR #107), the server from `app/my-band` (d196b3d from December 5, then 30eb681 with PR #111 from December 8), and the pipeline at `ml/unified-pipeline` 354f26c (PR #110, deployed December 6 and unchanged during the beta week). The database is backed up every day at 04:00 with 14 days kept (PR #99). App changes reach testers through a One Store update.
@@ -326,7 +340,7 @@ The status below is that of the merged source on `app/my-band` (30eb681) and `ml
 
 ### 5.2 Planned Improvements (Not Mandatory)
 
-The team plans the following improvements. They are not part of the mandatory release scope above and may change. All four are now implemented.
+**All four planned improvements are implemented.** They are not part of the mandatory release scope above.
 
 **PL-04 Process in the Background.** As a band member, I want processing to continue while the app is in the background, so that I can use other apps while I wait. *Status: implemented (see US-08).*
 
@@ -361,7 +375,8 @@ Requirements below are testable where possible.
 | NFR-09 | Resource reuse | Opening a saved result does not trigger new AI inference; repeat-request caching, if provided, must distinguish source audio and lineup settings. |
 | NFR-10 | Per-user results | Each user's results are stored separately. A result generated for one user is never reused or shown for another user, even when the same song and lineup are requested, unless the owner has shared that song with their band (US-13). |
 
-**Changes from v0.4 and current gaps** (rows marked v1.0 were changed after the v0.5 version of December 4)
+<details>
+<summary>Changes from v0.4 and current gaps (rows marked v1.0 were changed after v0.5)</summary>
 
 | ID | Change from v0.4 | Reason and current gap |
 |---|---|---|
@@ -374,6 +389,8 @@ Requirements below are testable where possible.
 | NFR-07 (v1.0) | Usage records and crash reports start only after the user has agreed to the terms on the sign-up form or signed in. | The first-run terms screen was removed (PR #107). The server stores when a user agreed, not which terms version; beta data is therefore counted only for accounts created with the v3 sign-up form. |
 | NFR-08 | Added foldable screens and keeping the screen when folding. | Fold phones and tablets are common for reading scores (alpha tester 4). Before the change, unfolding the phone during playback sent the user back to Home; this was checked on foldable-phone emulators (PR #52). |
 | NFR-08 (v1.0) | Added the fixed text scale and wrapping of long text. | Large phone font sizes squeezed the band screen and dialogs, and long sentences left wide right margins (PRs #101, #103–#106). |
+
+</details>
 
 ## 7. User Interface Requirements
 
@@ -421,7 +438,9 @@ The numbers in parentheses below refer to the screens in Figure 1.
 
 ### 8.1 AI Evaluation
 
-The team declared the evaluation set and thresholds on 2026-11-03, before the runs. `eval/eval_set.csv` on `ml/eval-set` contains 129 cases: 12 RWC band songs for separation and transcription, 103 other RWC songs for a transcription baseline, and 14 commercial band songs for whole-pipeline and playability checks. Separation and transcription use the F1 metrics in Section 3.3 of the MuScriptor paper. Beat alignment moves notes to a 16th-note grid, so it is not judged by time-based F1. Generated parts have no reference answer, so they are evaluated with automatic metrics, playability checks, and human ratings. Thresholds and results are recorded in the [Testing Documentation](Testing-Documentation): T1–T3 passed in Iteration 3 on the RWC band songs, and T4–T6 passed in Iteration 4 on the 14 band songs.
+**Result: all thresholds passed** (T1–T3 in Iteration 3 on the RWC band songs, T4–T6 in Iteration 4 on the 14 band songs; details in the [Testing Documentation](Testing-Documentation)).
+
+The team declared the evaluation set and thresholds on 2026-11-03, before the runs. `eval/eval_set.csv` on `ml/eval-set` contains 129 cases: 12 RWC band songs for separation and transcription, 103 other RWC songs for a transcription baseline, and 14 commercial band songs for whole-pipeline and playability checks. Separation and transcription use the F1 metrics in Section 3.3 of the MuScriptor paper. Beat alignment moves notes to a 16th-note grid, so it is not judged by time-based F1. Generated parts have no reference answer, so they are evaluated with automatic metrics, playability checks, and human ratings.
 
 | ID | Check | Pass if |
 |---|---|---|
@@ -449,6 +468,8 @@ The team declared the evaluation set and thresholds on 2026-11-03, before the ru
 | Clef changes in the keyboard score (RWC-P, 88 songs) | 6,260 → 55 with the two-hand split, keeping 99.3% of the rhythm | Adopted (two-hand staff above) | US-04, NFR-05 |
 
 ### 8.2 Musician Evaluation (Written Interviews)
+
+**Result:** in round 1 (12 answers, earlier pipeline) the weakest areas were keyboard timing and playability and source separation; in round 2 (7 answers, final pipeline) every answer was 4.5–5, and the six re-rated parts rose from a mean of 3.5 to 4.7.
 
 **Method.** The team sent the scores and MIDI of three songs (Guns N' Roses "Sweet Child O' Mine", 적재 "우연을 믿어요", DAY6 "한 페이지가 될 수 있게") to band musicians, one per song and instrument (guitar, keyboard, bass, drums), with a 21-question written interview. Each musician received the original audio, the MIDI audio of all instruments, the full score, and the score of their own instrument. An answer counts only if the musician played the score on their instrument. Existing parts were judged by how well they reproduce the original, and generated parts by how well they fit the song. The materials were made on October 29 with the pipeline of that time (Demucs separation and Tabtify PDFs), so several findings were already addressed by later changes.
 
@@ -513,6 +534,8 @@ The largest gains are on the keyboard, where the two-hand limit, the two-hand st
 
 ### 8.3 User Acceptance Test
 
+**Result:** no acceptance item failed in either cycle; cycle 2 (November 23) accepted 42 of 44 steps, the other 2 were not tested.
+
 The seven user stories below are the key stories for UAT. They were fixed at the end of Iteration 3, but the app's flow changed in Iteration 4, so the wording was updated to test the same goals in the current app. The reason for each change is in the last column. Pass conditions and test procedures are in the Acceptance Testing section of the [Testing Documentation](Testing-Documentation).
 
 | ID | User story | Requirements | Change from v0.3 and reason |
@@ -552,9 +575,9 @@ The seven user stories below are the key stories for UAT. They were fixed at the
 
 ### 8.4 Alpha Test
 
-**Setting (November 30, 2026).** Four students from other teams, assigned by the course, tested the One Store build in class with the gpu22 server processing up to four songs at a time. Each tester ran five scenarios based on AT1–AT7, filled in the System Usability Scale (SUS) and five questions, and left comments. Details are in Section 5.2 of the [Testing Documentation](Testing-Documentation).
-
 **Results.** 19 of 20 scenarios were completed without help and none failed; one was not tested because there was no test song without a keyboard. The mean SUS score was 83.8 (77.5, 87.5, 80.0, 90.0). Testers rated the accuracy of their own instrument's score 4, 4, and 5 (one answered "mostly well transcribed"), and the fit of the generated part 5 and 3 (one answered "fits fairly well but a bit simple"). The three testers who checked the guitar count found it matched the recording. All four would use ROCKY instead of their current method, at least for songs without published scores.
+
+**Setting (November 30, 2026).** Four students from other teams, assigned by the course, tested the One Store build in class with the gpu22 server processing up to four songs at a time. Each tester ran five scenarios based on AT1–AT7, filled in the System Usability Scale (SUS) and five questions, and left comments. Details are in Section 5.2 of the [Testing Documentation](Testing-Documentation).
 
 | Alpha finding | Change | Requirement |
 |---|---|---|
@@ -567,6 +590,8 @@ The seven user stories below are the key stories for UAT. They were fixed at the
 | The star ratings could not compare the three guitar-count models (one rating) | One default model for new jobs (PRs #75, #76) | US-03 |
 
 ### 8.5 Beta Test
+
+**Result: Conditional Go.** All 22 songs completed with no crash, but 8 of 12 users obtained a score (criterion 80%) and only 2 results were rated.
 
 The beta ran from December 7 to 11 with One Store release v1.11 and the gpu22 server, for recruited university band-club members and in-class testers. Before the release (December 5–6), team members installed the store build and ran AT1, AT6, and AT7 on their own phones with their own accounts; this release check found the background cancellations and random sign-outs that PR #93 fixed before the beta. During the week, team members took turns watching the server and the problem reports. The questions, metrics, and privacy rules are on the [Beta Testing Plan](Beta-Testing-Plan) page.
 
