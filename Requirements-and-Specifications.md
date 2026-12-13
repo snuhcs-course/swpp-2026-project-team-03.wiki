@@ -525,9 +525,9 @@ One musician (the 한 페이지가 될 수 있게 guitarist) commented on the tw
 |---|---|---|---|---|
 | 한 페이지가 될 수 있게 | Keyboard (player A) | 3 | 4.5 | Over 30 min → under 10 min |
 | 한 페이지가 될 수 있게 | Keyboard (player B) | 3 | 4.9 | Over 30 min → under 10 min |
-| Sweet Child O' Mine | Keyboard (AI-generated; both keyboard players in round 2) | 5 | 5.0 | Under 10 min → under 10 min |
-| Sweet Child O' Mine | Guitar | 4 | 4.5 | None → none |
-| Sweet Child O' Mine | Bass | 3 | 4.7 | 10–30 min → under 10 min |
+| Sweet Child O' Mine | Keyboard (AI-generated; both keyboard players in round 2) | 5 | 5 (player A), 4.9 (player B) | Under 10 min → under 10 min (both) |
+| Sweet Child O' Mine | Guitar | 4 | 4.5 | None → not answered |
+| Sweet Child O' Mine | Bass | 3 | 4.7 | Under 10 min to 10–30 min → under 10 min |
 | Sweet Child O' Mine | Drums | 3 | 4.5 | 10–30 min → about 10 min |
 
 The largest gains are on the keyboard, where the two-hand limit, the two-hand staff, and the change of separator applied (rows above). Round 1 used the October 29 pipeline and round 2 the final one, so the comparison covers all changes together; each part was rated by one or two players, on two songs the team chose. The next question is how well generated parts fit the song, which only one part in round 2 tested.
