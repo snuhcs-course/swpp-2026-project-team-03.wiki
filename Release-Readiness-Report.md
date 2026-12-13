@@ -1,6 +1,6 @@
 > Team 3 (ROCKY) · Release Readiness Report · 2026-12-12 · Updated 2026-12-13
 >
-> **Conditional Go for the Android beta. Hold general release.** All 22 jobs finished, but only 8 of 12 users obtained a score (67% against 80%). Two ratings cannot establish musical quality. The next decision depends on first-use completion and ratings from users’ own songs.
+> **Conditional Go for the Android beta. Hold general release.** All 22 submitted jobs finished, but only 8 of 12 users obtained a score (67% against 80%). Two ratings cannot establish musical quality. The next decision depends on first-use completion and ratings from users’ own songs.
 
 **Contents**
 - [1. Executive summary and release decision](#1-executive-summary-and-release-decision)
@@ -52,7 +52,7 @@ The [action plan](#52-prioritized-action-plan-hypothetical) also addresses hosti
 **The unit of analysis changes by question.** Count accounts for adoption, jobs for reliability and parts for playability. Follow [the plan’s metric definitions](Beta-Testing-Plan#33-metrics) with the exceptions in [§2.7](#27-deviations-from-the-plan-and-limitations).
 
 - **Server snapshot, 12 December.** The team used read-only counts from `app_events`, `experiment_jobs`, `works`, `ratings`, band tables, `bug_reports` and `request_log`. The analysis used account numbers and excluded audio, song titles and personal details.
-- **Independent sources.** Firebase Crashlytics supplied crash and ANR counts for build 12. GPU05 supplied a second health log. The team supplied tester-group counts.
+- **Independent sources.** The Firebase Crashlytics console, filtered to 7–11 December 2026 and Android version 1.11 (12), reported 0 crashes, 0 ANRs, and 100% crash-free users and sessions. Server app events identified 12 users on that version in the same period; this count is separate from the Crashlytics user and session measures. GPU05 supplied a second health log. The team supplied tester-group counts.
 - **Sample rule.** Rate decisions require at least five users, 20 jobs or 20 parts as applicable. Rating thresholds require ten ratings.
 
 ### 2.2 Results against the success criteria
@@ -79,7 +79,7 @@ The [action plan](#52-prioritized-action-plan-hypothetical) also addresses hosti
 
 ### 2.3 Usage and the funnel (Q1)
 
-**Three of eleven users left between instrument selection and file choice.** Two chose instruments once and left at the file step, one chose instruments three times, and one never chose instruments. All four opened the guide. Telemetry cannot distinguish confusion from lack of a suitable recording.
+**Four users did not pick a file.** Of the eleven who chose instruments, two did so once before leaving and one repeated instrument selection three times without picking a file. The fourth never chose instruments. All four opened the guide. Telemetry cannot distinguish confusion from lack of a suitable recording.
 
 | Measure | Value |
 |---|---|
