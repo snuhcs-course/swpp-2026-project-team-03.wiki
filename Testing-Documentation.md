@@ -1465,7 +1465,7 @@ App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlyt
 - **Release:** `ROCKY-v1.11-release.apk` on One Store (1.11, versionCode 12), built from `app/my-band` `147f06b` (PR #107). Version numbers and release secrets are added only at build time, so the repository keeps 1.0 / 1. The app code at `30eb681` is the same (PR #111 changed only the server). Server on gpu22; pipeline `354f26c`.
 - **Period:** 2026-12-07 – 12-11, as planned.
 - **Data:** `server/ops/beta_extract.py` on the gpu22 database (2026-12-12; account numbers only), Firebase Crashlytics (1.11 (12)), and read-only output checks for S4-d/e (method in the [Release Readiness Report](Release-Readiness-Report), 3.2).
-- **Who is analyzed:** all 12 accounts active in the week: 10 created during it, 2 created before (26, 28). Team and in-class tester accounts could not be told apart, as no list of their numbers was kept.
+- **Who is analyzed:** all 12 accounts active in the week: 4 in-class testers and 8 external testers (10 created during the week, 2 before it). No team account was active.
 
 **Participation and flow (Q1)**
 
@@ -1526,7 +1526,7 @@ The largest drop-off is before picking a file: 4 accounts never picked a song. E
 
 | Bug | Found | Severity | Fix |
 |---|---|---|---|
-| A shared score showed blank to other members when the sharer's phone had not opened it yet (no job number on the shared entry, after PR #93) | 2026-12-08 | Major (wrong result) | Server fills the job number from the sharer's Library and repairs old entries ([PR #111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111), merged 2026-12-08; 5 tests) |
+| A shared score showed blank to other members when the sharer's phone had not opened it yet (no job number on the shared entry, after PR #93) | 2026-12-08 | Major (wrong result) | Server fills the job number from the sharer's Library and repairs old entries ([PR #111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111), merged 2026-12-08; `test_share_job_id.py`, 5 tests: 4 in the PR description plus 1 added in review, `3ce1b07`) |
 
 No other bug was found or reported, and no Critical issue.
 
