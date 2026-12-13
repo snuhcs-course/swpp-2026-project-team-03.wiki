@@ -4,12 +4,11 @@ Members: Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong
 Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 
 ## Log Format
-- Each meeting is recorded in this order:
+- Each meeting is recorded with the outcome first:
   1. Meeting info
-  2. Progress (what was done since the last meeting)
-  3. Discussion
-  4. Decisions
-  5. Action items (owner / due date)
+  2. Decisions
+  3. Action items (owner / due date)
+  4. Progress (what was done since the last meeting) and discussion, folded under "Progress and discussion"
 
 ---
 
@@ -32,6 +31,23 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
 
+**Decisions**
+- MVP scope fixed as in the discussion (below).
+- Iteration 1 tasks, owners, deadlines and estimated hours fixed (schedule sheet).
+- I/O format between modules agreed: Audio → transcription MIDI → generated MIDI → MusicXML.
+- Each member tests one model.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Chaeyeon | Test MIDI-GPT: read the paper, download data and code, run it (check the paper's performance + run on our dataset) | 09/30 |
+| Jaewook | Test Pop-DiffuSeq (same steps) | 09/30 |
+| Soonhyung | Test MuScriptor (same steps) | 09/30 |
+| Soobin | Test YourMT3+ (same steps) | 09/30 |
+
+<details>
+<summary>Progress and discussion</summary>
+
 **Progress**
 - Project proposal completed. First meeting of Iteration 1.
 
@@ -46,19 +62,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Transcription: MuScriptor, YourMT3+
   - Generation: MIDI-GPT, Pop-DiffuSeq
 
-**Decisions**
-- MVP scope fixed as above.
-- Iteration 1 tasks, owners, deadlines and estimated hours fixed (schedule sheet).
-- I/O format between modules agreed: Audio → transcription MIDI → generated MIDI → MusicXML.
-- Each member tests one model.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Chaeyeon | Test MIDI-GPT: read the paper, download data and code, run it (check the paper's performance + run on our dataset) | 09/30 |
-| Jaewook | Test Pop-DiffuSeq (same steps) | 09/30 |
-| Soonhyung | Test MuScriptor (same steps) | 09/30 |
-| Soobin | Test YourMT3+ (same steps) | 09/30 |
+</details>
 
 ---
 
@@ -69,6 +73,24 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:30–15:30 (120 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Model selection uses BabySlakh (20 songs). Each member runs their model on all 20 songs.
+- User interview plan
+  - Pick 2 songs where both transcription models score high on F1.
+  - Transcription: original audio + transcribed scores from both models → interviewees rank them.
+  - Generation: original audio with the target instrument removed + generated audio and scores from both models.
+    - Audio: does it fit the original?
+    - Score: which is more playable?
+  - Audio ranked 1–3 and scores ranked 1–4, for each of the 4 instruments (drums, bass, guitar, piano).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Run your model on the 20 BabySlakh songs and bring 20 F1 scores | 10/03 09:00 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Each member shared test results of their model on test data.
@@ -96,20 +118,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Both models must get the same input and conditions and be evaluated with the same procedure.
   - Main evaluation: fit with the original's harmony + rhythm/structure + listening test by musicians.
 
-**Decisions**
-- Model selection uses BabySlakh (20 songs). Each member runs their model on all 20 songs.
-- User interview plan
-  - Pick 2 songs where both transcription models score high on F1.
-  - Transcription: original audio + transcribed scores from both models → interviewees rank them.
-  - Generation: original audio with the target instrument removed + generated audio and scores from both models.
-    - Audio: does it fit the original?
-    - Score: which is more playable?
-  - Audio ranked 1–3 and scores ranked 1–4, for each of the 4 instruments (drums, bass, guitar, piano).
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| All | Run your model on the 20 BabySlakh songs and bring 20 F1 scores | 10/03 09:00 |
+</details>
 
 ---
 
@@ -120,6 +129,28 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 09:00–11:10 (about 130 min) |
 | Type | Online (Zoom) |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Interview design changed.
+  - For each instrument, separate transcription evaluators and generation evaluators (8 people in total).
+  - Each evaluator compares two models' scores (2 scores per song) for 4 songs.
+- Interview songs selected.
+  - Transcription: Tracks 13, 19 (top), 14 (low), 20 (similar scores for both models)
+  - Generation: Tracks 20, 13, 6 and one more (final list in the meeting sheet, 10/03 page)
+  - Track 18 was excluded because MIDI-RWKV generation failed.
+- Only the 4 selected songs will be regenerated and re-transcribed with the unified instrument grouping to make interview materials.
+- Guitar and bass will be delivered as TAB scores (MuseScore).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Define the 4-instrument grouping rule; regenerate and re-transcribe the 4 selected songs | 10/05 |
+| Soobin, Soonhyung | Unify instrument classes in transcription output; make guitar/bass TAB scores | 10/05 |
+| Soobin | Recruit keyboard interviewees (2 each for guitar, bass, drums already recruited) | 10/05 |
+| All | Review results at the 10/05 meeting; if new issues come up, postpone interviews to Iteration 2 | 10/05 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Soonhyung: Transcribed 20 BabySlakh songs with MuScriptor. The small model was too inaccurate, so the medium model was used.
@@ -149,24 +180,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Our current test is "remove an instrument from a finished song and fill it in."
   - The real feature is "add an instrument to a finished song," which may be a different kind of generation.
 
-**Decisions**
-- Interview design changed.
-  - For each instrument, separate transcription evaluators and generation evaluators (8 people in total).
-  - Each evaluator compares two models' scores (2 scores per song) for 4 songs.
-- Interview songs selected.
-  - Transcription: Tracks 13, 19 (top), 14 (low), 20 (similar scores for both models)
-  - Generation: Tracks 20, 13, 6 and one more (final list in the meeting sheet, 10/03 page)
-  - Track 18 was excluded because MIDI-RWKV generation failed.
-- Only the 4 selected songs will be regenerated and re-transcribed with the unified instrument grouping to make interview materials.
-- Guitar and bass will be delivered as TAB scores (MuseScore).
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| All | Define the 4-instrument grouping rule; regenerate and re-transcribe the 4 selected songs | 10/05 |
-| Soobin, Soonhyung | Unify instrument classes in transcription output; make guitar/bass TAB scores | 10/05 |
-| Soobin | Recruit keyboard interviewees (2 each for guitar, bass, drums already recruited) | 10/05 |
-| All | Review results at the 10/05 meeting; if new issues come up, postpone interviews to Iteration 2 | 10/05 |
+</details>
 
 ---
 
@@ -177,6 +191,23 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 15:00–18:00 (about 3 hours) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Transcription model: MuScriptor. YourMT3+ is dropped.
+- Generation: REMI-z first; MIDI-GPT if REMI-z does not work.
+- The app will be an Android app (a Galaxy test device has been received).
+- User interviews will continue, to document the reasons for model selection.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Soonhyung | Research vocal removal (Demucs) | 10/07 |
+| Soobin | Align transcription timing with beat tracking (beat_this) | 10/07 |
+| Jaewook | Try band arrangement of transcription output with REMI-z | 10/07 |
+| Chaeyeon | Build the MVP demo app | 10/07 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Jaewook: Researched and tried REMI-z (band arrangement model).
@@ -203,19 +234,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 - Alternative
   - If 4-instrument arrangement does not work, consider changing the app to produce a score for one instrument the user selects.
 
-**Decisions**
-- Transcription model: MuScriptor. YourMT3+ is dropped.
-- Generation: REMI-z first; MIDI-GPT if REMI-z does not work.
-- The app will be an Android app (a Galaxy test device has been received).
-- User interviews will continue, to document the reasons for model selection.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Soonhyung | Research vocal removal (Demucs) | 10/07 |
-| Soobin | Align transcription timing with beat tracking (beat_this) | 10/07 |
-| Jaewook | Try band arrangement of transcription output with REMI-z | 10/07 |
-| Chaeyeon | Build the MVP demo app | 10/07 |
+</details>
 
 ---
 
@@ -226,25 +245,6 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:20–14:10 (about 50 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Soonhyung: Tested vocal separation with Demucs.
-  - Vocals separate well.
-  - Feeding the vocal-removed audio to MuScriptor produced a piano-only transcription.
-  - The 6-stem model splits instruments too finely, so Demucs will be used only for vocal removal.
-- Soobin: Applied beat_this to MuScriptor output.
-  - The result was beat-aligned and looked playable.
-  - The BabySlakh reference MIDI has its BPM wrongly recorded as 60 (the original is 90), so applying beat_this to it doubled the speed. Fixed by correcting the tempo value.
-- Jaewook: Fed beat-aligned MuScriptor output into REMI-z.
-  - Processing is fast.
-  - It sounded good apart from one stray note.
-- Chaeyeon: Built the MVP demo app.
-
-**Discussion**
-- Arranging without vocals may lose the melody line and the feel of the song. MIDI-GPT also generated poorly when the main instrument was removed.
-- Because the dataset's reference BPM is wrong, F1 cannot be used for a numeric comparison. Beat-aligned results will be evaluated by listening.
-- One idea: split the audio into per-instrument stems with Demucs and transcribe each stem separately. Put on hold because it adds more steps.
-- Another idea: run both variants and let the backend pick the better result by a metric.
 
 **Decisions**
 - Pipeline: Demucs (vocal removal) → MuScriptor (transcription) → beat_this (beat alignment) → REMI-z (band arrangement)
@@ -268,6 +268,30 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Update schedule sheet A2–A5 descriptions (Demucs, beat_this, REMI-z) and log work hours | 10/08 |
 | Chaeyeon | Final eTL submission | 10/09 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Soonhyung: Tested vocal separation with Demucs.
+  - Vocals separate well.
+  - Feeding the vocal-removed audio to MuScriptor produced a piano-only transcription.
+  - The 6-stem model splits instruments too finely, so Demucs will be used only for vocal removal.
+- Soobin: Applied beat_this to MuScriptor output.
+  - The result was beat-aligned and looked playable.
+  - The BabySlakh reference MIDI has its BPM wrongly recorded as 60 (the original is 90), so applying beat_this to it doubled the speed. Fixed by correcting the tempo value.
+- Jaewook: Fed beat-aligned MuScriptor output into REMI-z.
+  - Processing is fast.
+  - It sounded good apart from one stray note.
+- Chaeyeon: Built the MVP demo app.
+
+**Discussion**
+- Arranging without vocals may lose the melody line and the feel of the song. MIDI-GPT also generated poorly when the main instrument was removed.
+- Because the dataset's reference BPM is wrong, F1 cannot be used for a numeric comparison. Beat-aligned results will be evaluated by listening.
+- One idea: split the audio into per-instrument stems with Demucs and transcribe each stem separately. Put on hold because it adds more steps.
+- Another idea: run both variants and let the backend pick the better result by a metric.
+
+</details>
+
 ---
 
 ## Iteration 2 (2026-10-12 ~ 2026-10-23)
@@ -287,6 +311,35 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:40–16:20 (160 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Prioritize basic authentication and a demonstration-ready pipeline for Iteration 2.
+- Test approximately ten songs and compare candidate pipelines using both listening and quantitative results.
+- Add a `Regenerate` action for stochastic or slightly varying outputs.
+- Store each user's generated result separately; do not share results solely because the requested song is identical.
+- Defer detailed storage architecture and non-musical-input validation until after pipeline stabilization.
+- Collect survey responses by 10/18 and review the results while completing interviews by 10/19.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Soonhyung | Implement basic sign-up, login, logout, and a demonstration account database | 10/19 |
+| All | Test approximately ten representative songs and compare candidate pipelines | 10/17–10/18 |
+| All | Finalize and distribute the anonymous requirements survey | ASAP |
+| All | Recruit survey participants with band or instrument experience | 10/18 |
+| All | Conduct at least one user interview per team member | 10/19 |
+| Jaewook, Soobin | Prepare the Iteration 2 / midterm presentation demo and materials | 10/19 |
+| All | Complete required documents and testing materials | 10/23 |
+
+**Open Questions**
+- Which candidate pipeline will be the final production pipeline?
+- Should the application target only band music or a wider range of popular music?
+- Should users select instruments before generation, or should all four instruments be generated by default?
+- Should storage be organized per user, per team, or both?
+- What generation time is acceptable to users, and which quantitative metrics should determine the final comparison?
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Reviewed the Iteration 2 schedule and the scope to complete before the midterm presentation.
@@ -317,32 +370,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Ask about required features, usefulness, difficulty adjustment, instrument-specific needs, acceptable generation time, and willingness to wait.
   - Each team member should conduct at least one interview.
 
-**Decisions**
-- Prioritize basic authentication and a demonstration-ready pipeline for Iteration 2.
-- Test approximately ten songs and compare candidate pipelines using both listening and quantitative results.
-- Add a `Regenerate` action for stochastic or slightly varying outputs.
-- Store each user's generated result separately; do not share results solely because the requested song is identical.
-- Defer detailed storage architecture and non-musical-input validation until after pipeline stabilization.
-- Collect survey responses by 10/18 and review the results while completing interviews by 10/19.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Soonhyung | Implement basic sign-up, login, logout, and a demonstration account database | 10/19 |
-| All | Test approximately ten representative songs and compare candidate pipelines | 10/17–10/18 |
-| All | Finalize and distribute the anonymous requirements survey | ASAP |
-| All | Recruit survey participants with band or instrument experience | 10/18 |
-| All | Conduct at least one user interview per team member | 10/19 |
-| Jaewook, Soobin | Prepare the Iteration 2 / midterm presentation demo and materials | 10/19 |
-| All | Complete required documents and testing materials | 10/23 |
-
-**Open Questions**
-- Which candidate pipeline will be the final production pipeline?
-- Should the application target only band music or a wider range of popular music?
-- Should users select instruments before generation, or should all four instruments be generated by default?
-- Should storage be organized per user, per team, or both?
-- What generation time is acceptable to users, and which quantitative metrics should determine the final comparison?
-
+</details>
 
 ### 2026-10-19 (Mon)
 
@@ -351,28 +379,6 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:30–15:20 (110 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Soobin prepared the midterm presentation slides, and the team reviewed them together.
-- During the PPT review, Chaeyeon edited the demo video.
-- The discussion refined the core scope, model pipeline, evaluation plan, and preparation for the upcoming TA meeting.
-
-**Discussion**
-- Midterm presentation and scope
-  - The survey showed the highest demand for a live & cover version, but `transcribe as recorded` and `add our missing part` also had high demand.
-  - The team decided to focus the core scope on transcribing the recorded instruments and adding missing instruments. Live & cover will be considered only if time remains.
-  - The model pipeline was finalized as MIDI-GPT rather than the M2M arranger. The PPT pipeline diagram and model descriptions should be updated accordingly.
-- Supported use cases
-  - MIDI-GPT can generate instruments missing from an input song.
-  - If the source song contains an instrument unavailable in the user's band, the current pipeline cannot reliably adapt it. This case is excluded from the current scope.
-- Duplicate instruments and output behavior
-  - Songs with two guitars may be merged into one track, omitted, or classified inconsistently during transcription. Guitar-only separation and categories such as clean/distorted or acoustic/electric were discussed, but automatic detection remains unreliable.
-  - Some outputs alternate instruments instead of playing their parts simultaneously: one instrument plays while another is silent, then the parts switch. Both issues will be investigated in Iteration 3.
-- Evaluation and schedule
-  - The evaluation will compare ordinary MuScriptor with the team's MuScriptor + beat_this pipeline to demonstrate the performance improvement from beat alignment.
-  - The evaluation metrics will be the same as those used in the MuScriptor paper.
-  - A TA meeting is scheduled for 10/21. Its materials will be nearly the same as the midterm presentation materials.
-  - After the TA meeting, the team will meet again on 10/21 at 21:00 to discuss and apply the TA feedback.
 
 **Decisions**
 - Focus the core scope on `transcribe as recorded` and `add our missing part`.
@@ -396,6 +402,33 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Prepare TA meeting materials based on the midterm presentation | 10/21 |
 | All | Meet at 21:00 after the TA meeting to review TA feedback | 10/21 21:00 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Soobin prepared the midterm presentation slides, and the team reviewed them together.
+- During the PPT review, Chaeyeon edited the demo video.
+- The discussion refined the core scope, model pipeline, evaluation plan, and preparation for the upcoming TA meeting.
+
+**Discussion**
+- Midterm presentation and scope
+  - The survey showed the highest demand for a live & cover version, but `transcribe as recorded` and `add our missing part` also had high demand.
+  - The team decided to focus the core scope on transcribing the recorded instruments and adding missing instruments. Live & cover will be considered only if time remains.
+  - The model pipeline was finalized as MIDI-GPT rather than the M2M arranger. The PPT pipeline diagram and model descriptions should be updated accordingly.
+- Supported use cases
+  - MIDI-GPT can generate instruments missing from an input song.
+  - If the source song contains an instrument unavailable in the user's band, the current pipeline cannot reliably adapt it. This case is excluded from the current scope.
+- Duplicate instruments and output behavior
+  - Songs with two guitars may be merged into one track, omitted, or classified inconsistently during transcription. Guitar-only separation and categories such as clean/distorted or acoustic/electric were discussed, but automatic detection remains unreliable.
+  - Some outputs alternate instruments instead of playing their parts simultaneously: one instrument plays while another is silent, then the parts switch. Both issues will be investigated in Iteration 3.
+- Evaluation and schedule
+  - The evaluation will compare ordinary MuScriptor with the team's MuScriptor + beat_this pipeline to demonstrate the performance improvement from beat alignment.
+  - The evaluation metrics will be the same as those used in the MuScriptor paper.
+  - A TA meeting is scheduled for 10/21. Its materials will be nearly the same as the midterm presentation materials.
+  - After the TA meeting, the team will meet again on 10/21 at 21:00 to discuss and apply the TA feedback.
+
+</details>
+
 ### 2026-10-21 (Wed)
 
 | Item | Details |
@@ -403,21 +436,6 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:40–15:00 (80 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- The team reviewed the Iteration 2 and midterm/TA presentation materials.
-- The current scope, MIDI-GPT-based pipeline, testing plan, and Git branch management strategy were discussed.
-- The team discussed organizing the Iteration 2 working demo and integrating the relevant branches.
-
-**Discussion**
-- The requirements and design documentation need to be updated to reflect the refined scope and the MIDI-GPT-based pipeline.
-- The project focuses on bands that need to transcribe recorded music and add missing instruments. Songs containing instruments unavailable to the band remain outside the current scope.
-- Iteration 2 will focus on MVP functionality, unit testing, integration testing, and a working demo. The full quantitative evaluation will be conducted in Iteration 3 using the metrics from the MuScriptor paper.
-- Unit tests will evaluate individual model components, while integration tests will verify that the complete pipeline works correctly.
-- The team discussed merging the front-end, feature, and working-demo branches into a shared pipeline.
-- Large model files and parameters cannot be reliably stored in Git because of their size. The team discussed using the GPU server, Drive, or another external storage solution while keeping the code and pipeline configuration in Git.
-- The guitar/guitar and guitar/piano issues remain important problems, including duplicate instruments, overlapping parts, and degraded sound after instrument separation. Candidate solutions will be investigated in Iteration 3.
-- The Iteration 2 working-demo link and filename were reviewed, and a possible mismatch was identified.
 
 **Decisions**
 - Update the requirements and design documentation to reflect the refined scope and MIDI-GPT pipeline.
@@ -439,6 +457,26 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | All | Investigate duplicate instruments and overlapping guitar/piano parts | Iteration 3 |
 | All | Evaluate MuScriptor vs. MuScriptor + beat_this using the MuScriptor paper's metrics | Iteration 3 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- The team reviewed the Iteration 2 and midterm/TA presentation materials.
+- The current scope, MIDI-GPT-based pipeline, testing plan, and Git branch management strategy were discussed.
+- The team discussed organizing the Iteration 2 working demo and integrating the relevant branches.
+
+**Discussion**
+- The requirements and design documentation need to be updated to reflect the refined scope and the MIDI-GPT-based pipeline.
+- The project focuses on bands that need to transcribe recorded music and add missing instruments. Songs containing instruments unavailable to the band remain outside the current scope.
+- Iteration 2 will focus on MVP functionality, unit testing, integration testing, and a working demo. The full quantitative evaluation will be conducted in Iteration 3 using the metrics from the MuScriptor paper.
+- Unit tests will evaluate individual model components, while integration tests will verify that the complete pipeline works correctly.
+- The team discussed merging the front-end, feature, and working-demo branches into a shared pipeline.
+- Large model files and parameters cannot be reliably stored in Git because of their size. The team discussed using the GPU server, Drive, or another external storage solution while keeping the code and pipeline configuration in Git.
+- The guitar/guitar and guitar/piano issues remain important problems, including duplicate instruments, overlapping parts, and degraded sound after instrument separation. Candidate solutions will be investigated in Iteration 3.
+- The Iteration 2 working-demo link and filename were reviewed, and a possible mismatch was identified.
+
+</details>
+
 ### 2026-10-21 (Wed) – Follow-up Meeting
 
 | Item | Details |
@@ -446,6 +484,26 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 21:00–23:00 (120 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Explore multi-genre datasets containing piano, guitar, bass, and drum to reduce genre bias.
+- Investigate the use of music-generation AI for creating additional dataset samples.
+- Continue developing the guitar-guitar separation prototype based on relevant methods.
+- Treat reliable separation of multiple guitars as a limitation or future-work item rather than a guaranteed core feature.
+- Continue investigating the guitar-piano issue, degraded sound, and live/concert audio processing.
+- Use rule-based post-processing to improve guitar playability where appropriate.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Further investigate and improve the guitar-guitar separation issue using relevant methods, algorithms, and the current prototype | 10/23 |
+| Soonhyung | Further investigate and improve the guitar-piano issue, live/concert audio processing, and degraded sound after separation | 10/23 |
+| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, and consider AI-generated music for dataset expansion | Iteration 3 |
+| All | Test the pipeline on difficult cases involving multiple guitars, incorrect instrument mapping, and simultaneous parts | Iteration 3 |
+| All | Investigate playable guitar fingering and rule-based note-placement methods | Iteration 3 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - The team reviewed feedback from the TA meeting, focusing on the dataset and current system limitations.
@@ -475,22 +533,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Live recordings may be considered as an extended use case if vocal, crowd, and background noise can be removed reliably.
   - Multiple-guitar separation and degraded audio quality remain major challenges for live recordings.
 
-**Decisions**
-- Explore multi-genre datasets containing piano, guitar, bass, and drum to reduce genre bias.
-- Investigate the use of music-generation AI for creating additional dataset samples.
-- Continue developing the guitar-guitar separation prototype based on relevant methods.
-- Treat reliable separation of multiple guitars as a limitation or future-work item rather than a guaranteed core feature.
-- Continue investigating the guitar-piano issue, degraded sound, and live/concert audio processing.
-- Use rule-based post-processing to improve guitar playability where appropriate.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Jaewook | Further investigate and improve the guitar-guitar separation issue using relevant methods, algorithms, and the current prototype | 10/23 |
-| Soonhyung | Further investigate and improve the guitar-piano issue, live/concert audio processing, and degraded sound after separation | 10/23 |
-| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, and consider AI-generated music for dataset expansion | Iteration 3 |
-| All | Test the pipeline on difficult cases involving multiple guitars, incorrect instrument mapping, and simultaneous parts | Iteration 3 |
-| All | Investigate playable guitar fingering and rule-based note-placement methods | Iteration 3 |
+</details>
 
 ### 2026-10-23 (Fri)
 
@@ -499,6 +542,26 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:40–14:40 (60 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Revise the documentation to clearly separate data flow, application state, bundled assets, and generated outputs.
+- Continue comparing rule-based and GNN-based guitar-guitar separation methods.
+- Prioritize playable guitar output and handling notes outside the instrument range.
+- Treat backing tracks as a high-demand additional feature, while prioritizing core pipeline and synchronization issues.
+- Explore multi-genre datasets and AI-generated music for dataset expansion.
+- Continue investigating MIDI/audio synchronization and automatic start-point correction.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Compare and improve guitar-guitar separation methods and playable guitar-output logic | 10/28 |
+| Soonhyung | Investigate live/concert audio processing and MIDI/audio synchronization issues | 10/28 |
+| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, including AI-generated music | 10/28 |
+| All | Compare beat-aligned and non-beat-aligned outputs and investigate automatic start-point correction | 10/28 |
+| All | Define the UI and audio-generation flow for backing tracks | Iteration 3 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - The team reviewed the requirements, design, and testing documentation.
@@ -529,22 +592,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - The team will explore playable note positions by minimizing hand movement and removing redundant notes.
   - Multi-genre datasets containing piano, guitar, bass, and drum will be explored using sources such as Slakh and music-generation AI.
 
-**Decisions**
-- Revise the documentation to clearly separate data flow, application state, bundled assets, and generated outputs.
-- Continue comparing rule-based and GNN-based guitar-guitar separation methods.
-- Prioritize playable guitar output and handling notes outside the instrument range.
-- Treat backing tracks as a high-demand additional feature, while prioritizing core pipeline and synchronization issues.
-- Explore multi-genre datasets and AI-generated music for dataset expansion.
-- Continue investigating MIDI/audio synchronization and automatic start-point correction.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Jaewook | Compare and improve guitar-guitar separation methods and playable guitar-output logic | 10/28 |
-| Soonhyung | Investigate live/concert audio processing and MIDI/audio synchronization issues | 10/28 |
-| All | Explore multi-genre datasets containing piano, guitar, bass, and drum, including AI-generated music | 10/28 |
-| All | Compare beat-aligned and non-beat-aligned outputs and investigate automatic start-point correction | 10/28 |
-| All | Define the UI and audio-generation flow for backing tracks | Iteration 3 |
+</details>
 
 ---
 
@@ -564,6 +612,29 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
 | Time | 13:30–15:30 (120 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Iteration 3 scope as in the discussion (below); app UI improvements and group features move to Iteration 4.
+- Separation: 6-stem. Processing-time target: 10 minutes per song. Songs not in 4/4 are included in the test set.
+- Transcription is evaluated with the MuScriptor paper's F1 metrics (MuScriptor, and separation + MuScriptor). Beat alignment is shown with before/after scores.
+- Written interviews with three groups: a friend's band of Jaewook (적재 "우연을 믿어요", the song they requested), individual players for a song with a generated part (Sweet Child O' Mine), and individual players for a song without one (DAY6 "한 페이지가 될 수 있게").
+- Answers are collected by the weekend after next (11/08).
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Chaeyeon | Finalize the interview questions | 10/28 |
+| Soobin | Confirm participants | 10/28 |
+| Soonhyung, Soobin, Chaeyeon | Prepare the interview audio and scores | 10/29 |
+| Soobin | Send the interview materials, then collect the answers | 10/30 (send), 11/08 (collect) |
+| Jaewook | Integrate the model pipeline | 10/31 |
+| Chaeyeon | Connect the server and the mobile app | 11/03 |
+| Soonhyung | App UI | 11/03 |
+
+The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confirmed at a later meeting.
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Iteration 2 retrospective: actual hours exceeded planned hours, so this iteration's planned hours are set with more margin.
@@ -587,25 +658,7 @@ Regular meetings: Mon & Wed 13:00–15:30 (extra meetings as needed)
   - Participants play the part before answering. Materials: original audio, MIDI audio of all instruments, PDF score of their own part.
   - Written answers in a document rather than a Google Form.
 
-**Decisions**
-- Iteration 3 scope as above; app UI improvements and group features move to Iteration 4.
-- Separation: 6-stem. Processing-time target: 10 minutes per song. Songs not in 4/4 are included in the test set.
-- Transcription is evaluated with the MuScriptor paper's F1 metrics (MuScriptor, and separation + MuScriptor). Beat alignment is shown with before/after scores.
-- Written interviews with three groups: a friend's band of Jaewook (적재 "우연을 믿어요", the song they requested), individual players for a song with a generated part (Sweet Child O' Mine), and individual players for a song without one (DAY6 "한 페이지가 될 수 있게").
-- Answers are collected by the weekend after next (11/08).
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Chaeyeon | Finalize the interview questions | 10/28 |
-| Soobin | Confirm participants | 10/28 |
-| Soonhyung, Soobin, Chaeyeon | Prepare the interview audio and scores | 10/29 |
-| Soobin | Send the interview materials, then collect the answers | 10/30 (send), 11/08 (collect) |
-| Jaewook | Integrate the model pipeline | 10/31 |
-| Chaeyeon | Connect the server and the mobile app | 11/03 |
-| Soonhyung | App UI | 11/03 |
-
-The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confirmed at a later meeting.
+</details>
 
 ### 2026-11-02 (Mon)
 
@@ -614,25 +667,6 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 | Time | 13:30–15:30 (120 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Integrated pipeline (`ml/unified-pipeline`): Demucs 6-stem → MuScriptor per stem → Beat This! → beat alignment (drum-based correction, time signature detection) → guitar (one or two guitars, skyline split, chord reduction, tuttut) → bass TAB → merge → MIDI-GPT for missing instruments → PDF.
-- Soobin ran 14 songs on the SGS GPU as a Pod (11/01): all succeeded; processing took 1.2–2.8× the song length (about 2× on average); MuScriptor took 79% of the time; peak GPU memory 11.2 GB.
-- Soobin tested BS-RoFormer 6-stem on DAY6 "한 페이지가 될 수 있게": the piano stem was much cleaner, and the timing drift in bars 46–55 mostly disappeared.
-- Soonhyung shared the current app for a UI review.
-
-**Discussion**
-- The piano part is split into several tracks (piano, electric piano, organ).
-- The two-guitar detection is wrong on some songs (8 correct, 3 wrong, 3 unknown out of 14) and depends on the separation model.
-- Guitar sound names differ from song to song (nylon, jazz, overdrive), which shows up when the MIDI is opened in MuseScore.
-- Piano stem quality from Demucs is low; BS-RoFormer looked better on one song and needs checking on more songs.
-- There is no rule for deciding that an instrument is present (e.g., a piano part with only 19 notes).
-- Some 12/8 songs come out as 6/8.
-- gp5 → PDF depends on an external site (Tabtify); MuseScore drops the TAB staff.
-- SGS: the TA's guidance is to run Pods, not Jobs; the team has two GPUs.
-- Notes are transcribed in passages where the instrument rests.
-- Non-band audio: show a "band music only" notice on the upload screen instead of filtering at first.
-- App UI review: bottom tabs, sign-up input checks, editable profile and score names, band invite link, choosing two guitars, going to the progress screen after upload, Korean/English.
 
 **Decisions**
 - Merge the piano stem tracks into one part.
@@ -661,6 +695,30 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 | Chaeyeon | Process two songs in parallel on two GPUs | – |
 | All | TA meeting slides | 11/04 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Integrated pipeline (`ml/unified-pipeline`): Demucs 6-stem → MuScriptor per stem → Beat This! → beat alignment (drum-based correction, time signature detection) → guitar (one or two guitars, skyline split, chord reduction, tuttut) → bass TAB → merge → MIDI-GPT for missing instruments → PDF.
+- Soobin ran 14 songs on the SGS GPU as a Pod (11/01): all succeeded; processing took 1.2–2.8× the song length (about 2× on average); MuScriptor took 79% of the time; peak GPU memory 11.2 GB.
+- Soobin tested BS-RoFormer 6-stem on DAY6 "한 페이지가 될 수 있게": the piano stem was much cleaner, and the timing drift in bars 46–55 mostly disappeared.
+- Soonhyung shared the current app for a UI review.
+
+**Discussion**
+- The piano part is split into several tracks (piano, electric piano, organ).
+- The two-guitar detection is wrong on some songs (8 correct, 3 wrong, 3 unknown out of 14) and depends on the separation model.
+- Guitar sound names differ from song to song (nylon, jazz, overdrive), which shows up when the MIDI is opened in MuseScore.
+- Piano stem quality from Demucs is low; BS-RoFormer looked better on one song and needs checking on more songs.
+- There is no rule for deciding that an instrument is present (e.g., a piano part with only 19 notes).
+- Some 12/8 songs come out as 6/8.
+- gp5 → PDF depends on an external site (Tabtify); MuseScore drops the TAB staff.
+- SGS: the TA's guidance is to run Pods, not Jobs; the team has two GPUs.
+- Notes are transcribed in passages where the instrument rests.
+- Non-band audio: show a "band music only" notice on the upload screen instead of filtering at first.
+- App UI review: bottom tabs, sign-up input checks, editable profile and score names, band invite link, choosing two guitars, going to the progress screen after upload, Korean/English.
+
+</details>
+
 ### 2026-11-04 (Wed)
 
 | Item | Details |
@@ -668,21 +726,6 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 | Time | 13:30–15:30 (120 min) |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Pushed: guitar sound majority vote, nylon → steel guitar, playable keyboard part (`piano_playable.py`), `tuning.json`, bass tests (`ml/guitar-tab`, PR #7); piano stem merge (PR #6); Pod examples and README (PR #8); evaluation set and thresholds (`ml/eval-set`).
-- Separation comparison on 12 RWC songs: BS-RoFormer passed all six thresholds; keyboard onset F1 was more than twice that of Demucs.
-- Stem-parallel transcription on 14 songs: only 6–11% faster, with 1.3–3× the GPU memory; results identical.
-- The APK was submitted on eTL and installed on the team's test phones.
-- Heuristic evaluation in class (4 evaluators).
-
-**Discussion**
-- BS-RoFormer adoption and when to remove the Demucs code.
-- Keep stem transcription sequential, or use 4 threads.
-- A GPU Pod that waits for requests can be stopped after 30 idle minutes; the request server should run without a GPU and start GPU Pods only for jobs.
-- The two workspaces do not share a volume; the second one lacks the app pipeline code.
-- T4–T6 results were run before the thresholds were declared.
-- Heuristic evaluation feedback: an empty main screen, non-band input (the only severity-3 issue), a crowded result screen, a playing-position cursor and tap-to-seek, chord symbols, vocal scores, key change, Korean/English.
 
 **Decisions**
 - BS-RoFormer adopted (already applied in the integrated pipeline).
@@ -699,6 +742,26 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 | All | Wiki documents (Requirements & Specifications, Design, Testing), README, AI Collaboration Report, standup log | 11/06 |
 | Soobin | Collect the written interview answers | 11/08 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Pushed: guitar sound majority vote, nylon → steel guitar, playable keyboard part (`piano_playable.py`), `tuning.json`, bass tests (`ml/guitar-tab`, PR #7); piano stem merge (PR #6); Pod examples and README (PR #8); evaluation set and thresholds (`ml/eval-set`).
+- Separation comparison on 12 RWC songs: BS-RoFormer passed all six thresholds; keyboard onset F1 was more than twice that of Demucs.
+- Stem-parallel transcription on 14 songs: only 6–11% faster, with 1.3–3× the GPU memory; results identical.
+- The APK was submitted on eTL and installed on the team's test phones.
+- Heuristic evaluation in class (4 evaluators).
+
+**Discussion**
+- BS-RoFormer adoption and when to remove the Demucs code.
+- Keep stem transcription sequential, or use 4 threads.
+- A GPU Pod that waits for requests can be stopped after 30 idle minutes; the request server should run without a GPU and start GPU Pods only for jobs.
+- The two workspaces do not share a volume; the second one lacks the app pipeline code.
+- T4–T6 results were run before the thresholds were declared.
+- Heuristic evaluation feedback: an empty main screen, non-band input (the only severity-3 issue), a crowded result screen, a playing-position cursor and tap-to-seek, chord symbols, vocal scores, key change, Korean/English.
+
+</details>
+
 ### 2026-11-04 (Wed) – TA Meeting
 
 | Item | Details |
@@ -706,6 +769,13 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 | Time | About 30 min |
 | Type | TA meeting |
 | Attendees | Team ROCKY, TA |
+
+**Decisions**
+- Document the reasons for choosing the dataset and the models in the Iteration 3 documents.
+- Decide UI priorities after the written interview results.
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Discussion**
 - User evaluation: interview forms were sent to three players per instrument, free of charge, to check whether the scores can be played as given, how much needs fixing and how long it takes, and whether the problems are in pitch or rhythm.
@@ -718,9 +788,7 @@ The server–app connection (Chaeyeon) and app UI (Soonhyung) owners were confir
 - Cancel and GPU server: cancelling does not stop the GPU job yet. The GPU server is not for production; the department will provide an alternative for a real service. OpenRouter is supported up to $200 per team.
 - Roles: two members on the server and pipeline, one on connecting the back end and front end, one on the front end.
 
-**Decisions**
-- Document the reasons for choosing the dataset and the models in the Iteration 3 documents.
-- Decide UI priorities after the written interview results.
+</details>
 
 ---
 
@@ -747,6 +815,27 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | About 2 h |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Cross-review each other's PRs.
+- Tell a CI failure caused by the server being off apart from a real code error.
+- Merge in order by Wednesday, then test the whole flow on phones and the emulator.
+- Fix the separate guitar 1/2 scores this iteration.
+- Multi-instrument playback, social log-in and live/cover input are deferred.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| All | Cross-review and merge the open PRs | 11/11 |
+| All | Whole-flow test on phones and the emulator after the merges | 11/11 |
+| Soobin | Separate guitar 1/2 PDFs | – |
+| – | Check cancel cleanup and each audio format end to end | – |
+| – | Ask about the GPU quota and using both namespaces | – |
+| Soobin | Share the raw user-evaluation answers | – |
+| – | Draft the UAT format and the data-retention rules | – |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Soobin added seven rule-based pipeline steps (PRs #15–#18).
@@ -778,23 +867,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Retention: delete the original audio and the separated stems after processing; decide what intermediate data may be kept for key change.
 - UI is cleaned up after the merges; email verification and social log-in are low priority.
 
-**Decisions**
-- Cross-review each other's PRs.
-- Tell a CI failure caused by the server being off apart from a real code error.
-- Merge in order by Wednesday, then test the whole flow on phones and the emulator.
-- Fix the separate guitar 1/2 scores this iteration.
-- Multi-instrument playback, social log-in and live/cover input are deferred.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| All | Cross-review and merge the open PRs | 11/11 |
-| All | Whole-flow test on phones and the emulator after the merges | 11/11 |
-| Soobin | Separate guitar 1/2 PDFs | – |
-| – | Check cancel cleanup and each audio format end to end | – |
-| – | Ask about the GPU quota and using both namespaces | – |
-| Soobin | Share the raw user-evaluation answers | – |
-| – | Draft the UAT format and the data-retention rules | – |
+</details>
 
 ### 2026-11-11 (Wed) – User Flow Design
 
@@ -803,6 +876,24 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | About 4 h |
 | Type | In person (recorded) |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Go with Plan A. Switch to Plan B only if guitar-count detection proves too inaccurate.
+- UAT preparation comes first; detailed qualitative comparisons wait until after the UAT.
+- Target: by Friday 11/13, main PRs merged, Plan A UI and GPU deployment done. Phone testing on 11/14–15, UAT on 11/16.
+- Still open: the guitar 1→2 / 2→1 policy, the cache and retention period, the exact copyright answer, and the Plan B screens.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Soobin | GPU 05/22 environments and integrated deployment | 11/13 |
+| Chaeyeon | Plan A UI (instruments only; regeneration asks for the song's lineup) | 11/13 |
+| Soonhyung | Phone tests on the merged version, server connection, UAT scenarios | 11/15 |
+| All | Check UAT documents, test accounts, library data, regeneration and error scenarios | 11/16 |
+| – | Questions for a copyright agency and the TA | – |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Discussion**
 - Instrument input
@@ -820,20 +911,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Copyright: a policy for lawfully obtained audio for personal practice, limits on outside distribution, and short retention were suggested.
   - These views are not legal advice; ask a copyright agency and the TA about earlier projects and app-store scope.
 
-**Decisions**
-- Go with Plan A. Switch to Plan B only if guitar-count detection proves too inaccurate.
-- UAT preparation comes first; detailed qualitative comparisons wait until after the UAT.
-- Target: by Friday 11/13, main PRs merged, Plan A UI and GPU deployment done. Phone testing on 11/14–15, UAT on 11/16.
-- Still open: the guitar 1→2 / 2→1 policy, the cache and retention period, the exact copyright answer, and the Plan B screens.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Soobin | GPU 05/22 environments and integrated deployment | 11/13 |
-| Chaeyeon | Plan A UI (instruments only; regeneration asks for the song's lineup) | 11/13 |
-| Soonhyung | Phone tests on the merged version, server connection, UAT scenarios | 11/15 |
-| All | Check UAT documents, test accounts, library data, regeneration and error scenarios | 11/16 |
-| – | Questions for a copyright agency and the TA | – |
+</details>
 
 ### 2026-11-16 (Mon) – UAT Preparation and In-class UAT
 
@@ -842,6 +920,14 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | About 3 h, plus the in-class UAT |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong; testers in class |
+
+**Decisions**
+- Fix the major issues before Cycle 2.
+- Deploy the server so that the app works without USB, to let the TA and testers use an APK on their own phones.
+- Make the UAT sheet easier to follow before the TA's session on 11/18.
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - The merged app and pipeline were tested on two phones (Galaxy S22, S23 Ultra) over 11/14–15.
@@ -871,10 +957,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Giving the TA an APK: every account, band and library lives on the server, so an APK alone is useless without a reachable server.
 - UAT sheet: give each scenario its input song, and make the scenario text easier to read (show the Korean version as well).
 
-**Decisions**
-- Fix the major issues before Cycle 2.
-- Deploy the server so that the app works without USB, to let the TA and testers use an APK on their own phones.
-- Make the UAT sheet easier to follow before the TA's session on 11/18.
+</details>
 
 ### 2026-11-18 (Wed) – Before Class: Decisions on the UAT Feedback
 
@@ -883,19 +966,6 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | Before class |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- The UAT feedback was summarized from the tester sheets.
-- The server became reachable at a public address through the team server (nginx, SSH tunnel, API key), so phones no longer need USB. An APK with the public address was posted on eTL.
-
-**Discussion**
-- Instrument chips on the result screen need sideways scrolling; options were toggles or a 2×2 grid with a wide "All" button.
-- Several instruments per member at sign-up and in bands. The "my part" label in shared scores was confusing, and a per-song part setting seemed too much.
-- Ratings were hard to reach at the bottom of the score. Options: swipe the score pages sideways and put the rating after the last page.
-- Player position: keep it consistent between normal and full-screen views.
-- Logout and the "in progress" queue: keep running jobs, or at least warn before logging out.
-- Regeneration with a different guitar count: many UI problems around it; the team considered removing it and trusting the model (keeping a backup of the current version).
-- If the song has no guitar but the band has two, the job failed; make one guitar instead and tell the user.
 
 **Decisions**
 - Save finished songs to the library automatically.
@@ -910,6 +980,24 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Personal practice titles use `{original file name}_{instrument}`.
 - Remove regeneration by guitar count from the UI. Produce one guitar when the song has none but the band has two.
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- The UAT feedback was summarized from the tester sheets.
+- The server became reachable at a public address through the team server (nginx, SSH tunnel, API key), so phones no longer need USB. An APK with the public address was posted on eTL.
+
+**Discussion**
+- Instrument chips on the result screen need sideways scrolling; options were toggles or a 2×2 grid with a wide "All" button.
+- Several instruments per member at sign-up and in bands. The "my part" label in shared scores was confusing, and a per-song part setting seemed too much.
+- Ratings were hard to reach at the bottom of the score. Options: swipe the score pages sideways and put the rating after the last page.
+- Player position: keep it consistent between normal and full-screen views.
+- Logout and the "in progress" queue: keep running jobs, or at least warn before logging out.
+- Regeneration with a different guitar count: many UI problems around it; the team considered removing it and trusting the model (keeping a backup of the current version).
+- If the song has no guitar but the band has two, the job failed; make one guitar instead and tell the user.
+
+</details>
+
 ### 2026-11-18 (Wed) – After Class: UAT with the TA
 
 | Item | Details |
@@ -917,9 +1005,6 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | After class |
 | Type | UAT with the TA |
 | Attendees | Team ROCKY, TA (tester 3 on the UAT sheet) |
-
-**Progress**
-- After class, the TA tested the app on a Galaxy S22 following the UAT sheet and gave feedback on the sheet and the app.
 
 **TA feedback on the UAT sheet**
 - Separate test data (accounts, existing data, input audio) from user actions, and name the song and lineup for each scenario.
@@ -931,6 +1016,13 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
   - Make AI-generated parts easier to spot, and improve the tutorial.
 - Measure GPU utilization and VRAM while scores are made, as evidence for resource requests.
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- After class, the TA tested the app on a Galaxy S22 following the UAT sheet and gave feedback on the sheet and the app.
+
+</details>
 
 ### 2026-11-18 (Wed) – After the TA's Feedback: Assignments and TA Meeting Preparation
 
@@ -939,10 +1031,6 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | After the TA's feedback |
 | Type | In person |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Discussion**
-- Rewrite the UAT sheet for Cycle 2 with the TA's points: test data apart from user actions, a named song and lineup for each scenario, and checkable expected results.
-- Prepare the TA meeting slides: Iteration 4 results, the UAT feedback and the planned fixes.
 
 **Action Items**
 | Owner | Task | Due |
@@ -958,6 +1046,15 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Soonhyung | Finish the alphaTab score work | – |
 | Soonhyung | Server that runs without the laptop, or SSH access from off campus | – |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Discussion**
+- Rewrite the UAT sheet for Cycle 2 with the TA's points: test data apart from user actions, a named song and lineup for each scenario, and checkable expected results.
+- Prepare the TA meeting slides: Iteration 4 results, the UAT feedback and the planned fixes.
+
+</details>
+
 ### 2026-11-18 (Wed) – TA Meeting
 
 | Item | Details |
@@ -965,6 +1062,15 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | About 30 min |
 | Type | TA meeting |
 | Attendees | Team ROCKY, TA |
+
+**Decisions**
+- Before Cycle 2: fix UI/UX defects in the core scenarios, make the APK reachable, and finish the test-song list and sheet.
+- Document the team's score-quality evaluation.
+- Make the server reachable without a member's laptop.
+- Measure GPU usage and test concurrent requests.
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Discussion**
 - Cycle 2 UAT and alpha testing
@@ -984,11 +1090,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
   - Prepare figures on utilization, VRAM and demand.
   - Check waiting time and stability under concurrent requests. Batching several inputs on one model is worth investigating but not required.
 
-**Decisions**
-- Before Cycle 2: fix UI/UX defects in the core scenarios, make the APK reachable, and finish the test-song list and sheet.
-- Document the team's score-quality evaluation.
-- Make the server reachable without a member's laptop.
-- Measure GPU usage and test concurrent requests.
+</details>
 
 ---
 
@@ -1007,6 +1109,24 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | 13:52–15:18 (about 86 min) |
 | Type | In person (recorded) |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
+
+**Decisions**
+- Try Plan A first; if the result is poor, use Plan B.
+- Electric piano counts as piano.
+- No crowd-removal model for live input.
+- Finish the current tasks by 11/25 and build the final APK by 11/27.
+
+**Action Items**
+| Owner | Task | Due |
+|---|---|---|
+| Jaewook | Synth/piano merge experiment (Plan A, Plan B as fallback) | 11/25 |
+| Soobin | Run more songs at once on the GPU; check the namespace quota; test MuScriptor batching | 11/25 |
+| Soonhyung | Device compatibility check (Fold, tablets, Android versions) | 11/25 |
+| Jaewook | Post the pod and resource findings in the shared doc | 11/25 |
+| Chaeyeon | UI fixes from the Cycle 2 UAT; ask the TA about the team key; One Store resubmission | 11/27 |
+
+<details>
+<summary>Progress and discussion</summary>
 
 **Progress**
 - Jaewook listened to the piano and "other" stems of the evaluation songs to study synth parts.
@@ -1033,20 +1153,7 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 - Schedule: TA meeting 11/25, One Store registration by 11/29, alpha test 11/30, Iteration 5 ends 12/4, beta week 12/7–12/11, then the poster. One Store review takes about two days, so the final APK is needed by 11/27.
 - Schedule sheet: the "play only chosen stems" item is removed; "adjust the guitar-count model from alpha results" stays for after the alpha test (the app still picks one of three models at random).
 
-**Decisions**
-- Try Plan A first; if the result is poor, use Plan B.
-- Electric piano counts as piano.
-- No crowd-removal model for live input.
-- Finish the current tasks by 11/25 and build the final APK by 11/27.
-
-**Action Items**
-| Owner | Task | Due |
-|---|---|---|
-| Jaewook | Synth/piano merge experiment (Plan A, Plan B as fallback) | 11/25 |
-| Soobin | Run more songs at once on the GPU; check the namespace quota; test MuScriptor batching | 11/25 |
-| Soonhyung | Device compatibility check (Fold, tablets, Android versions) | 11/25 |
-| Jaewook | Post the pod and resource findings in the shared doc | 11/25 |
-| Chaeyeon | UI fixes from the Cycle 2 UAT; ask the TA about the team key; One Store resubmission | 11/27 |
+</details>
 
 ### 2026-11-25 (Wed)
 
@@ -1055,24 +1162,6 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | 14:07–15:32 (about 85 min) |
 | Type | In person (recorded) |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Jaewook transcribed the piano and "other" stems together with seven keyboard and synth instruments (e.g. electric piano, organ, synth strings, synth lead, synth pad, brass) and made five versions:
-  1. Every instrument as a separate part (no merge).
-  2. All parts merged into one with the existing rules (playable by two hands, at most five notes per hand).
-  3. Piano first: bars with meaningful piano keep the piano family, and synth is used only where there is no piano.
-  4. Piano first, decided within each bar.
-  5. Priority by how much of the song each instrument plays, plus extra weight for repeated figures and the melody; lower-weight notes are removed first when the part is made playable.
-- Listening together, version 5 sounded closest to the original. Re-merging takes about 10 minutes for 70 songs because the seven-part MIDI already exists.
-- Soobin: four songs can now run at once (base usage CPU 6, memory 10 GB). The two namespaces cannot be combined into eight; sending jobs from gpu05 to gpu22 is possible but too complex. The GPU volume is short of storage.
-- Soobin: with MuScriptor batching, accuracy drops a little on some songs and rises on others.
-
-**Discussion**
-- Remaining score problems (not caused by the merge): Beat This! sometimes detects a wrong tempo (about 190 BPM); notes tied across bar lines, rests shown with notes, and clefs that change too often make scores hard to read. Shifts by a beat are too late to fix now.
-- Live songs: try a few official live recordings with the current pipeline. Scope is official recordings, not fan videos.
-- Storage: scores and MIDI are small; MP3s fill the volume. Options were caching MP3s or letting users play them only for a limited time.
-- Account sync: the library is saved on the phone, so logging in on another phone shows an empty library. The data is already on the server; the app needs to sync it. Logging in on two phones at once must also be handled.
-- Due 11/29: Beta Testing Plan (after the TA's feedback today), and the One Store registration screenshot with a sources/copyright PDF.
 
 **Decisions**
 - Keyboard: use version 5.
@@ -1092,6 +1181,29 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Chaeyeon | One Store upload and registration screenshot | 11/28 |
 | All | Add own work to the TA meeting slides | 11/25 |
 
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Jaewook transcribed the piano and "other" stems together with seven keyboard and synth instruments (e.g. electric piano, organ, synth strings, synth lead, synth pad, brass) and made five versions:
+  1. Every instrument as a separate part (no merge).
+  2. All parts merged into one with the existing rules (playable by two hands, at most five notes per hand).
+  3. Piano first: bars with meaningful piano keep the piano family, and synth is used only where there is no piano.
+  4. Piano first, decided within each bar.
+  5. Priority by how much of the song each instrument plays, plus extra weight for repeated figures and the melody; lower-weight notes are removed first when the part is made playable.
+- Listening together, version 5 sounded closest to the original. Re-merging takes about 10 minutes for 70 songs because the seven-part MIDI already exists.
+- Soobin: four songs can now run at once (base usage CPU 6, memory 10 GB). The two namespaces cannot be combined into eight; sending jobs from gpu05 to gpu22 is possible but too complex. The GPU volume is short of storage.
+- Soobin: with MuScriptor batching, accuracy drops a little on some songs and rises on others.
+
+**Discussion**
+- Remaining score problems (not caused by the merge): Beat This! sometimes detects a wrong tempo (about 190 BPM); notes tied across bar lines, rests shown with notes, and clefs that change too often make scores hard to read. Shifts by a beat are too late to fix now.
+- Live songs: try a few official live recordings with the current pipeline. Scope is official recordings, not fan videos.
+- Storage: scores and MIDI are small; MP3s fill the volume. Options were caching MP3s or letting users play them only for a limited time.
+- Account sync: the library is saved on the phone, so logging in on another phone shows an empty library. The data is already on the server; the app needs to sync it. Logging in on two phones at once must also be handled.
+- Due 11/29: Beta Testing Plan (after the TA's feedback today), and the One Store registration screenshot with a sources/copyright PDF.
+
+</details>
+
 ### 2026-11-30 (Mon)
 
 | Item | Details |
@@ -1099,15 +1211,6 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Time | 13:30–15:30 (120 min) |
 | Type | In person (not recorded) |
 | Attendees | Chaeyeon Kim, Jaewook Park, Soobin Jo, Soonhyung Hong |
-
-**Progress**
-- Checked whether the piano score improvement worked: strange rests and unplayable passages.
-- Reviewed the beta testing document.
-
-**Discussion**
-- Whether to apply the piano clean-up to other instruments.
-- Whether to change the UI further.
-- Poster draft sections and owners.
 
 **Decisions**
 - Apply the piano score improvement to guitar and bass as well.
@@ -1131,3 +1234,18 @@ The 11/18 meetings together took about 3 hours (team schedule sheet).
 | Soonhyung | Poster drafts 1–3 | Weekend meeting |
 | All, Jaewook | Poster draft 5 (Jaewook compiles) | Weekend meeting |
 | Chaeyeon, Soobin | Poster draft 6 | Weekend meeting |
+
+<details>
+<summary>Progress and discussion</summary>
+
+**Progress**
+- Checked whether the piano score improvement worked: strange rests and unplayable passages.
+- Reviewed the beta testing document.
+
+**Discussion**
+- Whether to apply the piano clean-up to other instruments.
+- Whether to change the UI further.
+- Poster draft sections and owners.
+
+</details>
+
