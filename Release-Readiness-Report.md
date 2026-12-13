@@ -79,7 +79,7 @@ The [action plan](#52-prioritized-action-plan-hypothetical) also addresses hosti
 
 ### 2.3 Usage and the funnel (Q1)
 
-**Three of eleven users left between instrument selection and file choice.** Two reached upload once, one returned repeatedly and one additional user only browsed. All four opened the guide. Telemetry cannot distinguish confusion from lack of a suitable recording.
+**Three of eleven users left between instrument selection and file choice.** Two chose instruments once and left at the file step, one chose instruments three times, and one never chose instruments. All four opened the guide. Telemetry cannot distinguish confusion from lack of a suitable recording.
 
 | Measure | Value |
 |---|---|
@@ -183,7 +183,7 @@ The [action plan](#52-prioritized-action-plan-hypothetical) also addresses hosti
 | T5 | GPU stage ≤ 10 min per 3-minute song | Passed on the 14-song set ✅ |
 | T6 | Playability (guitar, bass, keyboard) | 0 unplayable onsets ✅ |
 
-**Written reviews improved on two selected songs.** In round one, 12 musicians typically rated transcribed parts 3/5 and expected about 30 minutes of editing. Separation and generated keyboards were weak. On the final pipeline, five players gave seven ratings of 4.5–5/5 across two songs. Six estimated editing time, all at about ten minutes or less.
+**Written reviews improved on two selected songs.** In round one, 12 answers typically rated transcribed parts 3/5 and expected about 30 minutes of editing. Separation and generated keyboards were weak. On the final pipeline, five players gave seven ratings of 4.5–5/5 across two songs. Six estimated editing time, all at about ten minutes or less.
 
 Separate component studies found lower keyboard readability penalties (5.36 → 1.08), better downbeat agreement (79% → 92%) and fewer redundant voice rests (216 → 0). These are controlled comparisons, separate from beta telemetry.
 
@@ -218,7 +218,7 @@ Earlier tests found instrument bleed, rhythm errors, wide keyboard passages and 
 | ID | Phase | Severity | Defect or request | Status and evidence |
 |---|---|---|---|---|
 | B1 | Beta | Major · P1 | A band member opened a blank score. | **Fixed and deployed 8 December.** [#111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111) restored missing job IDs. See §4.2. |
-| B2 | Beta, unplanned | Minor · P2 | Progress lagged during transcription. | Open. Recalibrate after measuring stalls. |
+| B2 | Beta | Minor · P2 | Progress lagged during transcription (not a planned measure). | Open. Recalibrate after measuring stalls. |
 | B3 | Beta | Minor · P2 | One upload connection reset. | Unreproduced. Retry succeeded. |
 | B4 | Beta | Minor · P2 | Two errors lacked diagnostic codes. | Open. Add allowlisted codes. |
 | A1 | Alpha | Major · P1 | Dense keyboard passages | Fixed in [#56](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/56), [#74](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/74) and [#83](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/83). See the keyboard study in §3.1. |
@@ -246,7 +246,7 @@ The deployment record identifies the 8 December backup and rollout. The API then
 | API | 284 tests passed at [#111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111). The [later API run](https://github.com/snuhcs-course/swpp-2026-project-team-03/actions/runs/49010886707/job/150749588341) passed 285. | Recorded coverage 89% against 80%. |
 | iOS and shared core | [#114](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/114) added Kotlin Multiplatform and SwiftUI. [CI](https://github.com/snuhcs-course/swpp-2026-project-team-03/actions/runs/49010886727) passed shared tests and three iPhone simulator tests. | Separate from Android 1.11. No iOS beta cohort. The simulator run does not establish device readiness. |
 | Pipeline | [#110](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/110) recorded 157 passed and one skipped. [#115](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/115) later reported 25 chord and publication tests passing. | 84% coverage against 70% for the earlier suite. The standalone fifth suffix change applies to new PDFs once deployed. |
-| AI modules | [#112](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/112) recorded 35 beat-fix tests and 77% coverage. Beat alignment and guitar TAB recorded 82 and 370 passes, with 96% and 79% coverage. | All exceed 70%. The full pipeline and module suites still run manually. |
+| AI modules | [#112](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/112) recorded 35 beat-fix tests; tests added on 11 December raised coverage to 78%. Beat alignment and guitar TAB recorded 82 and 370 passes, with 96% and 79% coverage. | All exceed 70%. The full pipeline and module suites still run manually. |
 
 ---
 
