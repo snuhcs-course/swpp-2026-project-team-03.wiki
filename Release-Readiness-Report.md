@@ -15,6 +15,8 @@
 
 ### 1.1 What was evaluated
 
+**Final commit hash of evaluated Android 1.11 (12) build:** `147f06b315523d4a78cd38d38854107b68c9155f`
+
 **The evaluated build is Android 1.11 (12).** Later merges are listed separately in [§4.3](#43-status-of-automated-tests). No iOS use is included in the beta measures.
 
 | Item | Beta scope |
