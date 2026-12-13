@@ -20,7 +20,7 @@
 | Item | Beta scope |
 |---|---|
 | Distribution and dates | Public One Store listing, 7–11 December 2026 KST. Testers used their own phones without supervision. |
-| Participants | **4 in-class and 8 external** active accounts. All four in-class testers also provided feedback. Ten accounts were new. No team accounts were active. |
+| Participants | **4 in-class and 8 external** active accounts. Ten accounts were new. No team accounts were active. |
 | Android | `app/my-band` [147f06b](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/147f06b315523d4a78cd38d38854107b68c9155f) · [#107](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/107). All 1,353 app events came from this version. |
 | API on GPU22 | [d196b3d](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/d196b3db177bccd6ddcca10c5c7896e9dc4415ed) at launch, then [30eb681](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/30eb681731330bc527e37d560c1f772057d4e0f2) from 8 December, 19:34 KST, to fix blank band scores ([#111](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/111)). |
 | AI pipeline | `ml/unified-pipeline` [354f26c](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/354f26c4ab855ad9be0c6120a5ffeb65409e7c41) · [#110](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/110). Deployed 6 December at 21:57 KST and held constant throughout the beta. |
