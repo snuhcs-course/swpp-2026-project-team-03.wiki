@@ -2,6 +2,8 @@
 
 **ROCKY turns a recording into practice scores on the server.** Android and iOS share music and networking rules. Each client owns its interface, file access, PDF rendering and playback. FastAPI owns the job, so a signed-in musician can leave and recover a finished score from the Library.
 
+**Final source entry point: [`main`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main).** The complete mobile, API and processing source is integrated in one checkout. Use the stable [`final-source-2026-12-15` source snapshot](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/final-source-2026-12-15) for final review. `app/my-band` was the app/API component branch, not the whole system. See [source integration status](#33-source-integration-status-2026-12-15).
+
 ## Document Revision History
 
 | Version | Date | Changes |
@@ -15,7 +17,8 @@
 | 0.7 | 2026-11-20 | Added instrument detection, generation and the unified score pipeline. |
 | 0.8 | 2026-12-03 | Added the public gateway, synchronized Library, four-job scheduling and score following. |
 | 0.9 | 2026-12-11 | Moved completion to the server, repaired band links and refined generated parts. |
-| **1.0** | **2026-12-13** | Added the shared Kotlin core, native iOS boundaries and chord display rules ([#114](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/114), [#115](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/115)). |
+| 1.0 | 2026-12-13 | Added the shared Kotlin core, native iOS boundaries and chord display rules ([#114](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/114), [#115](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/115)). |
+| **1.1** | **2026-12-15** | Consolidated final source on `main`; clarified component provenance, the beta build and open follow-ups. No production deployment. |
 
 ## 1. System Design
 
@@ -222,15 +225,22 @@ interface BandRepository {
 - **Availability.** One gateway and one course GPU workspace remain dependencies. A local cache cannot recover an unpublished score.
 - **Versioning.** A source merge leaves installed clients, deployed Pods, model files and published PDFs at their previous versions until separately updated.
 
-### 3.3 Source integration status (2026-12-13)
+<a id="33-source-integration-status-2026-12-13"></a>
 
-**Build from the component branches below.** Record the client, API, worker modules and model versions together for each rollout. The [Release Readiness Report](Release-Readiness-Report) identifies the versions used during the beta.
+### 3.3 Source integration status (2026-12-15)
 
-| Area | Merged source | Integration boundary |
+**Review and build from `main`; no component-branch assembly is required.** The stable tag `final-source-2026-12-15` identifies the integrated source. The root README and component guides describe the current layout, build commands and external runtime requirements. [Source revisions and boundaries](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/main/docs/SOURCE_INTEGRATION.md) and [integration validation](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/main/docs/INTEGRATION_VALIDATION.md) are in the same checkout.
+
+| Area in `main` | Integrated component revision | Boundary |
 |---|---|---|
-| `app/my-band` | [de95aff](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/de95affaa3c993b9284c1db13767b5d81cd736e5) · [#114](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/114) | Android, SwiftUI, shared Kotlin and FastAPI. Generate the Xcode project from `ios/project.yml`. |
-| `ml/unified-pipeline` | [16757ea](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/16757ea850cd900183168a8e548a93beb2b0b487) · [#115](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/115) | Deploy the publisher with matching pipeline modules and dependencies. |
-| `ml/guitar-tab` | [#17](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/17), [#64](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/64) | Match the adapter to `tuttut` 0.0.7 and the GP5 position rules. |
-| `main` | [545f09a](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/545f09a961256d5cb1037e2a5851228830b71e7a) · [#58](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/58), [#112](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/112) | Standalone beat correction. Install `beat_fix` alongside `beat_align` for the optional path. |
+| `app/`, `ios/`, `shared/`, `server/` | `app/my-band` at [de95aff](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/de95affaa3c993b9284c1db13767b5d81cd736e5) · #114 | Android, SwiftUI, shared Kotlin and FastAPI. Generate the Xcode project from `ios/project.yml`. |
+| `ml/pipeline/`, `ml/gp5_to_pdf/` | `ml/unified-pipeline` at [16757ea](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/16757ea850cd900183168a8e548a93beb2b0b487) · #115 | Pipeline contract 19 and publication. Checkpoints and rendering dependencies remain external. |
+| `ml/guitar_tab/` | `ml/guitar-tab` at [dc7c785](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/dc7c7855fefdc1ea6288dbbe20c905e4ef2f8e2f) · #119 | Repeat-aware lead/rhythm refinement; deploy `repeat_fix.py` with the TAB module. |
+| `ml/beat_align/`, `experiments/beat-fix/` | Prior `main` at [9b41d8f](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/9b41d8fcfe6b70f1b77a589309a45033baa68647) · #117 | Beat/bar correction, including mixed beat levels. Runtime staging maps `experiments/beat-fix` to `beat_fix`. |
+| `ml/midigpt/` | `feature/midigpt` at [d8b12fe](https://github.com/snuhcs-course/swpp-2026-project-team-03/commit/d8b12fec1c3c8b2a0d0ba9bd4990496cfbefb9f6) | Missing-part adapter; models and per-song result exports are not bundled. |
 
-**Outside this snapshot.** The transcribed-only audio proposal ([#108](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/108)) and iOS follow-up ([#116](https://github.com/snuhcs-course/swpp-2026-project-team-03/pull/116)) were open at review time.
+Former component branches retain their histories. The integrated source does not install itself on SGS, migrate the production database or publish a store build. Record the deployed client, API, module and model hashes separately for each rollout.
+
+**Evaluated build.** Android 1.11 (12) was built from `147f06b315523d4a78cd38d38854107b68c9155f`. Its beta processing revision was `354f26c4ab855ad9be0c6120a5ffeb65409e7c41`. iOS and later fixes in the final source were outside that cohort. The [Release Readiness Report](Release-Readiness-Report) remains the source for those results.
+
+**Open follow-ups at integration.** Transcribed-only audio and UI (#108/#109), further iOS UI/optional APNs (#116), and Library folders (#118) remain separate PRs. They are not presented as merged final-source features.
