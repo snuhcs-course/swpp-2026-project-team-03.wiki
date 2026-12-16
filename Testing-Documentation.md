@@ -878,8 +878,8 @@ As of 2026-12-04, the pipeline deployed on gpu22 (`/data/pipeline`) is `eeea21e`
 | Guitar-count models | 1 alpha rating: models could not be compared | ExtraTrees as default | 2026-11-20 – 12-02 | `6605170` (PR #30); default `f27c331` (PR #75), `9541353` (PR #76) |
 | Chord names | Chords on all 47 TAB parts (25 before), 96% of piano chords written; names not checked against references | Adopted | 2026-12-02 | `77e6b85` (PR #46), `f83ebd7` (PR #80) |
 | Rests in the band scores | Guitar/bass voice splits 155 → 0, rests 1,202 → 789; drum rests 1,429 → 359 | Adopted | 2026-12-03 | `5ec2f94` (PR #82); record `7f71cef` (PR #87) |
-| Final pipeline end to end on RWC-P (89 songs) | Keyboard onset F1 0.161 → 0.477, guitar 0.287 → 0.360; bass and downbeat slightly lower | No change | 2026-12-05 – 12-06 | Pipeline `7f71cef` (PR #87); run and scoring scripts outside the repository (below) |
-| GPU use per pipeline stage (F6) | MuScriptor 60–86% of the time; 5.1–7.9 min per 3-min song | No change | 2026-12-11 | Pipeline `354f26c` (PR #110, release); measurement script outside the repository (below) |
+| Final pipeline end to end on RWC-P (89 songs) | Keyboard onset F1 0.161 → 0.477, guitar 0.287 → 0.360; bass and downbeat slightly lower | No change | 2026-12-05 – 12-06 | Pipeline `7f71cef` (PR #87); scripts and logs in [`ml/eval/rwc_iter5`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main/ml/eval/rwc_iter5) |
+| GPU use per pipeline stage (F6) | MuScriptor 60–86% of the time; 5.1–7.9 min per 3-min song | No change | 2026-12-11 | Pipeline `354f26c` (PR #110, release); script in [`ml/eval/f6_gpu`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main/ml/eval/f6_gpu) |
 
 
 <details>
@@ -1106,7 +1106,7 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
   - Out-of-range notes are 0 by construction (TAB uses the detected tuning). Against standard tuning only, 702 notes (0.15%) are below the range: drop-D or half-step-down parts.
 - **Limits:** F1 covers transcription only (no generated parts; later steps are checked by the downbeat, range and readability measures). The release pipeline `354f26c` changed only chord names, clefs and generated parts, which F1 does not measure. Notes labelled with other programs (e.g. synthesizers) are not scored. Guitar count cannot be scored on RWC.
 - **Decision:** no change; these numbers are the ones on the final poster.
-- **Reproduction:** scripts and per-song results in `/work/rwc-iter5` on the gpu05 `rocky-work` volume (not committed).
+- **Reproduction:** scripts, Pod files and logs in [`ml/eval/rwc_iter5`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main/ml/eval/rwc_iter5); per-song results in `/work/rwc-iter5` on the gpu05 `rocky-work` volume (not committed).
 
 </details>
 
@@ -1134,7 +1134,7 @@ Keyboard MIDI with separate piano, organ and synth tracks also becomes one grand
 - **Reading the results:** separation and MIDI-GPT use the GPU in short bursts; the other stages run on the CPU. PDF and MP3 export (CPU) is not included.
 - **Server capacity:** on gpu22 each song gets its own GPU Pod with one whole GPU, and `ROCKY_PARALLEL=4` matches the 4-GPU quota. So the 22.3 GB is per GPU; the limit is the number of GPUs: four songs at once, a fifth waits. (The out-of-memory in the 2026-12-05 RWC-P run came from four songs in one Pod on one GPU, not the server's setup.)
 - **Limits:** three songs, one at a time; waiting for a free GPU is not measured here (see the beta, 5.2).
-- **Reproduction:** `f6_gpu_profile.py` and its Pod file; output in `/work/f6-gpu` on the gpu05 `rocky-work` volume (not committed).
+- **Reproduction:** `f6_gpu_profile.py` and its Pod file in [`ml/eval/f6_gpu`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main/ml/eval/f6_gpu); output in `/work/f6-gpu` on the gpu05 `rocky-work` volume (not committed).
 
 </details>
 

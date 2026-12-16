@@ -1,4 +1,5 @@
 - [Home](Home)
+- [Source code (`main`)](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main)
 - [Design Documentation](Design-Documentation)
 - [AI Collaboration Report – Iteration 1](AI-Collaboration-Report-Iteration-1)
   - [Prompt Log](AI-Collaboration-Report-Iteration-1-Prompt-Log)

@@ -4,6 +4,8 @@
 
 **Status (2026-12-13):** Android 1.11 on One Store, beta 2026-12-07 – 12-11. All 22 beta songs finished with no crash; 8 of 12 users obtained a score and only 2 results were rated, so the release decision is **Conditional Go for the Android beta, general release on hold** ([Release Readiness Report](Release-Readiness-Report)).
 
+**Source code:** the complete source (Android, iOS, server, AI pipeline) is on [`main`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/main). The validated snapshot is the tag [`final-source-2026-12-15`](https://github.com/snuhcs-course/swpp-2026-project-team-03/tree/final-source-2026-12-15); see [source integration](https://github.com/snuhcs-course/swpp-2026-project-team-03/blob/main/docs/SOURCE_INTEGRATION.md).
+
 ## Documents
 
 | Document | What it answers |
