@@ -340,6 +340,8 @@ New or changed tests (number of test functions in brackets):
 
 ### 2.2 Results
 
+**All coverage targets are met (final status, 2026-12-11): Android UI 57.0%, Android data and logic 82.2%, `beat_fix` 78%; server 89%, pipeline 84%, `ml/beat_align` 96% and `ml/guitar_tab` 79% as measured on 2026-12-03. No test failed in either run.** The Iteration 5 run (2026-12-03) is below; the tests added on 2026-12-11 are under *Final status*.
+
 #### Iteration 5
 
 - **Test date:** 2026-12-03 (server, pipeline and modules); Android from the CI run of 2026-12-02 (below)
@@ -705,6 +707,8 @@ The code is spread over several branches that are not merged into `main` yet (se
 
 ### 3.1 Plan
 
+**Accuracy is checked against reference MIDI on real band recordings (RWC), and valid output, time and playability on 14 band songs (`band14`), with thresholds T1–T6 committed on 2026-11-03 before any run. Written interviews with band players add a qualitative check without a pass threshold.**
+
 The Iteration 2 draft (Slakh tracks, F1 thresholds "TBD") is replaced by the plan below. Slakh is rendered from MIDI with virtual instruments, so we used real band recordings with aligned reference MIDI (RWC) instead, and the pipeline changed from one transcription of the whole mix to separation followed by per-stem transcription. The draft's human rating of generated parts is replaced by the written interviews in 3.1.4.
 
 #### 3.1.1 Frozen evaluation set
@@ -772,6 +776,8 @@ python eval/t6_tab.py RESULTS_DIR                                   # T6 for gui
 ```
 
 ### 3.2 Results
+
+**All thresholds pass (T1–T3 and T1'–T3' in Iteration 3, T4–T6 in Iteration 4).** Iteration 5 evaluations are exploratory: on RWC-P (89 songs) the final pipeline beats MuScriptor alone on keyboard (onset F1 0.161 → 0.477) and guitar (0.287 → 0.360), with bass and downbeat F slightly lower. Round 2 interviews on the final pipeline: all 7 answers 4.5–5. Pipeline results run Iteration 3 → 5; the interviews follow, newest first.
 
 #### Iteration 3
 
@@ -1245,6 +1251,8 @@ The table follows up every issue from the heuristic evaluation in 4.0, in order 
 
 ### 4.1 Plan (Iteration 3, final)
 
+**Seven acceptance stories (AT1–AT7), fixed in Iteration 3 and reworded in Iteration 4 for the changed app (see "Iteration 4 revision of the stories"). They were run in UAT cycle 1 (4.2) and cycle 2 (4.3); no acceptance criterion failed in either.**
+
 The seven user stories below are fixed from Iteration 3 and will not be changed. They revise the Iteration 2 draft (AT1–AT5) because the app's flow changed in Iteration 3: the user now enters both the band's lineup and the song's original lineup, and parts in the original are transcribed while parts not in the original are generated. **AT1 covers instruments that are in the original song, which ROCKY transcribes; AT2 covers instruments that the original does not have, which ROCKY generates.**
 
 **Setup for every story:** the team's Galaxy test phone with the release-candidate APK, the server (`rocky-api`) running on the team SGS workspace, and the laptop agent running, as in `server/DEMO_jaewook_ko.md`. Test songs are chosen from `band14` (Section 3) before the test, and each song's original lineup is confirmed by the team. Songs for AT1 and AT2 are about 3 minutes long.
@@ -1439,7 +1447,10 @@ The changes in PR #27 were checked by the CI suites (2.2: 104 unit, 24 emulator 
 
 ### 4.3 Results (Iteration 5, UAT cycle 2)
 
-> The submitted analysis report for this cycle (acceptance rate, comments and plans for release) is on the page [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
+**42 of 44 steps accepted, 0 failed, every rating 5/5 (cycle 1: 43 of 54, mean 4.67).** Per-requirement results and the release plan are in the [UAT Cycle 2 Analysis Report](UAT-Cycle-2-Analysis-Report).
+
+<details>
+<summary>Sessions, sheet changes and step counts (same as the analysis report, Sections 1–2)</summary>
 
 #### Sessions and testers
 
@@ -1480,6 +1491,8 @@ Cycle 1 findings F5 and the TA's review (4.2) were applied:
 
 The steps that check the cycle 1 changes were all accepted and rated 5 by both testers: automatic saving to the Library (S1-1), the warning before signing out during processing (S4-1), Library selection and sharing (S5-1), the ✨ mark on the first result screen (S2-1), and the file checks right after picking (S1-4 to S1-6).
 
+</details>
+
 #### Findings and changes made
 
 | Finding | Source | Change | Status |
@@ -1504,6 +1517,14 @@ The full plan for the beta week is the [Beta Testing Plan](Beta-Testing-Plan) pa
 - **Scenarios and what is recorded:** five scenarios S1–S5 based on the UAT stories (S1 generate scores for my band: AT1; S2 a missing instrument part: AT2; S3 track generation while using the app: AT4; S4 keep and reopen my scores: AT6; S5 share scores with my band), then free use. Each tester filled in the team's alpha sheet: completion of each scenario (success unaided, success with help, failed, not tested), the System Usability Scale (SUS), five questions on processing time, score quality, the AI-generated part, the guitar count and intention to use, and free comments. The alpha test was also the rehearsal of the server-side telemetry (5.3); the alpha testers' data is not used in the beta results.
 
 **Beta (in the wild, 2026-12-07 – 12-11)**
+- **Release and participants:** v1.11 (`147f06b`) on One Store, server on gpu22; at least 5 and a target of 8 band-club testers plus 4 in-class testers ([Beta Testing Plan 2](Beta-Testing-Plan#2-participants-and-distribution)).
+- **Questions and criteria:** Q1–Q4 with success criteria S1–S4 ([Beta Testing Plan 1, 3.3](Beta-Testing-Plan#1-beta-questions)); results in 5.2.
+- **Feedback and bugs (alpha and beta):** in-app rating and "Report a problem"; every bug a GitHub Issue with severity and priority, Critical fixed or worked around within 24 hours ([Beta Testing Plan 6](Beta-Testing-Plan#6-feedback-and-bug-handling)). *Changed after the beta:* the post-beta interviews were not held; the round 2 written interviews (3.2) serve instead.
+
+<details>
+<summary>Beta, feedback and bug handling as summarized before the beta (full text)</summary>
+
+**Beta (in the wild, 2026-12-07 – 12-11)**
 - **Release:** the Android app on One Store (review passed on 2026-11-25), built from `app/my-band`; the update with the revised privacy notice and the app-side telemetry is released by 2026-12-06. Release used in the beta: `ROCKY-v1.11-release.apk` (versionName 1.11, versionCode 12), built from `app/my-band` at `147f06b` (PR #107, 2026-12-06). Server: gpu22, reached through the public HTTPS entrance, up to four songs at a time.
 - **Participants and schedule:** at least 5 and a target of 8 recruited testers outside the course (members of university band clubs who play guitar, bass, keyboard or drums and have an Android phone; first from the needs-survey respondents who left contact details, then through band-club group chats), plus the 4 in-class testers assigned by the course, reported separately. Team accounts are excluded. Testers use their own phones with no team member present. One reminder on 12/09; data extraction and analysis on 12/12.
 - **Beta questions and success criteria:** Q1 where users get stuck or give up, Q2 whether the progress display matches the processing, Q3 which errors stop users, Q4 how usable the AI results are; criteria S1–S4 with thresholds (5.3).
@@ -1513,7 +1534,10 @@ The full plan for the beta week is the [Beta Testing Plan](Beta-Testing-Plan) pa
 - **Triage:** every bug becomes a GitHub Issue (labels `beta`, severity, priority, component); one member on duty per day triages new reports, failed jobs and abandoned jobs. Severity: Critical (crash, ANR, data loss, wrong or missing output files, another user's results visible, server down), Major (a core task cannot be completed or a feature gives a wrong result), Minor (cosmetic or confusing, with a workaround). Priority: P0 every Critical bug, fix or workaround within 24 hours; P1 Major bugs in the core task, during the beta if possible; P2 the rest, before the final release if time allows.
 - **Fix verification:** a test that fails before and passes after, CI green; the steps repeated on a phone with the fixed build or server; server and pipeline fixes deployed with the team's procedure (backup, rollback, recorded with `record_deploy.sh`); app fixes shipped as a One Store update; a crash must not recur on the new app version in Crashlytics. All Critical issues are closed before the final release (2026-12-13).
 
-#### Original draft (Iteration 4) and what changed
+</details>
+
+<details>
+<summary>Original draft (Iteration 4) and what changed</summary>
 
 | Draft (Iteration 4) | Final plan | Why |
 |---|---|---|
@@ -1530,11 +1554,18 @@ The draft as written in Iteration 4:
 >
 > **Feedback and bug handling (both)** — Feedback is collected with a Google Form and short interviews. Bugs are filed as GitHub Issues. Severity: Critical (crash, data loss, wrong output files), Major (a user story cannot be completed), Minor (cosmetic). All Critical issues are fixed before the beta release and the final release. A fix is verified by re-running the related tests and the user story.
 
+</details>
+
 ### 5.2 Results
 
 #### Alpha testing (2026-11-30)
 
+**19 of 20 scenarios completed unaided, none failed; SUS mean 83.8.**
+
 **Setting.** In-class alpha test with the build registered on One Store. Four students from other teams, assigned by the course, tested the app. Each tester filled in the team's alpha sheet: five scenarios (S1–S5: AT1, AT2, AT4 and AT6 from the UAT stories, and band sharing, US-13, which has no UAT story), the System Usability Scale (SUS), five additional questions and free comments. The team's server on gpu22 processed up to four songs at a time.
+
+<details>
+<summary>Result of each scenario per tester</summary>
 
 | Scenario | Tester 1 | Tester 2 | Tester 3 | Tester 4 |
 |---|---|---|---|---|
@@ -1544,7 +1575,9 @@ The draft as written in Iteration 4:
 | S4 Keep and reopen my scores | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
 | S5 Share scores with my band | Success, unaided | Success, unaided | Success, unaided | Success, unaided |
 
-**19 of 20 scenarios were completed without help; none failed.** All four testers rated their match with the target user 4 of 5, and none had used a similar app before.
+</details>
+
+All four testers rated their match with the target user 4 of 5, and none had used a similar app before.
 
 | Measure | Result |
 |---|---|
@@ -1570,6 +1603,9 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 | "Personal practice → keyboard" could be read as an accompaniment score for the whole song | Tester 4 | Not changed in the final release |
 | One network error at the start of S3 although data was on | Tester 3 | Connection loss now cancels the job at once with a clear message (4.3); the event is recorded in the beta telemetry to check how often it happens |
 
+<details>
+<summary>Usage data recorded in the alpha test (rehearsal of the beta telemetry)</summary>
+
 **Usage data recorded in the alpha test.** The alpha test was the rehearsal of the server-side telemetry (5.1). On 2026-12-04 the job records of 2026-11-30 were read from a read-only copy of the server database (`experiment_jobs`):
 
 | Check | Result |
@@ -1581,6 +1617,8 @@ What testers liked (translated): a clean UI and clear UX writing ("neat, like To
 
 App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlytics (I7) were not in place at the alpha test, so they were not checked there (status in 5.3).
 
+</details>
+
 #### Beta testing (2026-12-07 – 12-11)
 
 **Result:** the service met every reliability and output criterion (22/22 songs complete, 0 crashes and ANRs, availability 99.9%, outputs and parts 100% valid), but two participation criteria failed: 8 of 12 users got a score (S1-a, 67%) and only 2 results were rated (S4-c).
@@ -1589,6 +1627,9 @@ App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlyt
 - **Period:** 2026-12-07 – 12-11, as planned.
 - **Data:** `server/ops/beta_extract.py` on the gpu22 database (2026-12-12; account numbers only), Firebase Crashlytics (1.11 (12)), and read-only output checks for S4-d/e (method in the [Release Readiness Report](Release-Readiness-Report), 3.2).
 - **Who is analyzed:** all 12 accounts active in the week: 4 in-class testers and 8 external testers (10 created during the week, 2 before it). No team account was active.
+
+<details>
+<summary>Participation and flow (Q1): accounts at each step</summary>
 
 **Participation and flow (Q1)**
 
@@ -1605,6 +1646,8 @@ App events (I5), the request log (I8, PR #78, merged on 2026-12-02) and Crashlyt
 | Sent a rating | 2 |
 
 The largest drop-off is before picking a file: 4 accounts never picked a song. Everyone who picked a file got, opened and played a complete score. No file was rejected.
+
+</details>
 
 **Results against the success criteria**
 
@@ -1625,6 +1668,11 @@ The largest drop-off is before picking a file: 4 accounts never picked a song. E
 | S4-d | Complete jobs whose outputs are valid ≥ 95% | 100% (22/22): 22 MIDI, 105 PDF and 34 GP5 files open; MP3 not checked (kept 24 h only) | ✅ Met |
 | S4-e | Delivered guitar, bass and keyboard parts playable by the T6 rules ≥ 95% | 100% (56/56: 23 guitar, 16 bass, 17 keyboard) | ✅ Met |
 
+Funnel and feature use in detail: [Release Readiness Report 2.3 and 2.6](Release-Readiness-Report#23-usage-and-the-funnel-q1).
+
+<details>
+<summary>Other measures (songs per account, modes, guitar count, band and feature use, errors, API)</summary>
+
 **Other measures**
 
 | Measure | Result |
@@ -1637,6 +1685,8 @@ The largest drop-off is before picking a file: 4 accounts never picked a song. E
 | Errors shown (M18) | 2, one account: an upload cut by a connection reset, then a failed score download |
 | API (M19) | 6,235 requests, 0 server errors (5xx), 41 client errors; median 2 ms, 90th percentile 8 ms |
 | "Report a problem" (US-18) | 0 reports |
+
+</details>
 
 **Feedback.** One rating comment: the score display is clear (translated). The planned post-beta interviews were not held; the round 2 written interviews on the final pipeline (3.2: 7 answers, all 4.5–5) serve as the score-quality feedback.
 
@@ -1654,6 +1704,8 @@ The largest drop-off is before picking a file: 4 accounts never picked a song. E
 No other bug was found or reported, and no Critical issue.
 
 ### 5.3 Telemetry (Iteration 5)
+
+**Every planned data source was in place by 2026-12-04, before the beta.** The second table maps each beta question to its metrics, success criteria and user stories; results are in 5.2.
 
 Details, event lists and privacy handling are in the [Beta Testing Plan](Beta-Testing-Plan), Section 3; this section summarizes what we collect, what we track and how it relates to the user stories in the [Requirements and Specifications](Requirements-and-Specifications).
 
